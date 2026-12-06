@@ -34,7 +34,7 @@ import {
   logoutAccount,
   registerStaffUser,
   verifyActiveSession,
-} from '../src/utils/authClient.js?v=20261207d';
+} from '../src/utils/authClient.js?v=20261207e';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -42,7 +42,7 @@ import {
   loadAppState,
   saveAppState,
 } from '../src/utils/storage.js?v=20261207d';
-import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207d';
+import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207e';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207c';
 
 const initialState = loadAppState();

@@ -1,4 +1,4 @@
-import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207d';
+import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207e';
 
 function esc(str) {
   return String(str ?? '')

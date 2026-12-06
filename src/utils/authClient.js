@@ -156,12 +156,15 @@ async function apiRequest(backendUrl, path, { method = 'GET', token = '', body =
 
 export async function ensureSandboxDemoAdmin() {
   const db = getSandboxDb();
-  const hasAdmin = db.users.some((u) => u.role === 'admin' && u.status === 'approved');
-  if (hasAdmin) return db;
+  const hasDemoAdmin = db.users.some(
+    (u) => u.username === SANDBOX_DEMO_ADMIN.username && u.role === 'admin' && u.status === 'approved'
+  );
+  if (hasDemoAdmin) return db;
   const salt = randomHex(16);
   const passwordHash = await hashPasswordClient(SANDBOX_DEMO_ADMIN.password, salt);
   const now = new Date().toISOString();
-  db.users.push({
+  const existingIdx = db.users.findIndex((u) => u.username === SANDBOX_DEMO_ADMIN.username);
+  const demoRecord = {
     id: `usr-${randomHex(8)}`,
     username: SANDBOX_DEMO_ADMIN.username,
     fullName: SANDBOX_DEMO_ADMIN.fullName,
@@ -175,7 +178,9 @@ export async function ensureSandboxDemoAdmin() {
     createdAt: now,
     reviewedAt: now,
     reviewedBy: 'sandbox-default',
-  });
+  };
+  if (existingIdx >= 0) db.users[existingIdx] = demoRecord;
+  else db.users.push(demoRecord);
   saveSandboxDb(db);
   return db;
 }
