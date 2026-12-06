@@ -4,7 +4,7 @@
 export const STRINGS = {
   en: {
     brandTitle: "LUCKY'S POST OFFICE GUIDE",
-    brandSub: 'INDIA POST · POSB & COUNTER REFERENCE',
+    brandSub: 'KNOW THE RULE. SERVE WITH CONFIDENCE.',
     tabs: {
       Home: 'Home',
       Learn: 'Learn',
@@ -12,10 +12,10 @@ export const STRINGS = {
       Sources: 'Sources',
     },
     home: {
-      eyebrow: 'POSB CBS MANUAL-2026 · OFFLINE READY',
-      heroTitle: 'Rules, workflows & desk clarity.',
+      eyebrow: 'SAVINGS SCHEMES · PLI · RPLI · MANUAL-2026',
+      heroTitle: 'Know the rule. Serve with confidence.',
       heroBody:
-        'A calm field companion grounded in POSB (CBS) Manual-2026 Part-I & Part-II (corrected up to 31.03.2026) and www.indiapost.gov.in.',
+        'Independent employee learning concept grounded in POSB (CBS) Manual-2026 Part-I & Part-II (corrected up to 31.03.2026) and www.indiapost.gov.in.',
       ctaLearn: 'Open Rulebook & Manual',
       ctaFlows: 'View Workflow Diagrams',
       statModules: 'MANUAL CHAPTERS',

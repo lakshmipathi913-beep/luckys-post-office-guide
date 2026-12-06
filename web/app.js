@@ -159,15 +159,26 @@ function renderHome(copy) {
   const pct = getProgressPercent();
   return `
     <section class="hero">
-      <div class="hero-top">
-        <span class="hero-eyebrow">${esc(copy.home.eyebrow)}</span>
-        <span class="hero-mark">31.03.2026</span>
-      </div>
-      <h1 class="hero-title">${esc(copy.home.heroTitle)}</h1>
-      <p class="hero-body">${esc(copy.home.heroBody)}</p>
-      <div class="hero-actions">
-        <button type="button" class="btn btn-primary" data-go-learn="manual">${esc(copy.home.ctaLearn)}</button>
-        <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
+      <div class="hero-grid">
+        <div>
+          <div class="hero-top">
+            <span class="hero-eyebrow">${esc(copy.home.eyebrow)}</span>
+            <span class="hero-mark">31.03.2026</span>
+          </div>
+          <h1 class="hero-title">${esc(copy.home.heroTitle)}</h1>
+          <p class="hero-body">${esc(copy.home.heroBody)}</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-go-learn="manual">${esc(copy.home.ctaLearn)}</button>
+            <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
+          </div>
+        </div>
+        <div class="app-label-wrap">
+          <img
+            src="./assets/app-label.jpg"
+            alt="Lucky's Post Office Guide — Know the rule. Serve with confidence. Savings Schemes, PLI, RPLI. Visual learning, Practice cases, Official source links. Independent employee learning concept."
+            class="app-label-img"
+          />
+        </div>
       </div>
     </section>
 

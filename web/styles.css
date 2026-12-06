@@ -136,6 +136,28 @@ input {
   color: #fffaf0;
 }
 
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 20px;
+  align-items: center;
+}
+
+.app-label-wrap {
+  background: #f5f6f2;
+  border-radius: 16px;
+  padding: 6px;
+  border: 1px solid rgba(241, 190, 114, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+.app-label-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
 .hero-top {
   display: flex;
   align-items: center;
@@ -587,6 +609,13 @@ input {
 }
 
 @media (max-width: 640px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-label-wrap {
+    max-width: 260px;
+    margin: 4px auto 0;
+  }
   .stats-row {
     grid-template-columns: repeat(2, 1fr);
   }

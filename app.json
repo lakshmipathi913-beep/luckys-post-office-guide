@@ -4,7 +4,13 @@
     "slug": "luckys-post-office-guide",
     "version": "1.1.0",
     "orientation": "portrait",
+    "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/app-label.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#f5f6f2"
+    },
     "platforms": [
       "android",
       "web"
@@ -15,7 +21,8 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./assets/app-icon.png"
     },
     "experiments": {
       "baseUrl": "/luckys-post-office-guide"

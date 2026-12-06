@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Image,
   Linking,
   Platform,
   SafeAreaView,
@@ -173,6 +174,21 @@ export default function App() {
             setLearnMode('flows');
           }}
           style={{ alignSelf: 'stretch' }}
+        />
+      </View>
+
+      <View
+        style={[
+          styles.labelCard,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Image
+          source={require('./assets/app-label.jpg')}
+          style={styles.labelImage}
+          resizeMode="contain"
+          accessible
+          accessibilityLabel="Lucky's Post Office Guide application label: Know the rule. Serve with confidence. Savings Schemes, PLI, RPLI."
         />
       </View>
 
@@ -1024,6 +1040,19 @@ const styles = StyleSheet.create({
   },
   heroTitle: { color: '#fffaf0', fontWeight: '800', marginTop: 18, letterSpacing: -0.6 },
   heroBody: { color: '#d0ded6', marginTop: 10, marginBottom: 8 },
+  labelCard: {
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 10,
+    marginBottom: 14,
+    alignItems: 'center',
+  },
+  labelImage: {
+    width: '100%',
+    maxWidth: 340,
+    aspectRatio: 682 / 1024,
+    borderRadius: 12,
+  },
   statsRow: {
     flexDirection: 'row',
     borderWidth: 1,
