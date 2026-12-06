@@ -1,6 +1,8 @@
 // Practical Counter Case Scenarios & Cited Multi-Choice Rule Quizzes.
 // Explicitly separated from official rulebook text for active staff self-testing.
 
+import { POSTAL_PYQ_MCQS } from './pyqPack2019_2024.js';
+
 export const CASE_SCENARIOS = [
   {
     id: 'pan-trigger',
@@ -94,7 +96,7 @@ export const CASE_SCENARIOS = [
   },
 ];
 
-export const RULE_QUIZZES = [
+export const CORE_RULE_QUIZZES = [
   {
     id: 'q1-hcrt',
     topic: 'Finacle Reversals',
@@ -275,4 +277,14 @@ export const RULE_QUIZZES = [
       'Appendix XXV warns HACINT is irreversible, leaving To/From A/c blank runs the whole SOL, negative values in HIARM fail, To Date must be 01-04-xxxx (except PPF Loan ODA), Trial Post=No is mandatory first, and execution must finish before 1500 hrs.',
     citation: 'Part-II App. XXV (pp. 233–237)',
   },
+];
+
+export const RULE_QUIZZES = [
+  ...CORE_RULE_QUIZZES.map((q) => ({
+    ...q,
+    subject: 'CBS Manual-2026',
+    year: '2026',
+    circle: 'CBS Manual',
+  })),
+  ...POSTAL_PYQ_MCQS,
 ];

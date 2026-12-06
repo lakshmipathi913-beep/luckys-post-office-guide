@@ -13,3 +13,7 @@ yarn-error.*
 *.orig.*
 .DS_Store
 ANTIGRAVITY_PROMPT.md
+pdfs/*.pdf
+__pycache__/
+*.pyc
+scripts/__pycache__/

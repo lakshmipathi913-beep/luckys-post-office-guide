@@ -1,0 +1,78 @@
+{
+  "totalCount": 9470,
+  "postalMcqCount": 5221,
+  "years": [
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024"
+  ],
+  "circles": [
+    "2019 PA/SA (Cancelled)",
+    "2019 PA/SA Paper",
+    "All India",
+    "Andhra Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Delhi",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jammu & Kashmir",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "North Eastern",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Tamil Nadu",
+    "Telangana",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal"
+  ],
+  "subjects": [
+    "PO Guide I & II",
+    "Products & POSB/PLI",
+    "IT Modernization",
+    "Manual V/VI/VII & SB Orders",
+    "Postal Knowledge",
+    "GK & Ethics",
+    "Arithmetic",
+    "Reasoning"
+  ],
+  "byYear": {
+    "2019": 184,
+    "2020": 1538,
+    "2021": 1780,
+    "2022": 2025,
+    "2023": 2062,
+    "2024": 1881
+  },
+  "bySubject": {
+    "Products & POSB/PLI": 1194,
+    "PO Guide I & II": 1129,
+    "Manual V/VI/VII & SB Orders": 498,
+    "Postal Knowledge": 1590,
+    "IT Modernization": 810,
+    "GK & Ethics": 1035,
+    "Arithmetic": 1919,
+    "Reasoning": 1295
+  },
+  "stats": {
+    "partA_total_q_parsed": 8394,
+    "kept_partA": 7589,
+    "skipped_pua_or_empty": 141,
+    "skipped_figure": 790,
+    "skipped_missing_key": 32,
+    "skipped_too_long_or_bleed": 1,
+    "partB_total_q_parsed": 2040,
+    "kept_partB": 1881
+  }
+}

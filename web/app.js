@@ -1,6 +1,7 @@
 import { ACTS_AND_MANUAL_CATEGORIES, ACTS_AND_MANUALS } from '../src/data/actsAndManuals.js';
 import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from '../src/data/catalog.js';
 import {
+  CORE_EXAM_PYQS,
   EXAM_PYQ_BANK,
   EXAM_TRACKS,
   IP_MATERIAL_PARTS,
@@ -13,7 +14,7 @@ import {
   PART1_CHAPTERS,
   PART2_APPENDICES,
 } from '../src/data/manualChapters.js';
-import { CASE_SCENARIOS, RULE_QUIZZES } from '../src/data/practice.js';
+import { CASE_SCENARIOS, CORE_RULE_QUIZZES, RULE_QUIZZES } from '../src/data/practice.js';
 import {
   DECEASED_CLAIM_MATRIX,
   SCHEMES,
@@ -21,6 +22,7 @@ import {
   TDS_AND_NEFT_SUMMARY,
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
+import { loadStudyChunk } from '../src/data/studyLibrary/chunkLoader.js';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -28,6 +30,7 @@ import {
   loadAppState,
   saveAppState,
 } from '../src/utils/storage.js';
+import { renderStudyLibrary } from './studyLibraryView.js';
 
 const initialState = loadAppState();
 
@@ -41,7 +44,16 @@ const state = {
   actsCategory: 'all', // all | acts | guides | manuals | hr_fin
   examTrackFilter: 'all', // all | gds-to-pa | pa-to-ip
   scenariosMode: 'cases', // cases | quizzes | pyqs
+  quizSubjectFilter: 'ALL',
+  quizYearFilter: 'ALL',
+  quizSearch: '',
+  quizPage: 1,
   pyqExamFilter: 'ALL', // ALL | GDS→PA | PA→IP
+  pyqYearFilter: 'ALL',
+  pyqSubjectFilter: 'ALL',
+  pyqCircleFilter: 'ALL',
+  pyqSearch: '',
+  pyqPage: 1,
   sourcesMode: 'catalog', // catalog | offline | settings
   selectedTopicId: null,
   expandedFlowId: WORKFLOW_DIAGRAMS[0]?.id || null,
@@ -50,11 +62,20 @@ const state = {
   expandedIpPartId: 'ip-part-1',
   revealedCases: new Set(),
   revealedPaper2: new Set(),
+  collapsedSourceIds: new Set(),
   query: '',
+  libraryQuery: '',
+  libraryFilter: 'all',
+  librarySubject: 'all',
+  libraryDocId: null,
+  libraryChunkIndex: null,
+  loadedChunk: null,
+  loadingChunk: false,
 };
 
 const NAV = [
   { key: 'Home', icon: '⌂' },
+  { key: 'Library', icon: '📖' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -104,13 +125,16 @@ function getProgressPercent() {
     DESK_LEARNING_PATHS.length +
     WORKFLOW_DIAGRAMS.length +
     CASE_SCENARIOS.length +
-    RULE_QUIZZES.length +
-    EXAM_PYQ_BANK.length;
+    CORE_RULE_QUIZZES.length +
+    CORE_EXAM_PYQS.length;
+  const coreAnswered = Object.keys(state.progress.quizAnswers).filter(
+    (id) => CORE_RULE_QUIZZES.some((q) => q.id === id) || CORE_EXAM_PYQS.some((q) => q.id === id)
+  ).length;
   const done =
     state.progress.completedTopics.length +
     state.progress.completedFlows.length +
     state.progress.reviewedScenarios.length +
-    Object.keys(state.progress.quizAnswers).length;
+    coreAnswered;
   return Math.min(100, Math.round((done / totalTrackable) * 100));
 }
 
@@ -183,7 +207,8 @@ function renderHome(copy) {
           <h1 class="hero-title">${esc(copy.home.heroTitle)}</h1>
           <p class="hero-body">${esc(copy.home.heroBody)}</p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-go-learn="acts">${esc(copy.home.ctaLearn)}</button>
+            <button type="button" class="btn btn-primary" data-tab="Library">${esc(copy.home.ctaLibrary || 'Open Study Library')}</button>
+            <button type="button" class="btn btn-secondary" data-go-learn="acts">${esc(copy.home.ctaLearn)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="exams">${esc(copy.home.ctaExams)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
           </div>
@@ -819,9 +844,25 @@ function renderMcqCard(qz, idx, isTe) {
   `;
 }
 
+const MCQ_PAGE_SIZE = 20;
+
+function renderPagerHtml(totalItems, curPage, totalPages, startIdx, attrName) {
+  if (totalItems === 0) return '';
+  const endIdx = Math.min(totalItems, startIdx + MCQ_PAGE_SIZE);
+  const prevPage = Math.max(1, curPage - 1);
+  const nextPage = Math.min(totalPages, curPage + 1);
+  return `
+    <div class="pager-bar">
+      <button type="button" class="pill" ${curPage <= 1 ? 'disabled' : ''} data-${attrName}="${prevPage}">◀ Prev 20</button>
+      <span class="pager-info">${startIdx + 1}–${endIdx} of ${totalItems} · Page ${curPage}/${totalPages}</span>
+      <button type="button" class="pill" ${curPage >= totalPages ? 'disabled' : ''} data-${attrName}="${nextPage}">Next 20 ▶</button>
+    </div>
+  `;
+}
+
 function renderScenarios(copy) {
   const isTe = state.prefs.lang === 'te';
-  const allMcqs = [...RULE_QUIZZES, ...EXAM_PYQ_BANK];
+  const uniqueTotal = CORE_RULE_QUIZZES.length + EXAM_PYQ_BANK.length;
   const quizEntries = Object.values(state.progress.quizAnswers);
   const correctCount = quizEntries.filter((x) => x && x.correct).length;
 
@@ -861,30 +902,124 @@ function renderScenarios(copy) {
       `;
     }).join('');
   } else if (state.scenariosMode === 'quizzes') {
-    bodyHtml = `
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <div class="topic-area">KNOWLEDGE CHECK SCORE (POSB + PYQs)</div>
-            <div class="topic-title">${correctCount} / ${allMcqs.length} correct (${quizEntries.length} answered)</div>
-          </div>
-          <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
-        </div>
-      </div>
-      ${RULE_QUIZZES.map((qz, idx) => renderMcqCard(qz, idx, isTe)).join('')}
-    `;
-  } else {
-    const filteredPyqs =
-      state.pyqExamFilter === 'ALL'
-        ? EXAM_PYQ_BANK
-        : EXAM_PYQ_BANK.filter((item) => item.exam === state.pyqExamFilter);
+    const qLower = state.quizSearch.trim().toLowerCase();
+    const quizSubjects = [
+      'ALL',
+      'CBS Manual-2026',
+      'PO Guide I & II',
+      'Products & POSB/PLI',
+      'IT Modernization',
+      'Manual V/VI/VII & SB Orders',
+      'Postal Knowledge',
+    ];
+    const quizYears = ['ALL', '2026', '2024', '2023', '2022', '2021', '2020', '2019'];
+    const filteredQuizzes = RULE_QUIZZES.filter((item) => {
+      if (state.quizSubjectFilter !== 'ALL' && item.subject !== state.quizSubjectFilter) return false;
+      if (state.quizYearFilter !== 'ALL' && item.year !== state.quizYearFilter) return false;
+      if (qLower) {
+        const hay = `${item.question} ${item.questionTe || ''} ${item.topic || ''} ${item.circle || ''} ${item.options.join(' ')}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+    const totalPages = Math.max(1, Math.ceil(filteredQuizzes.length / MCQ_PAGE_SIZE));
+    const curPage = Math.min(state.quizPage, totalPages);
+    const startIdx = (curPage - 1) * MCQ_PAGE_SIZE;
+    const pagedQuizzes = filteredQuizzes.slice(startIdx, startIdx + MCQ_PAGE_SIZE);
+    const pagerHtml = renderPagerHtml(filteredQuizzes.length, curPage, totalPages, startIdx, 'quiz-page');
 
     bodyHtml = `
       <div class="card">
         <div class="row-between">
           <div>
-            <div class="topic-area">GDS→PA &amp; PA→IP PYQ PRACTICE + PAPER-II SPECIMENS</div>
-            <div class="topic-title">${correctCount} / ${allMcqs.length} total MCQs correct (${quizEntries.length} answered)</div>
+            <div class="topic-area">POSTAL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ MCQS)</div>
+            <div class="topic-title">${correctCount} / ${uniqueTotal} solved (${quizEntries.length} answered) · ${filteredQuizzes.length} matching</div>
+          </div>
+          <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
+        </div>
+      </div>
+
+      <input
+        id="quiz-search"
+        type="search"
+        class="search-box"
+        value="${esc(state.quizSearch)}"
+        placeholder="Search MCQs by keyword, Finacle menu, rule, PLI, POSB, circle..."
+        aria-label="Search MCQs"
+      />
+
+      <div class="pill-row">
+        ${quizSubjects
+          .map(
+            (sub) =>
+              `<button type="button" class="pill ${state.quizSubjectFilter === sub ? 'active' : ''}" data-quiz-subject="${esc(sub)}">${
+                sub === 'ALL' ? `All MCQs (${RULE_QUIZZES.length})` : esc(sub)
+              }</button>`
+          )
+          .join('')}
+      </div>
+
+      <div class="pill-row">
+        ${quizYears
+          .map(
+            (yr) =>
+              `<button type="button" class="pill ${state.quizYearFilter === yr ? 'active' : ''}" data-quiz-year="${esc(yr)}">${
+                yr === 'ALL' ? 'All Years' : yr === '2026' ? '2026 CBS' : esc(yr)
+              }</button>`
+          )
+          .join('')}
+      </div>
+
+      ${pagerHtml}
+      ${
+        pagedQuizzes.length
+          ? pagedQuizzes.map((qz, idx) => renderMcqCard(qz, startIdx + idx, isTe)).join('')
+          : '<p class="subtitle">No MCQs match the active search or filters.</p>'
+      }
+      ${pagerHtml}
+    `;
+  } else {
+    const qLower = state.pyqSearch.trim().toLowerCase();
+    const pyqYears = ['ALL', 'Statutory 2024–26', '2024', '2023', '2022', '2021', '2020', '2019'];
+    const pyqSubjects = [
+      'ALL',
+      'PO Guide I & II',
+      'Products & POSB/PLI',
+      'IT Modernization',
+      'Manual V/VI/VII & SB Orders',
+      'Postal Knowledge',
+      'GK & Ethics',
+      'Arithmetic',
+      'Reasoning',
+    ];
+    const circleList = Array.from(
+      new Set(EXAM_PYQ_BANK.map((x) => x.circle).filter(Boolean))
+    ).sort();
+
+    const filteredPyqs = EXAM_PYQ_BANK.filter((item) => {
+      if (state.pyqExamFilter !== 'ALL' && item.exam !== state.pyqExamFilter) return false;
+      if (state.pyqYearFilter !== 'ALL' && item.year !== state.pyqYearFilter) return false;
+      if (state.pyqSubjectFilter !== 'ALL' && item.subject !== state.pyqSubjectFilter) return false;
+      if (state.pyqCircleFilter !== 'ALL' && item.circle !== state.pyqCircleFilter) return false;
+      if (qLower) {
+        const hay = `${item.question} ${item.questionTe || ''} ${item.topic || ''} ${item.circle || ''} ${item.options.join(' ')}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filteredPyqs.length / MCQ_PAGE_SIZE));
+    const curPage = Math.min(state.pyqPage, totalPages);
+    const startIdx = (curPage - 1) * MCQ_PAGE_SIZE;
+    const pagedPyqs = filteredPyqs.slice(startIdx, startIdx + MCQ_PAGE_SIZE);
+    const pagerHtml = renderPagerHtml(filteredPyqs.length, curPage, totalPages, startIdx, 'pyq-page');
+
+    bodyHtml = `
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="topic-area">2019–2024 PA/SA &amp; PA→IP PYQ PRACTICE + PAPER-II SPECIMENS</div>
+            <div class="topic-title">${correctCount} / ${uniqueTotal} solved · ${filteredPyqs.length} matching</div>
           </div>
           <button type="button" class="pill" data-reset-quiz="1">Reset All</button>
         </div>
@@ -895,7 +1030,56 @@ function renderScenarios(copy) {
         </div>
       </div>
 
-      ${filteredPyqs.map((qz, idx) => renderMcqCard(qz, idx, isTe)).join('')}
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <input
+          id="pyq-search"
+          type="search"
+          class="search-box"
+          style="flex:1; min-width:220px; margin-bottom:0;"
+          value="${esc(state.pyqSearch)}"
+          placeholder="Search 2019–2024 PYQs (circle, topic, question)..."
+          aria-label="Search Exam PYQs"
+        />
+        <select id="pyq-circle-select" class="filter-select" aria-label="Filter by Postal Circle">
+          <option value="ALL" ${state.pyqCircleFilter === 'ALL' ? 'selected' : ''}>All Circles (${circleList.length})</option>
+          ${circleList
+            .map(
+              (c) =>
+                `<option value="${esc(c)}" ${state.pyqCircleFilter === c ? 'selected' : ''}>${esc(c)}</option>`
+            )
+            .join('')}
+        </select>
+      </div>
+
+      <div class="pill-row">
+        ${pyqYears
+          .map(
+            (yr) =>
+              `<button type="button" class="pill ${state.pyqYearFilter === yr ? 'active' : ''}" data-pyq-year="${esc(yr)}">${
+                yr === 'ALL' ? 'All Years' : esc(yr)
+              }</button>`
+          )
+          .join('')}
+      </div>
+
+      <div class="pill-row">
+        ${pyqSubjects
+          .map(
+            (sub) =>
+              `<button type="button" class="pill ${state.pyqSubjectFilter === sub ? 'active' : ''}" data-pyq-subject="${esc(sub)}">${
+                sub === 'ALL' ? 'All Subjects' : esc(sub)
+              }</button>`
+          )
+          .join('')}
+      </div>
+
+      ${pagerHtml}
+      ${
+        pagedPyqs.length
+          ? pagedPyqs.map((qz, idx) => renderMcqCard(qz, startIdx + idx, isTe)).join('')
+          : '<p class="subtitle">No PYQs match the active search or filters.</p>'
+      }
+      ${pagerHtml}
 
       <div class="section-head" style="margin-top: 20px;">
         <div class="eyebrow">IP-LDCE PAPER-II · 50 MARKS · 1 HOUR</div>
@@ -1096,6 +1280,7 @@ function render() {
 
   let bodyHtml = '';
   if (state.tab === 'Home') bodyHtml = renderHome(copy);
+  else if (state.tab === 'Library') bodyHtml = renderStudyLibrary(state, copy);
   else if (state.tab === 'Learn') bodyHtml = renderLearn(copy);
   else if (state.tab === 'Scenarios') bodyHtml = renderScenarios(copy);
   else bodyHtml = renderSources(copy);
@@ -1151,6 +1336,46 @@ appRoot.addEventListener('input', (e) => {
       container.innerHTML = renderLearnResults(t(state.prefs.lang));
     }
   }
+  if (e.target && e.target.id === 'library-search') {
+    const pos = e.target.selectionStart;
+    state.libraryQuery = e.target.value;
+    render();
+    const el = document.getElementById('library-search');
+    if (el) {
+      el.focus();
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
+  if (e.target && e.target.id === 'quiz-search') {
+    const pos = e.target.selectionStart;
+    state.quizSearch = e.target.value;
+    state.quizPage = 1;
+    render();
+    const el = document.getElementById('quiz-search');
+    if (el) {
+      el.focus();
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
+  if (e.target && e.target.id === 'pyq-search') {
+    const pos = e.target.selectionStart;
+    state.pyqSearch = e.target.value;
+    state.pyqPage = 1;
+    render();
+    const el = document.getElementById('pyq-search');
+    if (el) {
+      el.focus();
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
+});
+
+appRoot.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'pyq-circle-select') {
+    state.pyqCircleFilter = e.target.value;
+    state.pyqPage = 1;
+    render();
+  }
 });
 
 appRoot.addEventListener('click', (e) => {
@@ -1162,6 +1387,81 @@ appRoot.addEventListener('click', (e) => {
     state.tab = d.tab;
     state.selectedTopicId = null;
     window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.libFilter) {
+    state.libraryFilter = d.libFilter;
+    render();
+    return;
+  }
+  if (d.libSubj) {
+    state.librarySubject = d.libSubj;
+    render();
+    return;
+  }
+  if (d.libOpenDoc) {
+    state.libraryDocId = d.libOpenDoc;
+    state.libraryChunkIndex = null;
+    state.loadedChunk = null;
+    state.libraryQuery = '';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.libCloseDoc) {
+    state.libraryDocId = null;
+    state.libraryChunkIndex = null;
+    state.loadedChunk = null;
+    render();
+    return;
+  }
+  if (d.libOpenChunk) {
+    const [docId, idxStr] = d.libOpenChunk.split(':');
+    const cIdx = Number(idxStr);
+    if (docId && cIdx >= 1) {
+      state.libraryDocId = docId;
+      state.libraryChunkIndex = cIdx;
+      state.loadingChunk = true;
+      state.libraryQuery = '';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      render();
+      loadStudyChunk(docId, cIdx).then((res) => {
+        state.loadedChunk = res;
+        state.loadingChunk = false;
+        render();
+      });
+    }
+    return;
+  }
+  if (d.libCloseChunk) {
+    state.libraryChunkIndex = null;
+    state.loadedChunk = null;
+    state.libraryQuery = '';
+    render();
+    return;
+  }
+  if (d.libToggleSrc) {
+    if (state.collapsedSourceIds.has(d.libToggleSrc)) state.collapsedSourceIds.delete(d.libToggleSrc);
+    else state.collapsedSourceIds.add(d.libToggleSrc);
+    render();
+    return;
+  }
+  if (d.libMarkRead) {
+    state.progress.completedLibraryChunks = toggleList(
+      state.progress.completedLibraryChunks || [],
+      d.libMarkRead
+    );
+    persist();
+    render();
+    return;
+  }
+  if (d.libBookmark) {
+    state.progress.libraryBookmarks = toggleList(
+      state.progress.libraryBookmarks || [],
+      d.libBookmark
+    );
+    persist();
     render();
     return;
   }
@@ -1223,6 +1523,43 @@ appRoot.addEventListener('click', (e) => {
   }
   if (d.pyqFilter) {
     state.pyqExamFilter = d.pyqFilter;
+    state.pyqPage = 1;
+    render();
+    return;
+  }
+  if (d.quizSubject) {
+    state.quizSubjectFilter = d.quizSubject;
+    state.quizPage = 1;
+    render();
+    return;
+  }
+  if (d.quizYear) {
+    state.quizYearFilter = d.quizYear;
+    state.quizPage = 1;
+    render();
+    return;
+  }
+  if (d.quizPage) {
+    state.quizPage = Math.max(1, Number(d.quizPage));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.pyqYear) {
+    state.pyqYearFilter = d.pyqYear;
+    state.pyqPage = 1;
+    render();
+    return;
+  }
+  if (d.pyqSubject) {
+    state.pyqSubjectFilter = d.pyqSubject;
+    state.pyqPage = 1;
+    render();
+    return;
+  }
+  if (d.pyqPage) {
+    state.pyqPage = Math.max(1, Number(d.pyqPage));
+    window.scrollTo({ top: 0, behavior: 'auto' });
     render();
     return;
   }

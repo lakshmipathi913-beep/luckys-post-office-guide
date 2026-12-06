@@ -26,6 +26,9 @@ export const DEFAULT_PROGRESS = {
   completedTopics: ['ops'],
   completedChapters: [],
   completedFlows: [],
+  completedLibraryChunks: [],
+  libraryBookmarks: [],
+  lastReadLibraryChunk: null,
   reviewedScenarios: [],
   quizAnswers: {}, // { [quizId]: { selectedIndex, correct } }
   bookmarks: ['ch-03', 'ch-04', 'app-01', 'act-po-2023'],

@@ -16,6 +16,7 @@ import { FlowDiagram } from './src/components/FlowDiagram';
 import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
 import { ManualReader } from './src/components/ManualReader';
 import { QuizDesk } from './src/components/QuizDesk';
+import { StudyLibrary } from './src/components/StudyLibrary';
 import {
   Button,
   Header,
@@ -27,7 +28,7 @@ import {
 } from './src/components/UiPrimitives';
 import { ACTS_AND_MANUALS } from './src/data/actsAndManuals';
 import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from './src/data/catalog';
-import { EXAM_PYQ_BANK, EXAM_TRACKS, IP_MATERIAL_PARTS, IP_PAPER2_SPECIMENS } from './src/data/exams';
+import { CORE_EXAM_PYQS, EXAM_PYQ_BANK, EXAM_TRACKS, IP_MATERIAL_PARTS, IP_PAPER2_SPECIMENS } from './src/data/exams';
 import { t } from './src/data/i18n';
 import {
   DESK_LEARNING_PATHS,
@@ -35,7 +36,7 @@ import {
   PART1_CHAPTERS,
   PART2_APPENDICES,
 } from './src/data/manualChapters';
-import { CASE_SCENARIOS, RULE_QUIZZES } from './src/data/practice';
+import { CASE_SCENARIOS, CORE_RULE_QUIZZES, RULE_QUIZZES } from './src/data/practice';
 import {
   DECEASED_CLAIM_MATRIX,
   SCHEMES,
@@ -53,6 +54,7 @@ import {
 
 const NAV = [
   { key: 'Home', icon: '⌂' },
+  { key: 'Library', icon: '📖' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -134,13 +136,16 @@ export default function App() {
     DESK_LEARNING_PATHS.length +
     WORKFLOW_DIAGRAMS.length +
     CASE_SCENARIOS.length +
-    RULE_QUIZZES.length +
-    EXAM_PYQ_BANK.length;
+    CORE_RULE_QUIZZES.length +
+    CORE_EXAM_PYQS.length;
+  const coreAnswered = Object.keys(progress.quizAnswers).filter(
+    (id) => CORE_RULE_QUIZZES.some((q) => q.id === id) || CORE_EXAM_PYQS.some((q) => q.id === id)
+  ).length;
   const completedCount =
     progress.completedTopics.length +
     progress.completedFlows.length +
     progress.reviewedScenarios.length +
-    Object.keys(progress.quizAnswers).length;
+    coreAnswered;
   const pct = Math.min(100, Math.round((completedCount / totalTrackable) * 100));
 
   const openUrl = (url) => Linking.openURL(url);
@@ -162,12 +167,19 @@ export default function App() {
           {copy.home.heroBody}
         </Text>
         <Button
+          title={copy.home.ctaLibrary || 'Open Study Library'}
+          theme={theme}
+          onPress={() => setTab('Library')}
+        />
+        <Button
           title={copy.home.ctaLearn}
+          secondary
           theme={theme}
           onPress={() => {
             setTab('Learn');
             setLearnMode('acts');
           }}
+          style={{ alignSelf: 'stretch' }}
         />
         <Button
           title={copy.home.ctaExams}
@@ -658,6 +670,38 @@ export default function App() {
     );
   };
 
+  const renderLibrary = () => (
+    <View>
+      <Header
+        eyebrow={copy.library?.eyebrow || 'STUDY LIBRARY'}
+        title={copy.library?.title || 'Study Library'}
+        detail={copy.library?.detail}
+        theme={theme}
+      />
+      <StudyLibrary
+        lang={prefs.lang}
+        copy={copy}
+        completedLibraryChunks={progress.completedLibraryChunks || []}
+        libraryBookmarks={progress.libraryBookmarks || []}
+        fontScale={prefs.fontScale}
+        onSetFontScale={(fs) => updatePrefs({ fontScale: fs })}
+        onToggleChunkComplete={(id) =>
+          updateProgress((prev) => ({
+            ...prev,
+            completedLibraryChunks: toggleItem(prev.completedLibraryChunks || [], id),
+          }))
+        }
+        onToggleBookmark={(id) =>
+          updateProgress((prev) => ({
+            ...prev,
+            libraryBookmarks: toggleItem(prev.libraryBookmarks || [], id),
+          }))
+        }
+        theme={theme}
+      />
+    </View>
+  );
+
   const renderScenarios = () => (
     <View>
       <Header
@@ -971,11 +1015,13 @@ export default function App() {
       >
         {tab === 'Home'
           ? renderHome()
-          : tab === 'Learn'
-            ? renderLearn()
-            : tab === 'Scenarios'
-              ? renderScenarios()
-              : renderSources()}
+          : tab === 'Library'
+            ? renderLibrary()
+            : tab === 'Learn'
+              ? renderLearn()
+              : tab === 'Scenarios'
+                ? renderScenarios()
+                : renderSources()}
       </ScrollView>
 
       <View

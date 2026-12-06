@@ -2,6 +2,8 @@
 // (PTC Vadodara IP Induction Reading Material Corrected up to 30.06.2026),
 // GDS->PA Study Guides, and Exam PYQs / Paper-II Model Drills.
 
+import { PYQ_PACK_2019_2024, PYQ_PACK_META } from './pyqPack2019_2024.js';
+
 export const EXAM_TRACKS = [
   {
     id: 'gds-to-pa',
@@ -196,9 +198,8 @@ export const IP_MATERIAL_PARTS = [
   },
 ];
 
-// Syllabus-mapped Previous Year Question (PYQ) & Pattern Practice Bank (GDS->PA & PA->IP).
-// Note: Verbatim past QP booklets were not attached locally; items map directly to recurring syllabus rules verified in attached official manuals.
-export const EXAM_PYQ_BANK = [
+// Core bilingual Statutory/CBS PYQ Bank + Imported 2019–2024 All-Circle PA/SA (LGO) Official PYQ Compendium.
+export const CORE_EXAM_PYQS = [
   {
     id: 'pyq-gds-01',
     exam: 'GDS→PA',
@@ -525,6 +526,18 @@ export const EXAM_PYQ_BANK = [
     citation: 'IP Material Ch. 37 & Ch. 38 (pp. 673–686)',
   },
 ];
+
+export const EXAM_PYQ_BANK = [
+  ...CORE_EXAM_PYQS.map((q) => ({
+    ...q,
+    year: q.year || 'Statutory 2024–26',
+    circle: q.circle || 'Core Pattern',
+    subject: q.subject || (q.exam === 'PA→IP' ? 'PA → IP Core' : 'PO Guide / POSB / Regs 2024'),
+  })),
+  ...PYQ_PACK_2019_2024,
+];
+
+export { PYQ_PACK_META };
 
 // Paper-II Descriptive Practice Prompts for PA -> Inspector Posts (50 Marks · 1 Hour)
 export const IP_PAPER2_SPECIMENS = [

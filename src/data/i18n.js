@@ -8,6 +8,7 @@ export const STRINGS = {
     langToggleLabel: 'EN ⇄ తెలుగు',
     tabs: {
       Home: 'Home',
+      Library: 'Study Library',
       Learn: 'Learn',
       Scenarios: 'Scenarios',
       Sources: 'Sources',
@@ -17,6 +18,7 @@ export const STRINGS = {
       heroTitle: 'Know the rule. Serve with confidence.',
       heroBody:
         'Bilingual (English & Telugu) employee learning and exam guide grounded in POSB (CBS) Manual-2026 (31.03.2026), PTC Vadodara IP Induction Material (30.06.2026), PO Guides, Postal Manual Volumes II–VIII, Foreign Post Manual, and www.indiapost.gov.in.',
+      ctaLibrary: 'Open Study Library',
       ctaLearn: 'Open Acts, Manuals & POSB',
       ctaExams: 'GDS→PA & PA→IP Exam Hub',
       ctaFlows: 'Workflow Diagrams',
@@ -76,6 +78,16 @@ export const STRINGS = {
         te: 'తెలుగు · Telugu + EN Citations',
       },
     },
+    library: {
+      eyebrow: 'STUDY LIBRARY · INCREMENTAL CHUNKED READER',
+      title: 'Study Library',
+      detail:
+        'Digital textbook reading room built incrementally from ./pdfs/. Processes one PDF at a time in 5–10 page chunks with source citations, pause/resume manifest tracking, and Original PDF links.',
+      disclaimerLabel: 'STUDY AID ONLY · NOT AN OFFICIAL INDIA POST PUBLICATION',
+      disclaimerText:
+        'All source excerpts come directly from PDFs in ./pdfs/. Unreadable scans are flagged "OCR review required", conflicting circulars "Subject-matter review required", and older manuals "Check latest official order".',
+      searchPlaceholder: 'Search PDFs by title, subject, filename, chapter, or rule…',
+    },
   },
   te: {
     brandTitle: 'లక్కీ పోస్ట్ ఆఫీస్ గైడ్',
@@ -83,6 +95,7 @@ export const STRINGS = {
     langToggleLabel: 'తెలుగు ⇄ EN',
     tabs: {
       Home: 'హోమ్',
+      Library: 'స్టడీ లైబ్రరీ',
       Learn: 'అధ్యయనం & నియమాలు',
       Scenarios: 'అభ్యాసం & PYQs',
       Sources: 'మూలాలు & సెట్టింగ్స్',
@@ -92,6 +105,7 @@ export const STRINGS = {
       heroTitle: 'నియమం తెలుసుకోండి. నమ్మకంతో సేవ చేయండి.',
       heroBody:
         'ఇంగ్లీష్ & తెలుగు ద్విభాషా ఉద్యోగి శిక్షణ మరియు పరీక్షా మార్గదర్శి — POSB (CBS) మాన్యువల్-2026 (31.03.2026), PTC వడోదర IP మెటీరియల్ (30.06.2026), PO గైడ్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్ మరియు www.indiapost.gov.in ఆధారంగా రూపొందించబడింది.',
+      ctaLibrary: 'స్టడీ లైబ్రరీ తెరవండి',
       ctaLearn: 'చట్టాలు, గైడ్స్ & POSB మాన్యువల్',
       ctaExams: 'GDS→PA & PA→IP పరీక్షా విభాగం',
       ctaFlows: 'ప్రక్రియ ఫ్లో డయాగ్రామ్స్',
@@ -150,6 +164,16 @@ export const STRINGS = {
         en: 'English (Authoritative)',
         te: 'తెలుగు · Telugu + EN Citations',
       },
+    },
+    library: {
+      eyebrow: 'స్టడీ లైబ్రరీ · అధ్యాయాల వారీ పాఠ్యపుస్తకం',
+      title: 'స్టడీ లైబ్రరీ (Study Library)',
+      detail:
+        './pdfs/ లోని PDFల నుండి ఒకసారికి ఒక PDF చొప్పున 5–10 పేజీల భాగాలుగా (pause/resume సదుపాయంతో) రూపొందించిన పాఠ్యపుస్తక విభాగం.',
+      disclaimerLabel: 'అధ్యయన సహాయక యాప్ మాత్రమే · అధికారిక ప్రచురణ కాదు',
+      disclaimerText:
+        'ఇందులోని అసలు పాఠ్యం (Source Text) కేవలం ./pdfs/ PDFల నుండే సేకరించబడింది. చదవలేని స్కాన్‌లు "OCR review required" గా, విరుద్ధ అంశాలు "Subject-matter review required" గా గుర్తించబడ్డాయి.',
+      searchPlaceholder: 'పుస్తకం పేరు, అంశం, ఫైల్ పేరు లేదా నియమం వెతకండి…',
     },
   },
 };
