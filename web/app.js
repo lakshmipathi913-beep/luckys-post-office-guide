@@ -22,7 +22,7 @@ import {
   TDS_AND_NEFT_SUMMARY,
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
-import { loadStudyChunk } from '../src/data/studyLibrary/chunkLoader.js';
+import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js';
 import {
   bootstrapInitialAdmin,
   decideUserApproval,
@@ -80,11 +80,15 @@ const state = {
   query: '',
   libraryQuery: '',
   libraryFilter: 'all',
-  librarySubject: 'all',
+  libFacetSubject: 'all',
+  libFacetType: 'all',
+  libFacetLevel: 'all',
+  libFacetLang: 'all',
   libraryDocId: null,
-  libraryChunkIndex: null,
-  loadedChunk: null,
-  loadingChunk: false,
+  libraryPage: null,
+  libraryBookSearch: '',
+  loadedBook: null,
+  loadingBook: false,
   askSubMode: 'ask',
   askQuery: '',
   askDocFilter: 'ALL',
@@ -1432,6 +1436,16 @@ appRoot.addEventListener('input', (e) => {
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
     }
   }
+  if (e.target && e.target.id === 'lib-book-search') {
+    const pos = e.target.selectionStart;
+    state.libraryBookSearch = e.target.value;
+    render();
+    const el = document.getElementById('lib-book-search');
+    if (el) {
+      el.focus();
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
   if (e.target && e.target.id === 'ask-query-input') {
     state.askQuery = e.target.value;
   }
@@ -1559,6 +1573,10 @@ appRoot.addEventListener('change', (e) => {
     state.askDocFilter = e.target.value;
     render();
   }
+  if (e.target && e.target.id === 'lib-facet-subject') { state.libFacetSubject = e.target.value; render(); }
+  if (e.target && e.target.id === 'lib-facet-type') { state.libFacetType = e.target.value; render(); }
+  if (e.target && e.target.id === 'lib-facet-level') { state.libFacetLevel = e.target.value; render(); }
+  if (e.target && e.target.id === 'lib-facet-lang') { state.libFacetLang = e.target.value; render(); }
 });
 
 appRoot.addEventListener('click', (e) => {
@@ -1625,54 +1643,74 @@ appRoot.addEventListener('click', (e) => {
       });
     return;
   }
+  function openDigitalBookPage(docId, pageNum) {
+    const safePage = Math.max(1, Number(pageNum) || 1);
+    state.tab = 'Library';
+    state.libraryDocId = docId;
+    state.libraryPage = safePage;
+    state.libraryBookSearch = '';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (state.loadedBook && state.loadedBook.meta?.docId === docId) {
+      render();
+      return;
+    }
+    state.loadingBook = true;
+    render();
+    loadDigitalBook(docId).then((res) => {
+      state.loadedBook = res;
+      state.loadingBook = false;
+      render();
+    });
+  }
+
   if (d.libFilter) {
     state.libraryFilter = d.libFilter;
     render();
     return;
   }
-  if (d.libSubj) {
-    state.librarySubject = d.libSubj;
+  if (d.libResetFacets) {
+    state.libraryQuery = '';
+    state.libraryFilter = 'all';
+    state.libFacetSubject = 'all';
+    state.libFacetType = 'all';
+    state.libFacetLevel = 'all';
+    state.libFacetLang = 'all';
     render();
     return;
   }
   if (d.libOpenDoc) {
     state.libraryDocId = d.libOpenDoc;
-    state.libraryChunkIndex = null;
-    state.loadedChunk = null;
-    state.libraryQuery = '';
+    state.libraryPage = null;
+    state.libraryBookSearch = '';
     window.scrollTo({ top: 0, behavior: 'auto' });
     render();
     return;
   }
   if (d.libCloseDoc) {
     state.libraryDocId = null;
-    state.libraryChunkIndex = null;
-    state.loadedChunk = null;
+    state.libraryPage = null;
+    state.libraryBookSearch = '';
     render();
     return;
   }
-  if (d.libOpenChunk) {
-    const [docId, idxStr] = d.libOpenChunk.split(':');
-    const cIdx = Number(idxStr);
-    if (docId && cIdx >= 1) {
-      state.libraryDocId = docId;
-      state.libraryChunkIndex = cIdx;
-      state.loadingChunk = true;
-      state.libraryQuery = '';
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      render();
-      loadStudyChunk(docId, cIdx).then((res) => {
-        state.loadedChunk = res;
-        state.loadingChunk = false;
-        render();
-      });
-    }
+  if (d.libOpenPage) {
+    const [docId, pStr] = d.libOpenPage.split(':');
+    if (docId) openDigitalBookPage(docId, pStr);
     return;
   }
-  if (d.libCloseChunk) {
-    state.libraryChunkIndex = null;
-    state.loadedChunk = null;
-    state.libraryQuery = '';
+  if (d.libGoto) {
+    const inp = document.getElementById('lib-goto-page');
+    openDigitalBookPage(d.libGoto, inp ? inp.value : 1);
+    return;
+  }
+  if (d.libCloseReader) {
+    state.libraryPage = null;
+    state.libraryBookSearch = '';
+    render();
+    return;
+  }
+  if (d.libClearBookSearch) {
+    state.libraryBookSearch = '';
     render();
     return;
   }
@@ -1739,22 +1777,10 @@ appRoot.addEventListener('click', (e) => {
     return;
   }
   if (d.openSourcePage) {
-    const [docId, chunkStr] = d.openSourcePage.split(':');
-    const cIdx = Math.max(1, Number(chunkStr) || 1);
-    if (docId) {
-      state.tab = 'Library';
-      state.libraryDocId = docId;
-      state.libraryChunkIndex = cIdx;
-      state.loadingChunk = true;
-      state.libraryQuery = '';
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      render();
-      loadStudyChunk(docId, cIdx).then((res) => {
-        state.loadedChunk = res;
-        state.loadingChunk = false;
-        render();
-      });
-    }
+    const parts = d.openSourcePage.split(':');
+    const docId = parts[0];
+    const pageNum = Math.max(1, Number(parts[parts.length - 1]) || 1);
+    if (docId) openDigitalBookPage(docId, pageNum);
     return;
   }
   if (d.goLearn) {

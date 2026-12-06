@@ -130,8 +130,8 @@ export function renderAskManuals(state, copy) {
                 : ''
             }
             <div class="lib-toolbar">
-              <button type="button" class="pill active" data-open-source-page="${esc(doc.docId)}:1:1">
-                Read Uploaded Source in Study Library →
+              <button type="button" class="pill active" data-open-source-page="${esc(doc.docId)}:1">
+                Read Digital Book →
               </button>
               <a class="pill" style="text-decoration:none;" href="${esc(doc.officialUrl || 'https://www.indiapost.gov.in')}" target="_blank" rel="noopener noreferrer">
                 indiapost.gov.in ↗
@@ -238,8 +238,8 @@ export function renderAskManuals(state, copy) {
                     <div class="field-line">${esc(ex.versionOrDate || 'Uploaded Source')} · <strong>${esc(ex.heading)}</strong>${ex.printedPage ? ` · ${esc(ex.printedPage)}` : ''}</div>
                     <pre class="lib-source-box" style="max-height:220px;">${esc(ex.quote)}</pre>
                     <div class="lib-toolbar">
-                      <button type="button" class="pill active" data-open-source-page="${esc(ex.docId)}:${ex.studyChunkIndex || 1}:${ex.pdfPageStart || 1}">
-                        Open Source Page in Study Library (Chunk #${ex.studyChunkIndex || 1}) →
+                      <button type="button" class="pill active" data-open-source-page="${esc(ex.docId)}:${ex.pdfPageStart || 1}">
+                        Open Page ${ex.pdfPageStart || 1} in Digital Book →
                       </button>
                       <a class="pill" style="text-decoration:none;" href="${esc(ex.officialUrl || 'https://www.indiapost.gov.in')}" target="_blank" rel="noopener noreferrer">
                         indiapost.gov.in ↗

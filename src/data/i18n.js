@@ -82,14 +82,14 @@ export const STRINGS = {
       },
     },
     library: {
-      eyebrow: 'STUDY LIBRARY · INCREMENTAL CHUNKED READER',
-      title: 'Study Library',
+      eyebrow: 'NDLI-STYLE DIGITAL REPOSITORY · FULL-BOOK READER',
+      title: 'Digital Book Library',
       detail:
-        'Digital textbook reading room built incrementally from ./pdfs/. Processes one PDF at a time in 5–10 page chunks with source citations, pause/resume manifest tracking, and Original PDF links.',
-      disclaimerLabel: 'STUDY AID ONLY · NOT AN OFFICIAL INDIA POST PUBLICATION',
+        'Browse, facet-filter, search full text, and read complete uploaded India Post manuals page-by-page inside the application (structured using National Digital Library of India metadata standards).',
+      disclaimerLabel: 'DIGITAL STUDY ARCHIVE · NOT AN OFFICIAL INDIA POST PUBLICATION',
       disclaimerText:
-        'All source excerpts come directly from PDFs in ./pdfs/. Unreadable scans are flagged "OCR review required", conflicting circulars "Subject-matter review required", and older manuals "Check latest official order".',
-      searchPlaceholder: 'Search PDFs by title, subject, filename, chapter, or rule…',
+        'All book pages preserve original uploaded source text. Unreadable scans remain marked "OCR review required" without guessing.',
+      searchPlaceholder: 'Search books by title, authority, subject, edition, chapter, or keyword…',
     },
     ask: {
       eyebrow: 'SOURCE-GROUNDED RAG · CITATIONS & EXCERPTS',
@@ -182,14 +182,14 @@ export const STRINGS = {
       },
     },
     library: {
-      eyebrow: 'స్టడీ లైబ్రరీ · అధ్యాయాల వారీ పాఠ్యపుస్తకం',
-      title: 'స్టడీ లైబ్రరీ (Study Library)',
+      eyebrow: 'NDLI డిజిటల్ లైబ్రరీ · పూర్తి పుస్తక పఠనం',
+      title: 'డిజిటల్ స్టడీ లైబ్రరీ',
       detail:
-        './pdfs/ లోని PDFల నుండి ఒకసారికి ఒక PDF చొప్పున 5–10 పేజీల భాగాలుగా (pause/resume సదుపాయంతో) రూపొందించిన పాఠ్యపుస్తక విభాగం.',
-      disclaimerLabel: 'అధ్యయన సహాయక యాప్ మాత్రమే · అధికారిక ప్రచురణ కాదు',
+        'అప్‌లోడ్ చేసిన పూర్తి ఇండియా పోస్ట్ మాన్యువల్స్ మరియు పుస్తకాలను NDLI డిజిటల్ లైబ్రరీ విధానంలో పేజీల వారీగా చదవండి మరియు లోపల వెతకండి.',
+      disclaimerLabel: 'అధ్యయన సహాయక ఆర్కైవ్ మాత్రమే · అధికారిక ప్రచురణ కాదు',
       disclaimerText:
-        'ఇందులోని అసలు పాఠ్యం (Source Text) కేవలం ./pdfs/ PDFల నుండే సేకరించబడింది. చదవలేని స్కాన్‌లు "OCR review required" గా, విరుద్ధ అంశాలు "Subject-matter review required" గా గుర్తించబడ్డాయి.',
-      searchPlaceholder: 'పుస్తకం పేరు, అంశం, ఫైల్ పేరు లేదా నియమం వెతకండి…',
+        'పుస్తక పేజీలలోని పాఠ్యం అప్‌లోడ్ చేసిన అసలు మూలాల నుండే తీసుకోబడింది. చదవలేని స్కాన్ పేజీలు "OCR review required" గా గుర్తించబడ్డాయి.',
+      searchPlaceholder: 'పుస్తకం పేరు, రచయిత, అంశం లేదా అధ్యాయం వెతకండి…',
     },
     ask: {
       eyebrow: 'ఆధారభూత RAG శోధన · ఉల్లేఖనాలతో',

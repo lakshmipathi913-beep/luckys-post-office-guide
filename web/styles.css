@@ -779,3 +779,43 @@ input {
   font-size: calc(13px * var(--scale));
   font-weight: 700;
 }
+
+.ndli-facets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ndli-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding: 12px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  font-size: calc(13px * var(--scale));
+}
+
+.ndli-reader-body {
+  margin-top: 14px;
+  padding: 16px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ndli-para {
+  margin: 0 0 11px;
+  font-size: calc(15px * var(--scale));
+  line-height: 1.72;
+  color: var(--text);
+}
+
+.ndli-para-heading {
+  margin: 14px 0 6px;
+  font-size: calc(15.5px * var(--scale));
+  font-weight: 800;
+  color: var(--primary);
+}

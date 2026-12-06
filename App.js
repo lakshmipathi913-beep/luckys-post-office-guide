@@ -754,8 +754,8 @@ export default function App() {
           })
         }
         onClearHistory={() => updateProgress((prev) => ({ ...prev, askHistory: [] }))}
-        onOpenSourcePage={(docId, chunkIndex) => {
-          setLibraryTarget({ docId, chunkIndex: chunkIndex || 1, nonce: Date.now() });
+        onOpenSourcePage={(docId, pageNumber) => {
+          setLibraryTarget({ docId, pageNumber: pageNumber || 1, nonce: Date.now() });
           setTab('Library');
         }}
         theme={theme}

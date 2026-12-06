@@ -356,11 +356,11 @@ export function AskManuals({
                         </Text>
                         <View style={styles.rowGap}>
                           <Button
-                            title={`Open Source Page (Chunk #${ex.studyChunkIndex || 1}) →`}
+                            title={`Open Page ${ex.pdfPageStart || 1} in Digital Book →`}
                             theme={theme}
                             onPress={() =>
                               onOpenSourcePage &&
-                              onOpenSourcePage(ex.docId, ex.studyChunkIndex || 1, ex.pdfPageStart || 1)
+                              onOpenSourcePage(ex.docId, ex.pdfPageStart || 1)
                             }
                           />
                           <Button
