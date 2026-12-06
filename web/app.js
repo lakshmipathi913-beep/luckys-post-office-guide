@@ -23,6 +23,17 @@ import {
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
 import { loadStudyChunk } from '../src/data/studyLibrary/chunkLoader.js';
+import {
+  bootstrapInitialAdmin,
+  decideUserApproval,
+  getAuthBootstrapStatus,
+  listManagedUsers,
+  loadSavedSession,
+  loginAccount,
+  logoutAccount,
+  registerStaffUser,
+  verifyActiveSession,
+} from '../src/utils/authClient.js';
 import { askManuals } from '../src/utils/ragClient.js';
 import {
   DEFAULT_PROGRESS,
@@ -32,6 +43,7 @@ import {
   saveAppState,
 } from '../src/utils/storage.js';
 import { renderAskManuals } from './askManualsView.js';
+import { renderAdminApprovals, renderAuthGate } from './authView.js';
 import { renderStudyLibrary } from './studyLibraryView.js';
 
 const initialState = loadAppState();
@@ -81,9 +93,26 @@ const state = {
   askLoading: false,
   askError: '',
   askResult: null,
+  authSession: loadSavedSession(),
+  authBootstrap: { adminExists: true, pendingCount: 0, mode: 'local-sandbox' },
+  authTab: 'user-login',
+  authFullName: '',
+  authUsername: '',
+  authEmail: '',
+  authCircle: 'Andhra Pradesh',
+  authDesignation: 'Postal Assistant (PA/SA)',
+  authPassword: '',
+  authLoading: false,
+  authError: '',
+  authInfo: '',
+  authShowServerCfg: false,
+  adminUsers: [],
+  adminCounts: { pending: 0, approved: 0, rejected: 0 },
+  adminFilter: 'pending',
+  adminError: '',
 };
 
-const NAV = [
+const BASE_NAV = [
   { key: 'Home', icon: '⌂' },
   { key: 'Library', icon: '📖' },
   { key: 'Ask', icon: '🔎' },
@@ -1289,14 +1318,23 @@ function render() {
   applyCssTheme();
   const copy = t(state.prefs.lang);
   document.documentElement.lang = state.prefs.lang;
+  const session = state.authSession;
+  const isAdmin = session?.user?.role === 'admin';
+  const navItems = isAdmin ? [...BASE_NAV, { key: 'Admin', icon: '🛡' }] : BASE_NAV;
 
   let bodyHtml = '';
-  if (state.tab === 'Home') bodyHtml = renderHome(copy);
+  if (!session) {
+    bodyHtml = renderAuthGate(state, copy);
+  } else if (state.tab === 'Home') bodyHtml = renderHome(copy);
   else if (state.tab === 'Library') bodyHtml = renderStudyLibrary(state, copy);
   else if (state.tab === 'Ask') bodyHtml = renderAskManuals(state, copy);
   else if (state.tab === 'Learn') bodyHtml = renderLearn(copy);
   else if (state.tab === 'Scenarios') bodyHtml = renderScenarios(copy);
+  else if (state.tab === 'Admin' && isAdmin) bodyHtml = renderAdminApprovals(state);
   else bodyHtml = renderSources(copy);
+
+  const pendingBadge =
+    isAdmin && state.adminCounts?.pending ? ` (${state.adminCounts.pending})` : '';
 
   const root = document.getElementById('app');
   root.innerHTML = `
@@ -1309,6 +1347,13 @@ function render() {
           <div class="brand-title">${esc(copy.brandTitle)}</div>
           <div class="brand-sub">${esc(copy.brandSub)}</div>
         </div>
+        ${
+          session
+            ? `<button type="button" class="lang-btn" style="background:var(--surface-alt);" data-auth-logout="1" title="Signed in as ${esc(session.user.fullName)} (${esc(session.user.role)})">
+                 @${esc(session.user.username)} · Sign Out
+               </button>`
+            : ''
+        }
         <button type="button" class="lang-btn" data-toggle-lang="1" aria-label="Toggle English and Telugu language">
           ${esc(copy.langToggleLabel)}
         </button>
@@ -1319,23 +1364,29 @@ function render() {
       <div class="main-inner">${bodyHtml}</div>
     </main>
 
-    <nav class="bottom-nav" aria-label="Main navigation">
-      <div class="bottom-nav-inner">
-        ${NAV.map(
-          (item) => `
-          <button
-            type="button"
-            class="nav-btn ${state.tab === item.key ? 'active' : ''}"
-            data-tab="${esc(item.key)}"
-            aria-current="${state.tab === item.key ? 'page' : 'false'}"
-          >
-            <span class="nav-icon" aria-hidden="true">${item.icon}</span>
-            <span>${esc(copy.tabs[item.key])}</span>
-          </button>
-        `
-        ).join('')}
-      </div>
-    </nav>
+    ${
+      session
+        ? `<nav class="bottom-nav" aria-label="Main navigation">
+             <div class="bottom-nav-inner">
+               ${navItems
+                 .map(
+                   (item) => `
+                   <button
+                     type="button"
+                     class="nav-btn ${state.tab === item.key ? 'active' : ''}"
+                     data-tab="${esc(item.key)}"
+                     aria-current="${state.tab === item.key ? 'page' : 'false'}"
+                   >
+                     <span class="nav-icon" aria-hidden="true">${item.icon}</span>
+                     <span>${esc(copy.tabs[item.key])}${item.key === 'Admin' ? esc(pendingBadge) : ''}</span>
+                   </button>
+                 `
+                 )
+                 .join('')}
+             </div>
+           </nav>`
+        : ''
+    }
   `;
 }
 
@@ -1386,6 +1437,85 @@ appRoot.addEventListener('input', (e) => {
   }
   if (e.target && e.target.id === 'ask-backend-input') {
     state.askDraftBackendUrl = e.target.value;
+  }
+  if (e.target && e.target.id === 'auth-fullname') state.authFullName = e.target.value;
+  if (e.target && e.target.id === 'auth-username') state.authUsername = e.target.value;
+  if (e.target && e.target.id === 'auth-email') state.authEmail = e.target.value;
+  if (e.target && e.target.id === 'auth-circle') state.authCircle = e.target.value;
+  if (e.target && e.target.id === 'auth-designation') state.authDesignation = e.target.value;
+  if (e.target && e.target.id === 'auth-password') state.authPassword = e.target.value;
+  if (e.target && e.target.id === 'auth-server-input') state.askDraftBackendUrl = e.target.value;
+});
+
+async function refreshAuthAndAdmin() {
+  try {
+    state.authBootstrap = await getAuthBootstrapStatus(state.prefs.ragBackendUrl || '');
+  } catch {
+    state.authBootstrap = { adminExists: true, pendingCount: 0, mode: 'server-unreachable' };
+  }
+  if (state.authSession?.user?.role === 'admin') {
+    try {
+      const res = await listManagedUsers(state.authSession);
+      state.adminUsers = res.users || [];
+      state.adminCounts = res.counts || { pending: 0, approved: 0, rejected: 0 };
+      state.adminError = '';
+    } catch (e) {
+      state.adminError = e?.message || 'Unable to load pending approvals.';
+    }
+  }
+  render();
+}
+
+appRoot.addEventListener('submit', async (e) => {
+  if (!e.target || e.target.id !== 'auth-form') return;
+  e.preventDefault();
+  state.authLoading = true;
+  state.authError = '';
+  state.authInfo = '';
+  render();
+  const backendUrl = state.prefs.ragBackendUrl || '';
+  try {
+    if (state.authTab === 'register') {
+      const res = await registerStaffUser({
+        backendUrl,
+        username: state.authUsername,
+        fullName: state.authFullName,
+        email: state.authEmail,
+        circle: state.authCircle,
+        designation: state.authDesignation,
+        password: state.authPassword,
+      });
+      state.authInfo = res.message;
+      state.authPassword = '';
+      await refreshAuthAndAdmin();
+    } else if (state.authTab === 'admin-login' && !state.authBootstrap.adminExists) {
+      const sess = await bootstrapInitialAdmin({
+        backendUrl,
+        username: state.authUsername,
+        fullName: state.authFullName || 'Division Administrator',
+        password: state.authPassword,
+      });
+      state.authSession = sess;
+      state.authPassword = '';
+      state.tab = 'Admin';
+      await refreshAuthAndAdmin();
+    } else {
+      const sess = await loginAccount({
+        backendUrl,
+        username: state.authUsername,
+        password: state.authPassword,
+        expectedRole: state.authTab === 'admin-login' ? 'admin' : null,
+      });
+      state.authSession = sess;
+      state.authPassword = '';
+      state.tab = sess.user.role === 'admin' ? 'Admin' : 'Home';
+      await refreshAuthAndAdmin();
+    }
+  } catch (err) {
+    state.authError = err?.message || 'Authentication failed.';
+  } finally {
+    state.authLoading = false;
+    render();
   }
 });
 
@@ -1440,7 +1570,59 @@ appRoot.addEventListener('click', (e) => {
     state.tab = d.tab;
     state.selectedTopicId = null;
     window.scrollTo({ top: 0, behavior: 'auto' });
+    if (d.tab === 'Admin') {
+      refreshAuthAndAdmin();
+    } else {
+      render();
+    }
+    return;
+  }
+  if (d.authTab) {
+    state.authTab = d.authTab;
+    state.authError = '';
+    state.authInfo = '';
     render();
+    return;
+  }
+  if (d.authToggleSrv) {
+    state.authShowServerCfg = !state.authShowServerCfg;
+    render();
+    return;
+  }
+  if (d.authSaveSrv) {
+    state.prefs.ragBackendUrl = String(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || '')).trim();
+    state.authShowServerCfg = false;
+    persist();
+    refreshAuthAndAdmin();
+    return;
+  }
+  if (d.authLogout) {
+    logoutAccount(state.authSession).then(() => {
+      state.authSession = null;
+      state.tab = 'Home';
+      state.authError = '';
+      state.authInfo = '';
+      refreshAuthAndAdmin();
+    });
+    return;
+  }
+  if (d.adminFilter) {
+    state.adminFilter = d.adminFilter;
+    render();
+    return;
+  }
+  if (d.adminRefresh) {
+    refreshAuthAndAdmin();
+    return;
+  }
+  if (d.adminDecide) {
+    const [userId, decision] = d.adminDecide.split(':');
+    decideUserApproval(state.authSession, { userId, decision })
+      .then(() => refreshAuthAndAdmin())
+      .catch((err) => {
+        state.adminError = err?.message || 'Unable to update user approval.';
+        render();
+      });
     return;
   }
   if (d.libFilter) {
@@ -1796,3 +1978,9 @@ appRoot.addEventListener('click', (e) => {
 });
 
 render();
+(async () => {
+  if (state.authSession) {
+    state.authSession = await verifyActiveSession(state.authSession);
+  }
+  await refreshAuthAndAdmin();
+})();

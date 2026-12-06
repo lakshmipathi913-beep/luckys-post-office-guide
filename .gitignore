@@ -20,3 +20,5 @@ scripts/__pycache__/
 server/__pycache__/
 .env
 server/.env
+server/*.sqlite
+server/*.db

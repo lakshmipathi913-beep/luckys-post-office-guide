@@ -1,0 +1,226 @@
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function statusBadgeClass(st) {
+  if (st === 'approved') return 'done';
+  if (st === 'rejected' || st === 'revoked') return 'danger';
+  return 'warn';
+}
+
+export function renderAuthGate(state, copy) {
+  const isTe = state.prefs.lang === 'te';
+  const authTab = state.authTab || 'user-login'; // user-login | register | admin-login
+  const bootstrap = state.authBootstrap || { adminExists: true, pendingCount: 0, mode: 'local-sandbox' };
+  const isServer = Boolean(state.prefs.ragBackendUrl);
+
+  return `
+    <div class="section-head">
+      <div class="eyebrow">ACCESS CONTROL · ADMIN &amp; STAFF PORTAL</div>
+      <h2 class="h2">${esc(copy.brandTitle)}</h2>
+      <p class="subtitle">${
+        isTe
+          ? 'పోస్టల్ సిబ్బంది లాగిన్, కొత్త ఖాతా అభ్యర్థన మరియు అడ్మిన్ ఆమోద ప్యానెల్.'
+          : 'Sign in with an approved staff account, submit a new user request, or sign in as Admin to approve pending users.'
+      }</p>
+    </div>
+
+    <div class="notice ${isServer ? '' : 'warn'}">
+      <div class="notice-label">${isServer ? 'PRODUCTION SERVER AUTH ACTIVE' : 'OPEN-SOURCE LOCAL BROWSER SANDBOX AUTH'}</div>
+      <div class="notice-body">${
+        isServer
+          ? `Connected to ${esc(state.prefs.ragBackendUrl)}. User registrations stay pending until Admin approves them on the server.`
+          : 'Zero hardcoded passwords: claim the first Admin account on this browser to test Staff Sign-Up and Admin Approval live, or connect your Python production server URL below for multi-device enforcement.'
+      }</div>
+    </div>
+
+    <div class="pill-row">
+      <button type="button" class="pill ${authTab === 'user-login' ? 'active' : ''}" data-auth-tab="user-login">
+        ${isTe ? 'సిబ్బంది లాగిన్' : 'Staff User Login'}
+      </button>
+      <button type="button" class="pill ${authTab === 'register' ? 'active' : ''}" data-auth-tab="register">
+        ${isTe ? 'కొత్త ఖాతా అభ్యర్థన' : 'User Sign-Up'}
+      </button>
+      <button type="button" class="pill ${authTab === 'admin-login' ? 'active' : ''}" data-auth-tab="admin-login">
+        ${
+          !bootstrap.adminExists
+            ? (isTe ? 'మొదటి అడ్మిన్ సెటప్' : 'Claim First Admin')
+            : `Admin Login${bootstrap.pendingCount ? ` (${bootstrap.pendingCount})` : ''}`
+        }
+      </button>
+    </div>
+
+    <article class="card">
+      <h3 class="topic-title" style="margin-bottom:10px;">
+        ${
+          authTab === 'register'
+            ? 'Request Staff Account (Admin Approval Required)'
+            : authTab === 'admin-login'
+              ? (!bootstrap.adminExists ? 'Initialize First Admin Account' : 'Administrator Sign In')
+              : 'Staff User Sign In'
+        }
+      </h3>
+
+      <form id="auth-form" style="display:flex; flex-direction:column; gap:10px;">
+        ${
+          authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists)
+            ? `<input id="auth-fullname" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authFullName || '')}" placeholder="${authTab === 'admin-login' ? 'Admin Full Name (e.g. Division Admin)' : 'Full Name'}" required />`
+            : ''
+        }
+        <input id="auth-username" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authUsername || '')}" placeholder="Username / Employee ID (min 3 chars)" autocomplete="username" required />
+        ${
+          authTab === 'register'
+            ? `
+              <input id="auth-email" type="email" class="search-box" style="margin-bottom:0;" value="${esc(state.authEmail || '')}" placeholder="Email (optional)" />
+              <input id="auth-circle" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authCircle || 'Andhra Pradesh')}" placeholder="Postal Circle / Division" />
+              <input id="auth-designation" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authDesignation || 'Postal Assistant (PA/SA)')}" placeholder="Designation (GDS / MTS / Postman / PA / IP)" />
+            `
+            : ''
+        }
+        <input id="auth-password" type="password" class="search-box" style="margin-bottom:0;" value="${esc(state.authPassword || '')}" placeholder="Password (min 8 characters)" autocomplete="current-password" required />
+
+        ${
+          state.authError
+            ? `<div class="notice danger" style="margin:0;"><div class="notice-body">${esc(state.authError)}</div></div>`
+            : ''
+        }
+        ${
+          state.authInfo
+            ? `<div class="notice" style="margin:0;"><div class="notice-body">${esc(state.authInfo)}</div></div>`
+            : ''
+        }
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary" ${state.authLoading ? 'disabled' : ''}>
+          ${
+            state.authLoading
+              ? 'Processing...'
+              : authTab === 'register'
+                ? 'Submit Sign-Up Request →'
+                : authTab === 'admin-login' && !bootstrap.adminExists
+                  ? 'Create Admin & Enter →'
+                  : 'Sign In →'
+          }
+        </button>
+      </form>
+
+      <div style="margin-top:12px;">
+        <button type="button" class="pill" data-auth-toggle-srv="1">
+          ${state.authShowServerCfg ? 'Hide Server URL Settings ▲' : 'Configure Production Backend URL ▼'}
+        </button>
+      </div>
+
+      ${
+        state.authShowServerCfg
+          ? `
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <input
+                id="auth-server-input"
+                type="url"
+                class="search-box"
+                style="flex:1; min-width:220px; margin-bottom:0;"
+                value="${esc(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || ''))}"
+                placeholder="http://127.0.0.1:8787 (empty = browser sandbox)"
+              />
+              <button type="button" class="pill active" data-auth-save-srv="1">Apply URL</button>
+            </div>
+          `
+          : ''
+      }
+    </article>
+  `;
+}
+
+export function renderAdminApprovals(state) {
+  const users = state.adminUsers || [];
+  const counts = state.adminCounts || { pending: 0, approved: 0, rejected: 0 };
+  const filter = state.adminFilter || 'pending';
+  const session = state.authSession;
+
+  const visible = users.filter((u) => {
+    if (filter === 'all') return true;
+    if (filter === 'rejected') return u.status === 'rejected' || u.status === 'revoked';
+    return u.status === filter;
+  });
+
+  return `
+    <div class="section-head">
+      <div class="eyebrow">ADMIN ACCESS &amp; APPROVAL MANAGEMENT</div>
+      <h2 class="h2">Admin User Approvals</h2>
+      <p class="subtitle">Approve or reject pending user sign-ups, or revoke active staff access reactively.</p>
+    </div>
+
+    <div class="stats-row" style="margin-bottom:14px;">
+      <div class="stat">
+        <div class="stat-value">${counts.pending}</div>
+        <div class="stat-label">PENDING APPROVAL</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${counts.approved}</div>
+        <div class="stat-label">APPROVED USERS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${counts.rejected}</div>
+        <div class="stat-label">REJECTED / REVOKED</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${users.length}</div>
+        <div class="stat-label">TOTAL ACCOUNTS</div>
+      </div>
+    </div>
+
+    <div class="pill-row">
+      <button type="button" class="pill ${filter === 'pending' ? 'active' : ''}" data-admin-filter="pending">Pending (${counts.pending})</button>
+      <button type="button" class="pill ${filter === 'approved' ? 'active' : ''}" data-admin-filter="approved">Approved (${counts.approved})</button>
+      <button type="button" class="pill ${filter === 'rejected' ? 'active' : ''}" data-admin-filter="rejected">Rejected / Revoked (${counts.rejected})</button>
+      <button type="button" class="pill ${filter === 'all' ? 'active' : ''}" data-admin-filter="all">All (${users.length})</button>
+      <button type="button" class="pill" data-admin-refresh="1">Refresh ↻</button>
+    </div>
+
+    ${state.adminError ? `<div class="notice danger"><div class="notice-body">${esc(state.adminError)}</div></div>` : ''}
+
+    ${
+      visible.length === 0
+        ? '<p class="subtitle">No user accounts match the active filter.</p>'
+        : visible
+            .map(
+              (u) => `
+              <article class="card">
+                <div class="row-between">
+                  <span class="topic-area">${esc(u.role.toUpperCase())} · @${esc(u.username)}</span>
+                  <span class="badge ${statusBadgeClass(u.status)}">${esc(u.status.toUpperCase())}</span>
+                </div>
+                <h3 class="topic-title" style="margin-top:6px;">${esc(u.fullName)}</h3>
+                <div class="field-line">${esc(u.designation || 'Staff')} · ${esc(u.circle || 'All India')}${u.email ? ` · ${esc(u.email)}` : ''}</div>
+                <div class="field-line">Requested: ${esc(u.createdAt || '')}${u.reviewedBy ? ` · Reviewed by @${esc(u.reviewedBy)}` : ''}</div>
+                ${
+                  u.id !== session?.user?.id
+                    ? `
+                      <div class="lib-toolbar">
+                        ${
+                          u.status !== 'approved'
+                            ? `<button type="button" class="btn btn-primary" style="min-height:38px; padding:6px 14px;" data-admin-decide="${esc(u.id)}:approved">Approve ✓</button>`
+                            : ''
+                        }
+                        ${
+                          u.status === 'pending'
+                            ? `<button type="button" class="pill" data-admin-decide="${esc(u.id)}:rejected">Reject ✕</button>`
+                            : u.status === 'approved'
+                              ? `<button type="button" class="pill" data-admin-decide="${esc(u.id)}:revoked">Revoke Access</button>`
+                              : ''
+                        }
+                      </div>
+                    `
+                    : ''
+                }
+              </article>
+            `
+            )
+            .join('')
+    }
+  `;
+}
