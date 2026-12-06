@@ -1,0 +1,33 @@
+{
+  "docId": "pli-table-4-aea-sumangal",
+  "filename": "pli aea.pdf",
+  "documentTitle": "PLI Table-IV: Anticipated EA (Sumangal) Premium Table",
+  "versionOrDate": "Official Rate Table",
+  "subject": "PLI & RPLI Insurance",
+  "pageCount": 1,
+  "officialUrl": "https://www.indiapost.gov.in/insurance-services/pli",
+  "chapters": [
+    {
+      "id": "pli-table-4-aea-sumangal--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "PLI Table-IV: Anticipated EA (Sumangal) Premium Table",
+      "pdfPages": "1",
+      "printedPages": "",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "pli-table-4-aea-sumangal--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "ANTICIPATED ENDOWMENT ASSURANCE",
+          "pdfPage": "1",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    }
+  ]
+}

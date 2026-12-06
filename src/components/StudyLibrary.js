@@ -17,10 +17,13 @@ import { Button, NoticeBox, Pill, SectionTitle, StatusBadge } from './UiPrimitiv
 function openOriginalPdf(filename, pageNum, officialUrl) {
   const safePage = Number(pageNum) || 1;
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    const encoded = encodeURIComponent(filename).replace(/%20/g, '%20');
-    const target = `./pdfs/${encoded}#page=${safePage}`;
-    window.open(target, '_blank', 'noopener,noreferrer');
-    return;
+    const h = window.location ? window.location.hostname : '';
+    const p = window.location ? window.location.protocol : '';
+    if (p === 'file:' || h === 'localhost' || h === '127.0.0.1') {
+      const encoded = encodeURIComponent(filename);
+      window.open(`./pdfs/${encoded}#page=${safePage}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
   }
   Linking.openURL(officialUrl || 'https://www.indiapost.gov.in/documents/guidelines');
 }
@@ -28,6 +31,7 @@ function openOriginalPdf(filename, pageNum, officialUrl) {
 export function StudyLibrary({
   lang = 'en',
   copy,
+  targetLocation = null,
   completedLibraryChunks = [],
   libraryBookmarks = [],
   fontScale = 'normal',
@@ -85,6 +89,14 @@ export function StudyLibrary({
     () => PDF_MANIFEST.files.find((f) => f.docId === selectedDocId) || null,
     [selectedDocId]
   );
+
+  useEffect(() => {
+    if (targetLocation && targetLocation.docId) {
+      setSelectedDocId(targetLocation.docId);
+      setActiveChunkIndex(targetLocation.chunkIndex || 1);
+      setQuery('');
+    }
+  }, [targetLocation?.nonce]);
 
   useEffect(() => {
     let cancelled = false;
@@ -547,7 +559,7 @@ export function StudyLibrary({
 
       <View style={[styles.statsStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.statsTitle, { color: theme.text, fontSize: 13 * s }]}>
-          {PDF_MANIFEST.totalFiles} PDFs ({PDF_MANIFEST.totalPages} pages) · Completed: {PDF_MANIFEST.statusCounts.completed} · Paused: {PDF_MANIFEST.statusCounts.paused} · Pending: {PDF_MANIFEST.statusCounts.pending}
+          {PDF_MANIFEST.totalFiles} PDFs ({PDF_MANIFEST.totalPages} pages) · Ingested Books: {(PDF_MANIFEST.statusCounts.completed || 0) + (PDF_MANIFEST.statusCounts.paused || 0) + (PDF_MANIFEST.statusCounts.ocr_required || 0)} · PYQ Booklet: {PDF_MANIFEST.statusCounts.pending}
         </Text>
       </View>
 
@@ -566,8 +578,8 @@ export function StudyLibrary({
       <View style={styles.pillRow}>
         {[
           { id: 'all', lbl: isTe ? 'అన్నీ' : `All (${PDF_MANIFEST.totalFiles})` },
-          { id: 'ready', lbl: isTe ? 'చదవడానికి సిద్ధం' : `Ingested / Paused (${PDF_MANIFEST.statusCounts.completed + PDF_MANIFEST.statusCounts.paused})` },
-          { id: 'pending', lbl: isTe ? 'వరుసలో ఉన్నవి' : `Queued (${PDF_MANIFEST.statusCounts.pending})` },
+          { id: 'ready', lbl: isTe ? 'చదవడానికి సిద్ధం' : `Readable (${(PDF_MANIFEST.statusCounts.completed || 0) + (PDF_MANIFEST.statusCounts.paused || 0) + (PDF_MANIFEST.statusCounts.ocr_required || 0)})` },
+          { id: 'pending', lbl: isTe ? 'PYQ బ్యాంక్' : `PYQ Booklet (${PDF_MANIFEST.statusCounts.pending})` },
           { id: 'bookmarks', lbl: isTe ? 'బుక్‌మార్క్‌లు' : 'Bookmarks' },
         ].map((f) => (
           <Pill key={f.id} active={filterMode === f.id} onPress={() => setFilterMode(f.id)} theme={theme}>

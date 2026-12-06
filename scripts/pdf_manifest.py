@@ -240,16 +240,16 @@ KNOWN_DOCS = {
     "10368e80patn0fj8905o913da863da190s5e83g28b3agxy02tst0lil6063io.pdf": {
         "docId": "postal-manual-vol-4-rules-1-98",
         "documentTitle": "Postal Manual Volume IV (Rules 1–98 Diglot Upload)",
-        "subject": "Departmental Reference (OCR Review Needed)",
+        "subject": "Acts, Rules & Mail Regulations",
         "versionOrDate": "05.07.2019",
         "officialUrl": "https://www.indiapost.gov.in/documents/guidelines",
     },
     "10039ed0wrnu0gv1504npg08wsm34t8p0s5c63igcr3ju4h01vfd3ig3n38ndh.pdf": {
         "docId": "scanned-manual-260p-ocr-pending",
-        "documentTitle": "Scanned Postal Document (260 Pages — OCR Pending)",
+        "documentTitle": "Compilation of Post Office Act, Rules & Regulations — Edition 2025 (OCR Required)",
         "subject": "OCR Review Required",
-        "versionOrDate": "Scanned PDF",
-        "officialUrl": "https://www.indiapost.gov.in/documents/guidelines",
+        "versionOrDate": "Edition 2025 · 260 Scanned pp.",
+        "officialUrl": "https://www.indiapost.gov.in/documents/actsandpolicies",
     },
     "2019 to 2025 pyq.pdf": {
         "docId": "pyq-2019-to-2025-pa-sa",

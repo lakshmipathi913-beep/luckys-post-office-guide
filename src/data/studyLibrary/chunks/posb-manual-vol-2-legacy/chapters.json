@@ -1,0 +1,551 @@
+{
+  "docId": "posb-manual-vol-2-legacy",
+  "filename": "1037n842ml3p3mmu138lqb0hc7a37nka0s5j835uff38mkl072vv01vr500gsg.pdf",
+  "documentTitle": "POSB Manual Volume-II: Savings Certificates (Legacy Pre-2026)",
+  "versionOrDate": "Pre-2026 Archive",
+  "subject": "Savings Schemes & POSB (Legacy)",
+  "pageCount": 162,
+  "officialUrl": "https://www.indiapost.gov.in/documents/guidelines",
+  "chapters": [
+    {
+      "id": "posb-manual-vol-2-legacy--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "POSB Manual Volume-II: Savings Certificates (Legacy Pre-2026)",
+      "pdfPages": "1–143",
+      "printedPages": "",
+      "sectionCount": 48,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "keyTerms": [
+        "CUSTODY",
+        "Rule 377",
+        "Rule 9",
+        "Rule 40",
+        "HEAD",
+        "SB-3",
+        "CHEQUES",
+        "Rule 11",
+        "Rule 12",
+        "Rule 5"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "POST OFFICE",
+          "pdfPage": "1–3",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0001-s002",
+          "chunkIndex": 1,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 34",
+          "pdfPage": "4–6",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0001-s003",
+          "chunkIndex": 1,
+          "sectionTitle": "SPECIMEN OF FORM",
+          "pdfPage": "7–9",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0001-s004",
+          "chunkIndex": 1,
+          "sectionTitle": "YEARLY LISTS OF UNSOLD CERTIFICATES",
+          "pdfPage": "10–12",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0002-s001",
+          "chunkIndex": 2,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 43",
+          "pdfPage": "13–15",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0002-s002",
+          "chunkIndex": 2,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 46",
+          "pdfPage": "16–18",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0002-s003",
+          "chunkIndex": 2,
+          "sectionTitle": "ISSUE OF PRELIMINARY RECEIPT",
+          "pdfPage": "19–21",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0002-s004",
+          "chunkIndex": 2,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 52",
+          "pdfPage": "22–24",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0003-s001",
+          "chunkIndex": 3,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 55",
+          "pdfPage": "25–27",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0003-s002",
+          "chunkIndex": 3,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 58",
+          "pdfPage": "28–30",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0003-s003",
+          "chunkIndex": 3,
+          "sectionTitle": "SPECIMEN OF FORM",
+          "pdfPage": "31–33",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0003-s004",
+          "chunkIndex": 3,
+          "sectionTitle": "DISPOSAL OF APPLICATIONS RECEIVED AT BRANC OFFICES",
+          "pdfPage": "34–36",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0004-s001",
+          "chunkIndex": 4,
+          "sectionTitle": "PAYMENT OF CERTIFICATE BY BRANCH OFFICES AUTHORISED TO DO",
+          "pdfPage": "37–39",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0004-s002",
+          "chunkIndex": 4,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 70",
+          "pdfPage": "40–42",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0004-s003",
+          "chunkIndex": 4,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 73",
+          "pdfPage": "43–45",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0004-s004",
+          "chunkIndex": 4,
+          "sectionTitle": "28. Deleted",
+          "pdfPage": "46–48",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0005-s001",
+          "chunkIndex": 5,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 79",
+          "pdfPage": "49–51",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0005-s002",
+          "chunkIndex": 5,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 82",
+          "pdfPage": "52–54",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0005-s003",
+          "chunkIndex": 5,
+          "sectionTitle": "SPECIMEN OF FORM",
+          "pdfPage": "55–57",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0005-s004",
+          "chunkIndex": 5,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 88",
+          "pdfPage": "58–60",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0006-s001",
+          "chunkIndex": 6,
+          "sectionTitle": "SPECIMEN OF FORM",
+          "pdfPage": "61–63",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0006-s002",
+          "chunkIndex": 6,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 94",
+          "pdfPage": "64–66",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0006-s003",
+          "chunkIndex": 6,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 97",
+          "pdfPage": "67–69",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0006-s004",
+          "chunkIndex": 6,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 100",
+          "pdfPage": "70–72",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0007-s001",
+          "chunkIndex": 7,
+          "sectionTitle": "SPECIMEN OF FORM",
+          "pdfPage": "73–75",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0007-s002",
+          "chunkIndex": 7,
+          "sectionTitle": "40. When a certificate is unclaimed or remains undelivered at a H.O. or S.O. for any reason and",
+          "pdfPage": "76–78",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0007-s003",
+          "chunkIndex": 7,
+          "sectionTitle": "LOSS THEFT, DESTRUCTION, MUTILATION OR DEFACEMENT OF THE CERTIFICATE IN",
+          "pdfPage": "79–81",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0007-s004",
+          "chunkIndex": 7,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 112",
+          "pdfPage": "82–84",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0008-s001",
+          "chunkIndex": 8,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 115",
+          "pdfPage": "85–87",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0008-s002",
+          "chunkIndex": 8,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 118",
+          "pdfPage": "88–90",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0008-s003",
+          "chunkIndex": 8,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 121",
+          "pdfPage": "91–93",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0008-s004",
+          "chunkIndex": 8,
+          "sectionTitle": "BANK'S GURANTEE",
+          "pdfPage": "94–96",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0009-s001",
+          "chunkIndex": 9,
+          "sectionTitle": "ACCEPTED",
+          "pdfPage": "97–99",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0009-s002",
+          "chunkIndex": 9,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 130",
+          "pdfPage": "100–102",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0009-s003",
+          "chunkIndex": 9,
+          "sectionTitle": "ACCEPTED",
+          "pdfPage": "103–105",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0009-s004",
+          "chunkIndex": 9,
+          "sectionTitle": "3. Wrong filling up of the name in the",
+          "pdfPage": "106–108",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0010-s001",
+          "chunkIndex": 10,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 139",
+          "pdfPage": "109–111",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0010-s002",
+          "chunkIndex": 10,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 142",
+          "pdfPage": "112–114",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0010-s003",
+          "chunkIndex": 10,
+          "sectionTitle": "2. That the deceased…………………………………………… ……….did not leave any Will and",
+          "pdfPage": "115–117",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0010-s004",
+          "chunkIndex": 10,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 148",
+          "pdfPage": "118–120",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0011-s001",
+          "chunkIndex": 11,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 151",
+          "pdfPage": "121–123",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0011-s002",
+          "chunkIndex": 11,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Post Office Savings Certificates‐General 154",
+          "pdfPage": "124–126",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0011-s003",
+          "chunkIndex": 11,
+          "sectionTitle": "SPECIMEN OF FORMS",
+          "pdfPage": "127–129",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0011-s004",
+          "chunkIndex": 11,
+          "sectionTitle": "(I) DELETED.",
+          "pdfPage": "130–132",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0012-s001",
+          "chunkIndex": 12,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II Kisan Vikas Patras (KVP) 134",
+          "pdfPage": "133–135",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0012-s002",
+          "chunkIndex": 12,
+          "sectionTitle": "57. DELETED.",
+          "pdfPage": "136–138",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0012-s003",
+          "chunkIndex": 12,
+          "sectionTitle": "1. Issue Price 1. Issue Price 2. Interest",
+          "pdfPage": "139–141",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0012-s004",
+          "chunkIndex": 12,
+          "sectionTitle": "FORM 3",
+          "pdfPage": "142–143",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-002",
+      "chapterOrder": 2,
+      "chapterTitle": "Chapter 4",
+      "pdfPages": "144–145",
+      "printedPages": "",
+      "sectionCount": 2,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        12,
+        13
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0012-s005",
+          "chunkIndex": 12,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II 10 Year NSC 145",
+          "pdfPage": "144",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s001",
+          "chunkIndex": 13,
+          "sectionTitle": "Compilation of POSB Manual Vol‐II 10 Year NSC 146",
+          "pdfPage": "145",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-003",
+      "chapterOrder": 3,
+      "chapterTitle": "APPENDIX I",
+      "pdfPages": "146–148",
+      "printedPages": "",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        13
+      ],
+      "keyTerms": [
+        "CHARGED",
+        "HOLDERS",
+        "Rule 13",
+        "Rule 25",
+        "Rule 29",
+        "Rule 32"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s002",
+          "chunkIndex": 13,
+          "sectionTitle": "APPENDIX I",
+          "pdfPage": "146–148",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-004",
+      "chapterOrder": 4,
+      "chapterTitle": "APPENDIX II",
+      "pdfPages": "149–153",
+      "printedPages": "",
+      "sectionCount": 2,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        13
+      ],
+      "keyTerms": [
+        "CUSTOM"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s003",
+          "chunkIndex": 13,
+          "sectionTitle": "APPENDIX II",
+          "pdfPage": "149–151",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s004",
+          "chunkIndex": 13,
+          "sectionTitle": "CERTIFICATE BY TWO WITNESSES",
+          "pdfPage": "152–153",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-005",
+      "chapterOrder": 5,
+      "chapterTitle": "APPENDIX VII",
+      "pdfPages": "154",
+      "printedPages": "",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        13
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s005",
+          "chunkIndex": 13,
+          "sectionTitle": "APPENDIX VII",
+          "pdfPage": "154",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-006",
+      "chapterOrder": 6,
+      "chapterTitle": "APPENDIX VIII",
+      "pdfPages": "155–156",
+      "printedPages": "",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        13
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0013-s006",
+          "chunkIndex": 13,
+          "sectionTitle": "APPENDIX VIII",
+          "pdfPage": "155–156",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-manual-vol-2-legacy--ch-007",
+      "chapterOrder": 7,
+      "chapterTitle": "APPENDIX IX",
+      "pdfPages": "157–162",
+      "printedPages": "Printed p. 163",
+      "sectionCount": 2,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        14
+      ],
+      "keyTerms": [
+        "CALENDER",
+        "COUNTER",
+        "CHAPTER"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-manual-vol-2-legacy--c0014-s001",
+          "chunkIndex": 14,
+          "sectionTitle": "APPENDIX IX",
+          "pdfPage": "157–159",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-manual-vol-2-legacy--c0014-s002",
+          "chunkIndex": 14,
+          "sectionTitle": "4. Do not advise the investor to purchase the certificate through an authorised agent if he",
+          "pdfPage": "160–162",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    }
+  ]
+}

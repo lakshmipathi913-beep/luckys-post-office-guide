@@ -20,6 +20,7 @@ export const DEFAULT_PREFS = {
   lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
+  ragBackendUrl: '', // Optional server URL hosting server/rag_server.py (never stores API keys)
 };
 
 export const DEFAULT_PROGRESS = {
@@ -29,10 +30,11 @@ export const DEFAULT_PROGRESS = {
   completedLibraryChunks: [],
   libraryBookmarks: [],
   lastReadLibraryChunk: null,
+  askHistory: [],
   reviewedScenarios: [],
   quizAnswers: {}, // { [quizId]: { selectedIndex, correct } }
   bookmarks: ['ch-03', 'ch-04', 'app-01', 'act-po-2023'],
-  lastSyncCheck: '2026-12-06',
+  lastSyncCheck: '2026-12-07',
 };
 
 let memoryMirror = null;

@@ -1,0 +1,33 @@
+{
+  "docId": "pli-annexure-b-extended-ea",
+  "filename": "extended premium tables of pli ea.pdf",
+  "documentTitle": "PLI Annexure-B: Extended Premium Tables (EA)",
+  "versionOrDate": "Extended Schedule",
+  "subject": "PLI & RPLI Insurance",
+  "pageCount": 1,
+  "officialUrl": "https://www.indiapost.gov.in/insurance-services/pli",
+  "chapters": [
+    {
+      "id": "pli-annexure-b-extended-ea--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "PLI Annexure-B: Extended Premium Tables (EA)",
+      "pdfPages": "1",
+      "printedPages": "",
+      "sectionCount": 1,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "pli-annexure-b-extended-ea--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "Annexure – ‘B’",
+          "pdfPage": "1",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    }
+  ]
+}

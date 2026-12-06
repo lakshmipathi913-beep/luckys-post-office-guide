@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
 import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
+import { AskManuals } from './src/components/AskManuals';
 import { ManualReader } from './src/components/ManualReader';
 import { QuizDesk } from './src/components/QuizDesk';
 import { StudyLibrary } from './src/components/StudyLibrary';
@@ -55,6 +56,7 @@ import {
 const NAV = [
   { key: 'Home', icon: '⌂' },
   { key: 'Library', icon: '📖' },
+  { key: 'Ask', icon: '🔎' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -74,6 +76,7 @@ export default function App() {
   const [sourcesMode, setSourcesMode] = useState('catalog'); // catalog | offline | settings
   const [query, setQuery] = useState('');
   const [schemeSection, setSchemeSection] = useState('Schemes'); // Schemes | Fees | Claims | TDS & NEFT
+  const [libraryTarget, setLibraryTarget] = useState(null);
 
   useEffect(() => {
     saveAppState({ prefs, progress });
@@ -170,6 +173,13 @@ export default function App() {
           title={copy.home.ctaLibrary || 'Open Study Library'}
           theme={theme}
           onPress={() => setTab('Library')}
+        />
+        <Button
+          title={copy.home.ctaAsk || 'Ask the Manuals (Citations)'}
+          secondary
+          theme={theme}
+          onPress={() => setTab('Ask')}
+          style={{ alignSelf: 'stretch' }}
         />
         <Button
           title={copy.home.ctaLearn}
@@ -681,6 +691,7 @@ export default function App() {
       <StudyLibrary
         lang={prefs.lang}
         copy={copy}
+        targetLocation={libraryTarget}
         completedLibraryChunks={progress.completedLibraryChunks || []}
         libraryBookmarks={progress.libraryBookmarks || []}
         fontScale={prefs.fontScale}
@@ -697,6 +708,36 @@ export default function App() {
             libraryBookmarks: toggleItem(prev.libraryBookmarks || [], id),
           }))
         }
+        theme={theme}
+      />
+    </View>
+  );
+
+  const renderAsk = () => (
+    <View>
+      <Header
+        eyebrow={copy.ask?.eyebrow || 'SOURCE-GROUNDED RAG'}
+        title={copy.ask?.title || 'Ask the Manuals'}
+        detail={copy.ask?.detail}
+        theme={theme}
+      />
+      <AskManuals
+        copy={copy}
+        lang={prefs.lang}
+        backendUrl={prefs.ragBackendUrl || ''}
+        askHistory={progress.askHistory || []}
+        onChangeBackendUrl={(url) => updatePrefs({ ragBackendUrl: url })}
+        onSaveHistory={(qStr) =>
+          updateProgress((prev) => {
+            const old = prev.askHistory || [];
+            return { ...prev, askHistory: [qStr, ...old.filter((x) => x !== qStr)].slice(0, 10) };
+          })
+        }
+        onClearHistory={() => updateProgress((prev) => ({ ...prev, askHistory: [] }))}
+        onOpenSourcePage={(docId, chunkIndex) => {
+          setLibraryTarget({ docId, chunkIndex: chunkIndex || 1, nonce: Date.now() });
+          setTab('Library');
+        }}
         theme={theme}
       />
     </View>
@@ -1017,11 +1058,13 @@ export default function App() {
           ? renderHome()
           : tab === 'Library'
             ? renderLibrary()
-            : tab === 'Learn'
-              ? renderLearn()
-              : tab === 'Scenarios'
-                ? renderScenarios()
-                : renderSources()}
+            : tab === 'Ask'
+              ? renderAsk()
+              : tab === 'Learn'
+                ? renderLearn()
+                : tab === 'Scenarios'
+                  ? renderScenarios()
+                  : renderSources()}
       </ScrollView>
 
       <View

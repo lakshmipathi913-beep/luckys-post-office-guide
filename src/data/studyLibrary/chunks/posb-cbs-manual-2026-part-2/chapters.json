@@ -1,0 +1,1692 @@
+{
+  "docId": "posb-cbs-manual-2026-part-2",
+  "filename": "POSB_CBS_Manual_2026_Part_2.pdf",
+  "documentTitle": "POSB (CBS) Manual-2026 — Part II (Appendices I–XXIX)",
+  "versionOrDate": "3rd Edition · Corrected up to 31.03.2026",
+  "subject": "Savings Schemes & POSB",
+  "pageCount": 359,
+  "officialUrl": "https://www.indiapost.gov.in/documents/guidelines",
+  "chapters": [
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "POSB (CBS) Manual-2026 — Part II (Appendices I–XXIX)",
+      "pdfPages": "1–3",
+      "printedPages": "Printed p. 2",
+      "sectionCount": 2,
+      "reviewStatus": "OCR review required",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "PDF Page 1 (OCR Review Required)",
+          "pdfPage": "1",
+          "reviewStatus": "OCR review required"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s002",
+          "chunkIndex": 1,
+          "sectionTitle": "POSB (CBS) MANUAL",
+          "pdfPage": "2–3",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-002",
+      "chapterOrder": 2,
+      "chapterTitle": "APPENDIX I – KYC / AML / CFT NORMS ...........................................................................",
+      "pdfPages": "4",
+      "printedPages": "Printed p. 4",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [
+        "CARDS",
+        "CASES",
+        "CHEQUE",
+        "CLEARING",
+        "CODE",
+        "HACINT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s003",
+          "chunkIndex": 1,
+          "sectionTitle": "APPENDIX IX – UNCLAIMED ACCOUNTS / CERTIFICATES IDENTIFIED - SCWF RULES 2016... 99",
+          "pdfPage": "4",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-003",
+      "chapterOrder": 3,
+      "chapterTitle": "APPENDIX XXVI – STANDARD OPERATING PROCEDURE FOR ONLINE PAN VALIDATION . 238",
+      "pdfPages": "5",
+      "printedPages": "Printed p. 5",
+      "sectionCount": 1,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s004",
+          "chunkIndex": 1,
+          "sectionTitle": "APPENDIX XXVI – STANDARD OPERATING PROCEDURE FOR ONLINE PAN VALIDATION . 238",
+          "pdfPage": "5",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-004",
+      "chapterOrder": 4,
+      "chapterTitle": "Appendix I – KYC / AML / CFT Norms",
+      "pdfPages": "6–18",
+      "printedPages": "Printed p. 6",
+      "sectionCount": 5,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        1,
+        2
+      ],
+      "keyTerms": [
+        "Rule 11",
+        "CEPT",
+        "HCRT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s005",
+          "chunkIndex": 1,
+          "sectionTitle": "1. Introduction",
+          "pdfPage": "6–8",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s006",
+          "chunkIndex": 1,
+          "sectionTitle": "‒ Passport",
+          "pdfPage": "9–11",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0001-s007",
+          "chunkIndex": 1,
+          "sectionTitle": "3.3 Disposal of copies of KYC Documents",
+          "pdfPage": "12",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0002-s001",
+          "chunkIndex": 2,
+          "sectionTitle": "write under dated signatures as “KYC Documents already submitted vide CIF ID /",
+          "pdfPage": "13–15",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0002-s002",
+          "chunkIndex": 2,
+          "sectionTitle": "5. Record Keeping",
+          "pdfPage": "16–18",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-005",
+      "chapterOrder": 5,
+      "chapterTitle": "Appendix II – Cheque System in Post Office Savings Bank",
+      "pdfPages": "19–31",
+      "printedPages": "Printed p. 19",
+      "sectionCount": 5,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        2,
+        3
+      ],
+      "keyTerms": [
+        "CHEQUE",
+        "HACXFRSC",
+        "HICHB",
+        "HISIA",
+        "HCHBM",
+        "HGCHRG"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0002-s003",
+          "chunkIndex": 2,
+          "sectionTitle": "1. The instructions relating to the cheque system in POSB are detailed below to help the",
+          "pdfPage": "19–21",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0002-s004",
+          "chunkIndex": 2,
+          "sectionTitle": "11. Availing cheque facility on PO Savings Account",
+          "pdfPage": "22–24",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0003-s001",
+          "chunkIndex": 3,
+          "sectionTitle": "i). On receipt of the request for issue of a cheque book either by post or through any",
+          "pdfPage": "25–27",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0003-s002",
+          "chunkIndex": 3,
+          "sectionTitle": "16. Closure and transfer of Cheque Accounts.",
+          "pdfPage": "28–30",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0003-s003",
+          "chunkIndex": 3,
+          "sectionTitle": "22. Supply of CTS Cheque Books for POSB Account Holders",
+          "pdfPage": "31",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-006",
+      "chapterOrder": 6,
+      "chapterTitle": "Appendix III – Cheque Clearing Process",
+      "pdfPages": "32–55",
+      "printedPages": "Printed p. 32",
+      "sectionCount": 9,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        3,
+        4,
+        5
+      ],
+      "keyTerms": [
+        "CAPTURE",
+        "CONNECT",
+        "HACLINQ",
+        "CEPT",
+        "CLEARING",
+        "HCLUPLD",
+        "HMARKPEN",
+        "HMCLZOH",
+        "HMICZ",
+        "HFINRPT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0003-s004",
+          "chunkIndex": 3,
+          "sectionTitle": "1. Introduction",
+          "pdfPage": "32–34",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0003-s005",
+          "chunkIndex": 3,
+          "sectionTitle": "15. IQA Failure",
+          "pdfPage": "35–36",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0004-s001",
+          "chunkIndex": 4,
+          "sectionTitle": "PO SOL ID+0382.",
+          "pdfPage": "37–39",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0004-s002",
+          "chunkIndex": 4,
+          "sectionTitle": "37. When we save the details of an Office Account, a text box will be prompted to enter",
+          "pdfPage": "40–42",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0004-s003",
+          "chunkIndex": 4,
+          "sectionTitle": "30. Post offices will check their respective office account (SOLID+0382 / 0322 / BDPVT",
+          "pdfPage": "43–45",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0004-s004",
+          "chunkIndex": 4,
+          "sectionTitle": "1. Concerned Head Post office shall login to CTS application and modify non -CBS",
+          "pdfPage": "46–48",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0005-s001",
+          "chunkIndex": 5,
+          "sectionTitle": "23. Following 2 files will be created for all grids",
+          "pdfPage": "49–51",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0005-s002",
+          "chunkIndex": 5,
+          "sectionTitle": "8. RTB PA can reject the instrument if discrepancy is noticed during technical",
+          "pdfPage": "52–54",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0005-s003",
+          "chunkIndex": 5,
+          "sectionTitle": "1. Post office Clearing Detailed Report: - This report will be available in HFINRPT",
+          "pdfPage": "55",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-007",
+      "chapterOrder": 7,
+      "chapterTitle": "Appendix IV – Electronic Clearing System (ECS)",
+      "pdfPages": "56–68",
+      "printedPages": "Printed p. 56",
+      "sectionCount": 6,
+      "reviewStatus": "OCR review required",
+      "chunkIndexes": [
+        5,
+        6
+      ],
+      "keyTerms": [
+        "CMISAM",
+        "CNSBCV",
+        "CRDACM",
+        "CSCACM",
+        "CSCAM",
+        "CEPT",
+        "CRDCAAC",
+        "CSCCAAC",
+        "HCAACTD",
+        "CXFER"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0005-s004",
+          "chunkIndex": 5,
+          "sectionTitle": "1. ECS-INTRODUCTION",
+          "pdfPage": "56–58",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0005-s005",
+          "chunkIndex": 5,
+          "sectionTitle": "1. Both PO (Principal Outflow) & IO (Interest Outflow) flow code to be selected for",
+          "pdfPage": "59–60",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s001",
+          "chunkIndex": 6,
+          "sectionTitle": "(iii) Counter PA shall proceed for closure of account through HCAAC menu.",
+          "pdfPage": "61–63",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s002",
+          "chunkIndex": 6,
+          "sectionTitle": "6. Procedure to be followed at Nodal office (Chennai GPO)",
+          "pdfPage": "64–66",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s003",
+          "chunkIndex": 6,
+          "sectionTitle": "1. Name of Account Holder(s) :",
+          "pdfPage": "67",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s004",
+          "chunkIndex": 6,
+          "sectionTitle": "PDF Page 68 (OCR Review Required)",
+          "pdfPage": "68",
+          "reviewStatus": "OCR review required"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-008",
+      "chapterOrder": 8,
+      "chapterTitle": "Appendix V – Internet Banking",
+      "pdfPages": "69–74",
+      "printedPages": "Printed p. 69",
+      "sectionCount": 3,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        6,
+        7
+      ],
+      "keyTerms": [
+        "CMRC",
+        "CPRC",
+        "HACCDET",
+        "HACLI"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s005",
+          "chunkIndex": 6,
+          "sectionTitle": "Appendix V – Internet Banking",
+          "pdfPage": "69–71",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0006-s006",
+          "chunkIndex": 6,
+          "sectionTitle": "• Saving Accounts",
+          "pdfPage": "72",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0007-s001",
+          "chunkIndex": 7,
+          "sectionTitle": "▪ NSC Accounts - Open a NSC Account",
+          "pdfPage": "73–74",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-009",
+      "chapterOrder": 9,
+      "chapterTitle": "Appendix VI – Mobile Banking",
+      "pdfPages": "75–77",
+      "printedPages": "Printed p. 75",
+      "sectionCount": 1,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        7
+      ],
+      "keyTerms": [
+        "CMRC",
+        "CPRC",
+        "HACCDET",
+        "HACLI"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0007-s002",
+          "chunkIndex": 7,
+          "sectionTitle": "Appendix VI – Mobile Banking",
+          "pdfPage": "75–77",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-010",
+      "chapterOrder": 10,
+      "chapterTitle": "Appendix VII – Interactive Voice Response (IVR) Facility",
+      "pdfPages": "78",
+      "printedPages": "Printed p. 78",
+      "sectionCount": 1,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        7
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0007-s003",
+          "chunkIndex": 7,
+          "sectionTitle": "1. POSB Depositors can available various facilities through the “Interactive Voice",
+          "pdfPage": "78",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-011",
+      "chapterOrder": 11,
+      "chapterTitle": "Appendix VIII – CBS – CSI GL Integration & APT 2.0 Integration",
+      "pdfPages": "79–98",
+      "printedPages": "Printed p. 79",
+      "sectionCount": 7,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        7,
+        8,
+        9
+      ],
+      "keyTerms": [
+        "CASH",
+        "HRMS",
+        "COUNTER",
+        "CARES",
+        "CBSCSI",
+        "CPRC",
+        "HIARM",
+        "CMSDAY",
+        "CSMDAY",
+        "HISCOD"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0007-s004",
+          "chunkIndex": 7,
+          "sectionTitle": "(A). CBS – CSI GL INTEGRATION",
+          "pdfPage": "79–81",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0007-s005",
+          "chunkIndex": 7,
+          "sectionTitle": "1. CASH",
+          "pdfPage": "82–84",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0008-s001",
+          "chunkIndex": 8,
+          "sectionTitle": "along with amount (both credit and debit) will be listed in this report. If BOs are attached, BO",
+          "pdfPage": "85–87",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0008-s002",
+          "chunkIndex": 8,
+          "sectionTitle": "This GL is not mapped with CSI. In",
+          "pdfPage": "88–90",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0008-s003",
+          "chunkIndex": 8,
+          "sectionTitle": "5. In order to avoid non accounting of these GLs, Non -CSI Post offices need to account",
+          "pdfPage": "91–93",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0008-s004",
+          "chunkIndex": 8,
+          "sectionTitle": "In APT 2.0, the post offices can view the POSB transactions in the daily account at",
+          "pdfPage": "94–96",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0009-s001",
+          "chunkIndex": 9,
+          "sectionTitle": "24. KVP/NSC Maturity",
+          "pdfPage": "97–98",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-012",
+      "chapterOrder": 12,
+      "chapterTitle": "Appendix IX – Unclaimed Accounts / Certificates identified - SCWF Rules 2016",
+      "pdfPages": "99–102",
+      "printedPages": "Printed p. 99",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        9
+      ],
+      "keyTerms": [
+        "CASH",
+        "CBSDM",
+        "CBSDMFTP",
+        "CLOSURE",
+        "CODE",
+        "HOST"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0009-s002",
+          "chunkIndex": 9,
+          "sectionTitle": "Appendix IX – Unclaimed Accounts / Certificates identified - SCWF Rules 2016",
+          "pdfPage": "99–101",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0009-s003",
+          "chunkIndex": 9,
+          "sectionTitle": "9. Head Postmaster will check the register and will record a certificate \"Compared data",
+          "pdfPage": "102",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-013",
+      "chapterOrder": 13,
+      "chapterTitle": "Appendix X – Incentive Scheme for Branch Postmasters",
+      "pdfPages": "103–110",
+      "printedPages": "Printed p. 103",
+      "sectionCount": 3,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        9,
+        10
+      ],
+      "keyTerms": [
+        "HACLI",
+        "Rule 6",
+        "Rule 3"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0009-s004",
+          "chunkIndex": 9,
+          "sectionTitle": "1. The Rates of commission admissible under this scheme as fixed from time to time by",
+          "pdfPage": "103–105",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0009-s005",
+          "chunkIndex": 9,
+          "sectionTitle": "No. to whom paid Commission",
+          "pdfPage": "106–108",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0010-s001",
+          "chunkIndex": 10,
+          "sectionTitle": "Name of BO ________________________",
+          "pdfPage": "109–110",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-014",
+      "chapterOrder": 14,
+      "chapterTitle": "Appendix XI – SOL Merger",
+      "pdfPages": "111–113",
+      "printedPages": "Printed p. 111",
+      "sectionCount": 1,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        10
+      ],
+      "keyTerms": [
+        "CBOMAP",
+        "CEPT",
+        "HACLI",
+        "HACXFSOL",
+        "HAFI",
+        "HCASHPND"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0010-s002",
+          "chunkIndex": 10,
+          "sectionTitle": "1. Merger Request",
+          "pdfPage": "111–113",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-015",
+      "chapterOrder": 15,
+      "chapterTitle": "Appendix XII – TDS Submission",
+      "pdfPages": "114–120",
+      "printedPages": "Printed p. 114",
+      "sectionCount": 3,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        10
+      ],
+      "keyTerms": [
+        "CBDT",
+        "Form No. 16",
+        "Form No.16",
+        "Rule 31",
+        "CPRC",
+        "HFINRPT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0010-s003",
+          "chunkIndex": 10,
+          "sectionTitle": "1. Section 194EE – Payment for NSS – 87 Accounts. (W.e.f. 01.04.2025,",
+          "pdfPage": "114–116",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0010-s004",
+          "chunkIndex": 10,
+          "sectionTitle": "7. Collection of PAN or deduction of higher rate of TDS.",
+          "pdfPage": "117–119",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0010-s005",
+          "chunkIndex": 10,
+          "sectionTitle": "4. TDS deductions under Section 194N and TDS deductions on the",
+          "pdfPage": "120",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-016",
+      "chapterOrder": 16,
+      "chapterTitle": "Appendix XIII – Payment of Pension to Postal & Telecom Pensioners",
+      "pdfPages": "121–133",
+      "printedPages": "Printed p. 121",
+      "sectionCount": 5,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        11,
+        12
+      ],
+      "keyTerms": [
+        "HTUM",
+        "Rule 3",
+        "CONDITON"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0011-s001",
+          "chunkIndex": 11,
+          "sectionTitle": "18.12.2019 and all existing pension accounts are to be treated / converted as normal PO",
+          "pdfPage": "121–123",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0011-s002",
+          "chunkIndex": 11,
+          "sectionTitle": "(3) Income tax Deductions: - The pensioner may intimate to the Postmaster/Sub",
+          "pdfPage": "124–126",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0011-s003",
+          "chunkIndex": 11,
+          "sectionTitle": "a minimum period of three calendar months to the Postmaster of the Post Office from where",
+          "pdfPage": "127–129",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0011-s004",
+          "chunkIndex": 11,
+          "sectionTitle": "5. Surcharge on Income Tax",
+          "pdfPage": "130–132",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0012-s001",
+          "chunkIndex": 12,
+          "sectionTitle": "referred to as “The Government”) for the refund to the Government, on demand and without",
+          "pdfPage": "133",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-017",
+      "chapterOrder": 17,
+      "chapterTitle": "Appendix XIV – Payment of Pension to Railway Pensioners",
+      "pdfPages": "134–146",
+      "printedPages": "Printed p. 134",
+      "sectionCount": 5,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        12,
+        13
+      ],
+      "keyTerms": [
+        "Rule 3"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0012-s002",
+          "chunkIndex": 12,
+          "sectionTitle": "18.12.2019 and all existing pension accounts are to be treated / converted as normal PO",
+          "pdfPage": "134–136",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0012-s003",
+          "chunkIndex": 12,
+          "sectionTitle": "head post office. Postmaster/APM shall be responsible for correct upload of amount of",
+          "pdfPage": "137–139",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0012-s004",
+          "chunkIndex": 12,
+          "sectionTitle": "17. The Director of Accounts (Postal) will consolidate the total amount of pension paid to",
+          "pdfPage": "140–142",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0012-s005",
+          "chunkIndex": 12,
+          "sectionTitle": "The F.A. & C.A.O/Divisional/Workshop Accounts Officer",
+          "pdfPage": "143–144",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0013-s001",
+          "chunkIndex": 13,
+          "sectionTitle": "ANNEXURE VI",
+          "pdfPage": "145–146",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-018",
+      "chapterOrder": 18,
+      "chapterTitle": "Appendix XV – Grant of Pension to Freedom Fighters",
+      "pdfPages": "147–150",
+      "printedPages": "Printed p. 147",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        13
+      ],
+      "keyTerms": [
+        "Rule 3"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0013-s002",
+          "chunkIndex": 13,
+          "sectionTitle": "18.12.2019 and all existing pension accounts are to be treated / converted as normal PO",
+          "pdfPage": "147–149",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0013-s003",
+          "chunkIndex": 13,
+          "sectionTitle": "2. Since all pensions are payable on the first of the month, it is the responsibly of the",
+          "pdfPage": "150",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-019",
+      "chapterOrder": 19,
+      "chapterTitle": "Appendix XVI – Role of SBCO for CBS Post Offices",
+      "pdfPages": "151–169",
+      "printedPages": "Printed p. 151",
+      "sectionCount": 7,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        13,
+        14,
+        15
+      ],
+      "keyTerms": [
+        "CEPT",
+        "HFINRPT",
+        "CLOSURE",
+        "HACINT",
+        "HAFI",
+        "HIARM",
+        "HACLINQ",
+        "HACLPOA",
+        "HFTI",
+        "Rule 19"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0013-s004",
+          "chunkIndex": 13,
+          "sectionTitle": "1. General",
+          "pdfPage": "151–153",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0013-s005",
+          "chunkIndex": 13,
+          "sectionTitle": "(SOL ID wise) sealed voucher bundle. He/She will counter sign on each “Long Book",
+          "pdfPage": "154–156",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0014-s001",
+          "chunkIndex": 14,
+          "sectionTitle": "(clearing) transactions, full transaction should be checked in Finacle through HTI and",
+          "pdfPage": "157–159",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0014-s002",
+          "chunkIndex": 14,
+          "sectionTitle": "(iii) Transaction Date and Transaction ID will get updated in the accounts only during End",
+          "pdfPage": "160–162",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0014-s003",
+          "chunkIndex": 14,
+          "sectionTitle": "xii. Supervisor SBCO will also send a report of those objections which are not settled",
+          "pdfPage": "163–165",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0014-s004",
+          "chunkIndex": 14,
+          "sectionTitle": "iii An entry should also be made in the \"Register of vouchers not received\" in the",
+          "pdfPage": "166–168",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0015-s001",
+          "chunkIndex": 15,
+          "sectionTitle": "Statement showing the position of work in the SBCO of _______________HO",
+          "pdfPage": "169",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-020",
+      "chapterOrder": 20,
+      "chapterTitle": "Appendix XVII – Handling of Cases for Relaxation in Rules",
+      "pdfPages": "170–172",
+      "printedPages": "Printed p. 170",
+      "sectionCount": 1,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        15
+      ],
+      "keyTerms": [
+        "CLOSURE"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0015-s002",
+          "chunkIndex": 15,
+          "sectionTitle": "1. Regularization of irregular opened/issued accounts/certificates.",
+          "pdfPage": "170–172",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-021",
+      "chapterOrder": 21,
+      "chapterTitle": "Appendix XVIII – Interest rates w.e.f. 01.04.1981",
+      "pdfPages": "173–180",
+      "printedPages": "Printed p. 173",
+      "sectionCount": 3,
+      "reviewStatus": "Check latest official order",
+      "chunkIndexes": [
+        15
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0015-s003",
+          "chunkIndex": 15,
+          "sectionTitle": "1. Scheme: Post Office Savings Account",
+          "pdfPage": "173–175",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0015-s004",
+          "chunkIndex": 15,
+          "sectionTitle": "5. Scheme: Senior Citizens Savings Scheme",
+          "pdfPage": "176–178",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0015-s005",
+          "chunkIndex": 15,
+          "sectionTitle": "01/10/2016 31/03/2017 9 Years 4 Months",
+          "pdfPage": "179–180",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-022",
+      "chapterOrder": 22,
+      "chapterTitle": "Appendix XIX – Preservation of Records",
+      "pdfPages": "181–185",
+      "printedPages": "Printed p. 181",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        16
+      ],
+      "keyTerms": [
+        "Form-5",
+        "SB-104",
+        "SB-26",
+        "SB-27",
+        "SB-28",
+        "SB-3"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0016-s001",
+          "chunkIndex": 16,
+          "sectionTitle": "1. The following preservation periods have been prescribed for Savings Bank records.",
+          "pdfPage": "181–183",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0016-s002",
+          "chunkIndex": 16,
+          "sectionTitle": "Certificate pending settlement regarding non receipt of",
+          "pdfPage": "184–185",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-023",
+      "chapterOrder": 23,
+      "chapterTitle": "Appendix XX - Availability of various CBS reports on MIS portal",
+      "pdfPages": "186–190",
+      "printedPages": "Printed p. 186",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        16
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0016-s003",
+          "chunkIndex": 16,
+          "sectionTitle": "Appendix XX - Availability of various CBS reports on MIS portal",
+          "pdfPage": "186–188",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0016-s004",
+          "chunkIndex": 16,
+          "sectionTitle": "14. BO Account not opened at AO report",
+          "pdfPage": "189–190",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-024",
+      "chapterOrder": 24,
+      "chapterTitle": "Appendix XXI - Handling of Accounts/Certificates marked as ‘freeze’ under reason",
+      "pdfPages": "191–193",
+      "printedPages": "Printed p. 191",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        16,
+        17
+      ],
+      "keyTerms": [
+        "CLOSURE",
+        "CEPT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0016-s005",
+          "chunkIndex": 16,
+          "sectionTitle": "1. The following accounts , under various National Savings Schemes , which have already",
+          "pdfPage": "191–192",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0017-s001",
+          "chunkIndex": 17,
+          "sectionTitle": "identified as INOP-Inoperative for more than 3 years, will check account details with Account",
+          "pdfPage": "193",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-025",
+      "chapterOrder": 25,
+      "chapterTitle": "Appendix XXII - Procedure for handling / payment of accounts / certificates non -",
+      "pdfPages": "194–208",
+      "printedPages": "Printed p. 194",
+      "sectionCount": 6,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        17,
+        18
+      ],
+      "keyTerms": [
+        "CASH",
+        "CEPT",
+        "SB-28",
+        "SB-3",
+        "Rule 70",
+        "SB-10"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0017-s002",
+          "chunkIndex": 17,
+          "sectionTitle": "2. Changes done in Finacle CBS",
+          "pdfPage": "194–196",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0017-s003",
+          "chunkIndex": 17,
+          "sectionTitle": "3. Operating Procedure",
+          "pdfPage": "197–199",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0017-s004",
+          "chunkIndex": 17,
+          "sectionTitle": "Note: If above fields are not entered, Certificate number, date of issue, registration number",
+          "pdfPage": "200–202",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0017-s005",
+          "chunkIndex": 17,
+          "sectionTitle": "2. Non-migrated accounts/certificates or certificates / accounts marked as ‘Closed / Deleted",
+          "pdfPage": "203–204",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0018-s001",
+          "chunkIndex": 18,
+          "sectionTitle": "(c). When Account is migrated in wrong scheme",
+          "pdfPage": "205–207",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0018-s002",
+          "chunkIndex": 18,
+          "sectionTitle": "1. Name of the Post office :",
+          "pdfPage": "208",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-026",
+      "chapterOrder": 26,
+      "chapterTitle": "Appendix XXIII – Printing and Supply of AAR Books, ASLAAS-5 Cards and POSB Cheque",
+      "pdfPages": "209–227",
+      "printedPages": "Printed p. 209",
+      "sectionCount": 7,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        18,
+        19
+      ],
+      "keyTerms": [
+        "HEAD",
+        "CHEQUES",
+        "CPMG",
+        "CGAR",
+        "CGAS",
+        "HPAR",
+        "HPAS",
+        "HRAR",
+        "HRAS"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0018-s003",
+          "chunkIndex": 18,
+          "sectionTitle": "2. AAR Books are being used by the SAS Agents whenever any investment is accepted from",
+          "pdfPage": "209–211",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0018-s004",
+          "chunkIndex": 18,
+          "sectionTitle": "1. AAR Book — Rs.",
+          "pdfPage": "212–214",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0018-s005",
+          "chunkIndex": 18,
+          "sectionTitle": "Name of HPO with",
+          "pdfPage": "215–216",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0019-s001",
+          "chunkIndex": 19,
+          "sectionTitle": "IX. PROCEDURE FOR PAYMENT",
+          "pdfPage": "217–219",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0019-s002",
+          "chunkIndex": 19,
+          "sectionTitle": "(iii) Periodically, liaise with the Budget Division of Department of Economic Affairs",
+          "pdfPage": "220–222",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0019-s003",
+          "chunkIndex": 19,
+          "sectionTitle": "(U.T)-190009",
+          "pdfPage": "223–225",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0019-s004",
+          "chunkIndex": 19,
+          "sectionTitle": "3. Paper",
+          "pdfPage": "226–227",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-027",
+      "chapterOrder": 27,
+      "chapterTitle": "APPENDIX XXIV - SOP for deduction of TDS under Sec 194N in Finacle",
+      "pdfPages": "228–232",
+      "printedPages": "Printed p. 228",
+      "sectionCount": 3,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        19,
+        20
+      ],
+      "keyTerms": [
+        "CANCEL",
+        "CITFM",
+        "HALM",
+        "HCRT",
+        "HFINRPT"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0019-s005",
+          "chunkIndex": 19,
+          "sectionTitle": "1. As per Section 194(N) of IT Act-1961 inserted through Finance Act (No. 2) of 2019",
+          "pdfPage": "228",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0020-s001",
+          "chunkIndex": 20,
+          "sectionTitle": "(i). Open the undermentioned IT Portal link using the same web browser in a separate",
+          "pdfPage": "229–231",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0020-s002",
+          "chunkIndex": 20,
+          "sectionTitle": "(a). Section 194N TDS Deduction Detail report",
+          "pdfPage": "232",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-028",
+      "chapterOrder": 28,
+      "chapterTitle": "APPENDIX XXV – Steps to be followed for effecting Principal/Interest Adjustment in",
+      "pdfPages": "233–237",
+      "printedPages": "Printed p. 233",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        20
+      ],
+      "keyTerms": [
+        "CEPT",
+        "HACINT",
+        "HAFI",
+        "HAITINQ",
+        "HCCS",
+        "HIARM",
+        "HACLI"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0020-s003",
+          "chunkIndex": 20,
+          "sectionTitle": "APPENDIX XXV – Steps to be followed for effecting Principal/Interest Adjustment in",
+          "pdfPage": "233–235",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0020-s004",
+          "chunkIndex": 20,
+          "sectionTitle": "6. Post transaction flag should be selected as ‘Yes’",
+          "pdfPage": "236–237",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-029",
+      "chapterOrder": 29,
+      "chapterTitle": "APPENDIX XXVI – Standard Operating Procedure for online PAN Validation",
+      "pdfPages": "238–242",
+      "printedPages": "Printed p. 238",
+      "sectionCount": 2,
+      "reviewStatus": "Subject-matter review required",
+      "chunkIndexes": [
+        20,
+        21
+      ],
+      "keyTerms": [
+        "CARD",
+        "CCRC",
+        "CMRC",
+        "CCIFINQ",
+        "CPDTM",
+        "CRDP",
+        "HLAUPAY",
+        "HPAYOFF"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0020-s005",
+          "chunkIndex": 20,
+          "sectionTitle": "1. Procedure for validation of PAN in Finacle Core System",
+          "pdfPage": "238–240",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0021-s001",
+          "chunkIndex": 21,
+          "sectionTitle": "ii). For validation of PAN, the Counter PA shall perform the CIF modification process using",
+          "pdfPage": "241–242",
+          "reviewStatus": "Subject-matter review required"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-030",
+      "chapterOrder": 30,
+      "chapterTitle": "Appendix XXVII – Standard Operating & Accounting Procedure for NEFT/RTGS in",
+      "pdfPages": "243–269",
+      "printedPages": "Printed p. 243",
+      "sectionCount": 10,
+      "reviewStatus": "OCR review required",
+      "chunkIndexes": [
+        21,
+        22,
+        23
+      ],
+      "keyTerms": [
+        "HPORDM",
+        "CAMT",
+        "CEPT",
+        "HFINRPT",
+        "HSMI",
+        "SB-7",
+        "CPRC",
+        "HACLINQ",
+        "HALM",
+        "HBRTM"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0021-s002",
+          "chunkIndex": 21,
+          "sectionTitle": "1. Introduction",
+          "pdfPage": "243–245",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0021-s003",
+          "chunkIndex": 21,
+          "sectionTitle": "vi. Address Line 1 of the beneficiary under Beneficiary Customer Section",
+          "pdfPage": "246–248",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0021-s004",
+          "chunkIndex": 21,
+          "sectionTitle": "IPOS0000DOP.",
+          "pdfPage": "249–251",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0021-s005",
+          "chunkIndex": 21,
+          "sectionTitle": "PDF Page 252 (OCR Review Required)",
+          "pdfPage": "252",
+          "reviewStatus": "OCR review required"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0022-s001",
+          "chunkIndex": 22,
+          "sectionTitle": "SBI Current",
+          "pdfPage": "253–255",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0022-s002",
+          "chunkIndex": 22,
+          "sectionTitle": "11005499NFTOP",
+          "pdfPage": "256–258",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0022-s003",
+          "chunkIndex": 22,
+          "sectionTitle": "11005499NFTOP",
+          "pdfPage": "259–261",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0022-s004",
+          "chunkIndex": 22,
+          "sectionTitle": "11005499RTGIP",
+          "pdfPage": "262–264",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0023-s001",
+          "chunkIndex": 23,
+          "sectionTitle": "CBS 11005499NFTOP",
+          "pdfPage": "265–267",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0023-s002",
+          "chunkIndex": 23,
+          "sectionTitle": "(iv). GST",
+          "pdfPage": "268–269",
+          "reviewStatus": "Check latest official order"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-031",
+      "chapterOrder": 31,
+      "chapterTitle": "Appendix XXVIII – Standard Operating Procedure to update the balance in POSB",
+      "pdfPages": "270–276",
+      "printedPages": "Printed p. 270",
+      "sectionCount": 3,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        23
+      ],
+      "keyTerms": [
+        "CEPT",
+        "CPDTM",
+        "CPRC",
+        "CPWTM",
+        "CXFER",
+        "HACINT",
+        "HAINTRPT",
+        "HIARM"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0023-s003",
+          "chunkIndex": 23,
+          "sectionTitle": "Appendix XXVIII – Standard Operating Procedure to update the balance in POSB",
+          "pdfPage": "270–272",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0023-s004",
+          "chunkIndex": 23,
+          "sectionTitle": "1.4.3. The designated official in the SBCO, shall cross -check the calculation and amount of",
+          "pdfPage": "273–275",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0023-s005",
+          "chunkIndex": 23,
+          "sectionTitle": "05.11.2024 for posting the transaction.",
+          "pdfPage": "276",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    },
+    {
+      "id": "posb-cbs-manual-2026-part-2--ch-032",
+      "chapterOrder": 32,
+      "chapterTitle": "Appendix XXIX – Specimen of Some important Forms and Registers",
+      "pdfPages": "277–359",
+      "printedPages": "Printed p. 277",
+      "sectionCount": 29,
+      "reviewStatus": "OCR review required",
+      "chunkIndexes": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "keyTerms": [
+        "SB-22",
+        "SB-26",
+        "SB-27",
+        "SB-28",
+        "SB-104",
+        "SB-43",
+        "SB-44",
+        "SB-45",
+        "SB-105",
+        "SB-46"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0024-s001",
+          "chunkIndex": 24,
+          "sectionTitle": "(REVERSE SIDE)",
+          "pdfPage": "277–279",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0024-s002",
+          "chunkIndex": 24,
+          "sectionTitle": "1. Number of Passbooks and their",
+          "pdfPage": "280–282",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0024-s003",
+          "chunkIndex": 24,
+          "sectionTitle": "Register of duplicate certificate Passbooks issued in lieu of lost, stolen, destroyed,",
+          "pdfPage": "283–285",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0024-s004",
+          "chunkIndex": 24,
+          "sectionTitle": "1. Refer to drawer",
+          "pdfPage": "286–288",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0025-s001",
+          "chunkIndex": 25,
+          "sectionTitle": "I have satisfied myself about the death of the Depositor and about the right of the",
+          "pdfPage": "289–291",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0025-s002",
+          "chunkIndex": 25,
+          "sectionTitle": "Register of undeliverable pass books to be maintained by the SBCO",
+          "pdfPage": "292–294",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0025-s003",
+          "chunkIndex": 25,
+          "sectionTitle": "3. Declarations",
+          "pdfPage": "295–297",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0025-s004",
+          "chunkIndex": 25,
+          "sectionTitle": "APPLICATION FOR OPENING OF ACCOUNT/PURCHASE OF CERTIFICATE",
+          "pdfPage": "298–300",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0026-s001",
+          "chunkIndex": 26,
+          "sectionTitle": "6. I ....................................................................... hereby nominate the person(s) mentioned bel",
+          "pdfPage": "301–303",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0026-s002",
+          "chunkIndex": 26,
+          "sectionTitle": "10.My specimen Signatures",
+          "pdfPage": "304–306",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0026-s003",
+          "chunkIndex": 26,
+          "sectionTitle": "Mahila Samman Savings Certificate, 2023",
+          "pdfPage": "307–309",
+          "reviewStatus": "Check latest official order"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0026-s004",
+          "chunkIndex": 26,
+          "sectionTitle": "Declaration",
+          "pdfPage": "310–312",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0027-s001",
+          "chunkIndex": 27,
+          "sectionTitle": "SB-7A APPLICATION FOR CLOSURE OF ACCOUNT ON MATURITY",
+          "pdfPage": "313–315",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0027-s002",
+          "chunkIndex": 27,
+          "sectionTitle": "1. Name of Account Holder(s) :",
+          "pdfPage": "316–318",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0027-s003",
+          "chunkIndex": 27,
+          "sectionTitle": "SB-EXT1",
+          "pdfPage": "319–321",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0027-s004",
+          "chunkIndex": 27,
+          "sectionTitle": "FORM -7",
+          "pdfPage": "322–324",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0028-s001",
+          "chunkIndex": 28,
+          "sectionTitle": "1. I/we________________________the nominee(s)/ legal heirs of late_________________,",
+          "pdfPage": "325–327",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0028-s002",
+          "chunkIndex": 28,
+          "sectionTitle": "FORM -14",
+          "pdfPage": "328–330",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0028-s003",
+          "chunkIndex": 28,
+          "sectionTitle": "To my/our knowledge, the deceased has the following other Recurring Deposit",
+          "pdfPage": "331–333",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0028-s004",
+          "chunkIndex": 28,
+          "sectionTitle": "TRANSFER OF CERTIFICATES",
+          "pdfPage": "334–336",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0029-s001",
+          "chunkIndex": 29,
+          "sectionTitle": "PAN Number, if available** AADHAAR Number, if available**",
+          "pdfPage": "337–339",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0029-s002",
+          "chunkIndex": 29,
+          "sectionTitle": "PAN Number, if available** AADHAAR Number, if",
+          "pdfPage": "340–342",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0029-s003",
+          "chunkIndex": 29,
+          "sectionTitle": "Self-Certification for Individual - FATCA/CRS Declaration Form",
+          "pdfPage": "343–345",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0029-s004",
+          "chunkIndex": 29,
+          "sectionTitle": "ATAL PENSION YOJANA (APY)",
+          "pdfPage": "346–348",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0030-s001",
+          "chunkIndex": 30,
+          "sectionTitle": "PDF Page 349 (OCR Review Required)",
+          "pdfPage": "349",
+          "reviewStatus": "OCR review required"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0030-s002",
+          "chunkIndex": 30,
+          "sectionTitle": "PRADHAN MANTRI JEEVAN JYOTI BIMA YOJANA (PMJJBY)",
+          "pdfPage": "350–352",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0030-s003",
+          "chunkIndex": 30,
+          "sectionTitle": "Useful information for claimants",
+          "pdfPage": "353–355",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0030-s004",
+          "chunkIndex": 30,
+          "sectionTitle": "7. Name of the insurer:",
+          "pdfPage": "356–357",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "posb-cbs-manual-2026-part-2--c0030-s005",
+          "chunkIndex": 30,
+          "sectionTitle": "PDF Page 358 (OCR Review Required)",
+          "pdfPage": "358–359",
+          "reviewStatus": "OCR review required"
+        }
+      ]
+    }
+  ]
+}

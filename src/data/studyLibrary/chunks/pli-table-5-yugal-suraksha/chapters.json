@@ -1,0 +1,40 @@
+{
+  "docId": "pli-table-5-yugal-suraksha",
+  "filename": "pli ys.pdf",
+  "documentTitle": "PLI Table-V: Joint Life (Yugal Suraksha) Premium Table",
+  "versionOrDate": "Official Rate Table",
+  "subject": "PLI & RPLI Insurance",
+  "pageCount": 4,
+  "officialUrl": "https://www.indiapost.gov.in/insurance-services/pli",
+  "chapters": [
+    {
+      "id": "pli-table-5-yugal-suraksha--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "PLI Table-V: Joint Life (Yugal Suraksha) Premium Table",
+      "pdfPages": "1–4",
+      "printedPages": "",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [],
+      "sectionsMeta": [
+        {
+          "id": "pli-table-5-yugal-suraksha--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "TABLE-V",
+          "pdfPage": "1–3",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "pli-table-5-yugal-suraksha--c0001-s002",
+          "chunkIndex": 1,
+          "sectionTitle": "PLI Table-V: Joint Life (Yugal Suraksha) Premium Table",
+          "pdfPage": "4",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    }
+  ]
+}

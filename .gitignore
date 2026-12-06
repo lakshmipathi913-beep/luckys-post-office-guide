@@ -17,3 +17,6 @@ pdfs/*.pdf
 __pycache__/
 *.pyc
 scripts/__pycache__/
+server/__pycache__/
+.env
+server/.env

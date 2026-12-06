@@ -23,6 +23,7 @@ import {
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
 import { loadStudyChunk } from '../src/data/studyLibrary/chunkLoader.js';
+import { askManuals } from '../src/utils/ragClient.js';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -30,6 +31,7 @@ import {
   loadAppState,
   saveAppState,
 } from '../src/utils/storage.js';
+import { renderAskManuals } from './askManualsView.js';
 import { renderStudyLibrary } from './studyLibraryView.js';
 
 const initialState = loadAppState();
@@ -71,11 +73,20 @@ const state = {
   libraryChunkIndex: null,
   loadedChunk: null,
   loadingChunk: false,
+  askSubMode: 'ask',
+  askQuery: '',
+  askDocFilter: 'ALL',
+  askShowConfig: false,
+  askDraftBackendUrl: null,
+  askLoading: false,
+  askError: '',
+  askResult: null,
 };
 
 const NAV = [
   { key: 'Home', icon: '⌂' },
   { key: 'Library', icon: '📖' },
+  { key: 'Ask', icon: '🔎' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -208,6 +219,7 @@ function renderHome(copy) {
           <p class="hero-body">${esc(copy.home.heroBody)}</p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-tab="Library">${esc(copy.home.ctaLibrary || 'Open Study Library')}</button>
+            <button type="button" class="btn btn-secondary" data-tab="Ask">${esc(copy.home.ctaAsk || 'Ask the Manuals')}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="acts">${esc(copy.home.ctaLearn)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="exams">${esc(copy.home.ctaExams)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
@@ -1281,6 +1293,7 @@ function render() {
   let bodyHtml = '';
   if (state.tab === 'Home') bodyHtml = renderHome(copy);
   else if (state.tab === 'Library') bodyHtml = renderStudyLibrary(state, copy);
+  else if (state.tab === 'Ask') bodyHtml = renderAskManuals(state, copy);
   else if (state.tab === 'Learn') bodyHtml = renderLearn(copy);
   else if (state.tab === 'Scenarios') bodyHtml = renderScenarios(copy);
   else bodyHtml = renderSources(copy);
@@ -1368,12 +1381,52 @@ appRoot.addEventListener('input', (e) => {
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
     }
   }
+  if (e.target && e.target.id === 'ask-query-input') {
+    state.askQuery = e.target.value;
+  }
+  if (e.target && e.target.id === 'ask-backend-input') {
+    state.askDraftBackendUrl = e.target.value;
+  }
 });
+
+async function runAskSearch(overrideQuery) {
+  const q = String(overrideQuery !== undefined ? overrideQuery : state.askQuery || '').trim();
+  if (!q) {
+    state.askError = 'Please enter a rule question before searching.';
+    render();
+    return;
+  }
+  state.askQuery = q;
+  state.askLoading = true;
+  state.askError = '';
+  render();
+  try {
+    const res = await askManuals({
+      query: q,
+      docFilter: state.askDocFilter || 'ALL',
+      backendUrl: state.prefs.ragBackendUrl || '',
+      topK: 5,
+    });
+    state.askResult = res;
+    const prevHist = state.progress.askHistory || [];
+    state.progress.askHistory = [q, ...prevHist.filter((x) => x !== q)].slice(0, 10);
+    persist();
+  } catch (err) {
+    state.askError = err?.message || 'Unable to retrieve manual passages.';
+  } finally {
+    state.askLoading = false;
+    render();
+  }
+}
 
 appRoot.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'pyq-circle-select') {
     state.pyqCircleFilter = e.target.value;
     state.pyqPage = 1;
+    render();
+  }
+  if (e.target && e.target.id === 'ask-doc-select') {
+    state.askDocFilter = e.target.value;
     render();
   }
 });
@@ -1463,6 +1516,63 @@ appRoot.addEventListener('click', (e) => {
     );
     persist();
     render();
+    return;
+  }
+  if (d.askSub) {
+    state.askSubMode = d.askSub;
+    render();
+    return;
+  }
+  if (d.askToggleCfg) {
+    state.askShowConfig = !state.askShowConfig;
+    render();
+    return;
+  }
+  if (d.askSaveUrl) {
+    state.prefs.ragBackendUrl = String(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || '')).trim();
+    state.askShowConfig = false;
+    persist();
+    render();
+    return;
+  }
+  if (d.askClearUrl) {
+    state.prefs.ragBackendUrl = '';
+    state.askDraftBackendUrl = '';
+    persist();
+    render();
+    return;
+  }
+  if (d.askSubmit) {
+    runAskSearch();
+    return;
+  }
+  if (d.askPreset) {
+    runAskSearch(d.askPreset);
+    return;
+  }
+  if (d.askClearHistory) {
+    state.progress.askHistory = [];
+    persist();
+    render();
+    return;
+  }
+  if (d.openSourcePage) {
+    const [docId, chunkStr] = d.openSourcePage.split(':');
+    const cIdx = Math.max(1, Number(chunkStr) || 1);
+    if (docId) {
+      state.tab = 'Library';
+      state.libraryDocId = docId;
+      state.libraryChunkIndex = cIdx;
+      state.loadingChunk = true;
+      state.libraryQuery = '';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      render();
+      loadStudyChunk(docId, cIdx).then((res) => {
+        state.loadedChunk = res;
+        state.loadingChunk = false;
+        render();
+      });
+    }
     return;
   }
   if (d.goLearn) {

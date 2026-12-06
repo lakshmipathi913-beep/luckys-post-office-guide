@@ -1,0 +1,42 @@
+{
+  "docId": "pli-table-1-wla-suraksha",
+  "filename": "pli wla.pdf",
+  "documentTitle": "PLI Table-I: Whole Life Assurance (Suraksha) Premium Table",
+  "versionOrDate": "w.e.f. 04.08.2003",
+  "subject": "PLI & RPLI Insurance",
+  "pageCount": 6,
+  "officialUrl": "https://www.indiapost.gov.in/insurance-services/pli",
+  "chapters": [
+    {
+      "id": "pli-table-1-wla-suraksha--ch-001",
+      "chapterOrder": 1,
+      "chapterTitle": "PLI Table-I: Whole Life Assurance (Suraksha) Premium Table",
+      "pdfPages": "1–6",
+      "printedPages": "",
+      "sectionCount": 2,
+      "reviewStatus": "Verified from PDF",
+      "chunkIndexes": [
+        1
+      ],
+      "keyTerms": [
+        "CEASING"
+      ],
+      "sectionsMeta": [
+        {
+          "id": "pli-table-1-wla-suraksha--c0001-s001",
+          "chunkIndex": 1,
+          "sectionTitle": "TABLE-1",
+          "pdfPage": "1–3",
+          "reviewStatus": "Verified from PDF"
+        },
+        {
+          "id": "pli-table-1-wla-suraksha--c0001-s002",
+          "chunkIndex": 1,
+          "sectionTitle": "41 12.3 10.8 10.2 41",
+          "pdfPage": "4–6",
+          "reviewStatus": "Verified from PDF"
+        }
+      ]
+    }
+  ]
+}

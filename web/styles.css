@@ -555,7 +555,7 @@ input {
 
 .bottom-nav-inner {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   height: 64px;
 }
 
@@ -568,9 +568,11 @@ input {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  padding: 2px;
   cursor: pointer;
-  font-size: calc(11.5px * var(--scale));
+  font-size: calc(10.5px * var(--scale));
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .nav-btn.active {

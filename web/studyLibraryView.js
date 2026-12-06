@@ -10,9 +10,29 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
-function pdfHref(filename, pageNum) {
+function isLocalStaticPdfAvailable() {
+  try {
+    const h = typeof window !== 'undefined' && window.location ? window.location.hostname : '';
+    const p = typeof window !== 'undefined' && window.location ? window.location.protocol : '';
+    return p === 'file:' || h === 'localhost' || h === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
+function pdfHref(filename, pageNum, officialUrl) {
+  if (isLocalStaticPdfAvailable()) {
+    const p = Number(pageNum) || 1;
+    return `./pdfs/${encodeURIComponent(filename)}#page=${p}`;
+  }
+  return officialUrl || 'https://www.indiapost.gov.in/documents/guidelines';
+}
+
+function pdfLinkLabel(pageNum) {
   const p = Number(pageNum) || 1;
-  return `./pdfs/${encodeURIComponent(filename)}#page=${p}`;
+  return isLocalStaticPdfAvailable()
+    ? `View Original PDF (p.${p}) ↗`
+    : `Official indiapost.gov.in (PDF p.${p}) ↗`;
 }
 
 function reviewBadgeClass(status) {
@@ -89,8 +109,8 @@ export function renderStudyLibrary(state, copy) {
           <button type="button" class="pill ${isSaved ? 'active' : ''}" data-lib-bookmark="${esc(chunkKey)}">
             ${isSaved ? '★ Bookmarked' : '☆ Bookmark'}
           </button>
-          <a class="pill" style="text-decoration:none; background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);" href="${esc(pdfHref(selectedDoc.filename, chunk ? chunk.startPage : 1))}" target="_blank" rel="noopener noreferrer">
-            View Original PDF (p.${chunk ? chunk.startPage : 1}) ↗
+          <a class="pill" style="text-decoration:none; background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);" href="${esc(pdfHref(selectedDoc.filename, chunk ? chunk.startPage : 1, selectedDoc.officialUrl))}" target="_blank" rel="noopener noreferrer">
+            ${esc(pdfLinkLabel(chunk ? chunk.startPage : 1))}
           </a>
         </div>
       </article>
@@ -146,8 +166,8 @@ export function renderStudyLibrary(state, copy) {
                     }
 
                     <div class="lib-sec-footer">
-                      <a class="link-btn" href="${esc(pdfHref(sec.pdfFilename, sec.pdfPageStart || 1))}" target="_blank" rel="noopener noreferrer">
-                        View Original PDF (p.${sec.pdfPageStart || 1}) ↗
+                      <a class="link-btn" href="${esc(pdfHref(sec.pdfFilename, sec.pdfPageStart || 1, sec.officialUrl))}" target="_blank" rel="noopener noreferrer">
+                        ${esc(pdfLinkLabel(sec.pdfPageStart || 1))}
                       </a>
                       <a class="link-btn" style="color:var(--text-muted);" href="${esc(sec.officialUrl)}" target="_blank" rel="noopener noreferrer">
                         indiapost.gov.in ↗
@@ -204,8 +224,8 @@ export function renderStudyLibrary(state, copy) {
         <div class="field-line"><strong>Version / Date:</strong> ${esc(selectedDoc.versionOrDate)}</div>
         <div class="field-line"><strong>Incremental Progress:</strong> ${selectedDoc.chunksCompleted}/${selectedDoc.totalChunks} chunks saved · Next page: ${selectedDoc.nextPage > selectedDoc.pageCount ? 'Completed' : 'p.' + selectedDoc.nextPage}</div>
         <div class="lib-toolbar">
-          <a class="pill" style="text-decoration:none; background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);" href="${esc(pdfHref(selectedDoc.filename, 1))}" target="_blank" rel="noopener noreferrer">
-            View Original PDF ↗
+          <a class="pill" style="text-decoration:none; background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);" href="${esc(pdfHref(selectedDoc.filename, 1, selectedDoc.officialUrl))}" target="_blank" rel="noopener noreferrer">
+            ${esc(isLocalStaticPdfAvailable() ? 'View Original PDF ↗' : 'Official Portal ↗')}
           </a>
           <a class="pill" style="text-decoration:none;" href="${esc(selectedDoc.officialUrl)}" target="_blank" rel="noopener noreferrer">
             Official indiapost.gov.in ↗
@@ -312,12 +332,12 @@ export function renderStudyLibrary(state, copy) {
         <div class="stat-label">TOTAL PAGES</div>
       </div>
       <div class="stat">
-        <div class="stat-value">${PDF_MANIFEST.statusCounts.completed + PDF_MANIFEST.statusCounts.paused}</div>
-        <div class="stat-label">ACTIVE / DONE</div>
+        <div class="stat-value">${(PDF_MANIFEST.statusCounts.completed || 0) + (PDF_MANIFEST.statusCounts.paused || 0) + (PDF_MANIFEST.statusCounts.ocr_required || 0)}</div>
+        <div class="stat-label">INGESTED BOOKS</div>
       </div>
       <div class="stat">
         <div class="stat-value">${PDF_MANIFEST.statusCounts.pending}</div>
-        <div class="stat-label">QUEUED</div>
+        <div class="stat-label">IN PYQ BANK</div>
       </div>
     </div>
 
@@ -332,8 +352,8 @@ export function renderStudyLibrary(state, copy) {
 
     <div class="pill-row">
       <button type="button" class="pill ${filterMode === 'all' ? 'active' : ''}" data-lib-filter="all">All (${PDF_MANIFEST.totalFiles})</button>
-      <button type="button" class="pill ${filterMode === 'ready' ? 'active' : ''}" data-lib-filter="ready">Processed / Paused (${PDF_MANIFEST.statusCounts.completed + PDF_MANIFEST.statusCounts.paused})</button>
-      <button type="button" class="pill ${filterMode === 'pending' ? 'active' : ''}" data-lib-filter="pending">Pending (${PDF_MANIFEST.statusCounts.pending})</button>
+      <button type="button" class="pill ${filterMode === 'ready' ? 'active' : ''}" data-lib-filter="ready">Readable Sources (${(PDF_MANIFEST.statusCounts.completed || 0) + (PDF_MANIFEST.statusCounts.paused || 0) + (PDF_MANIFEST.statusCounts.ocr_required || 0)})</button>
+      <button type="button" class="pill ${filterMode === 'pending' ? 'active' : ''}" data-lib-filter="pending">PYQ Booklet (${PDF_MANIFEST.statusCounts.pending})</button>
       <button type="button" class="pill ${filterMode === 'bookmarks' ? 'active' : ''}" data-lib-filter="bookmarks">Bookmarks</button>
     </div>
 
@@ -373,8 +393,8 @@ export function renderStudyLibrary(state, copy) {
               <button type="button" class="pill active" data-lib-open-doc="${esc(f.docId)}">
                 ${isReady ? 'Open Study Book →' : 'Inspect Outline & Queue →'}
               </button>
-              <a class="pill" style="text-decoration:none;" href="${esc(pdfHref(f.filename, 1))}" target="_blank" rel="noopener noreferrer">
-                View Original PDF ↗
+              <a class="pill" style="text-decoration:none;" href="${esc(pdfHref(f.filename, 1, f.officialUrl))}" target="_blank" rel="noopener noreferrer">
+                ${esc(isLocalStaticPdfAvailable() ? 'View Original PDF ↗' : 'Official Portal ↗')}
               </a>
             </div>
           </article>

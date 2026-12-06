@@ -8,9 +8,10 @@ export const STRINGS = {
     langToggleLabel: 'EN ⇄ తెలుగు',
     tabs: {
       Home: 'Home',
-      Library: 'Study Library',
+      Library: 'Library',
+      Ask: 'Ask AI',
       Learn: 'Learn',
-      Scenarios: 'Scenarios',
+      Scenarios: 'Practice',
       Sources: 'Sources',
     },
     home: {
@@ -19,6 +20,7 @@ export const STRINGS = {
       heroBody:
         'Bilingual (English & Telugu) employee learning and exam guide grounded in POSB (CBS) Manual-2026 (31.03.2026), PTC Vadodara IP Induction Material (30.06.2026), PO Guides, Postal Manual Volumes II–VIII, Foreign Post Manual, and www.indiapost.gov.in.',
       ctaLibrary: 'Open Study Library',
+      ctaAsk: 'Ask the Manuals (Citations)',
       ctaLearn: 'Open Acts, Manuals & POSB',
       ctaExams: 'GDS→PA & PA→IP Exam Hub',
       ctaFlows: 'Workflow Diagrams',
@@ -88,6 +90,16 @@ export const STRINGS = {
         'All source excerpts come directly from PDFs in ./pdfs/. Unreadable scans are flagged "OCR review required", conflicting circulars "Subject-matter review required", and older manuals "Check latest official order".',
       searchPlaceholder: 'Search PDFs by title, subject, filename, chapter, or rule…',
     },
+    ask: {
+      eyebrow: 'SOURCE-GROUNDED RAG · CITATIONS & EXCERPTS',
+      title: 'Ask the Manuals',
+      detail:
+        'Ask an India Post rule question and inspect grounded explanations alongside verbatim source excerpts, PDF page citations, and OCR/edition status across all uploaded manuals.',
+      disclaimerLabel: 'INDEPENDENT LEARNING AID · NOT OFFICIAL INDIA POST ADVICE',
+      disclaimerText:
+        'Answers come strictly from retrieved passages of the ingested manuals. Verify live orders on www.indiapost.gov.in and treat PDF text only as reference material.',
+      searchPlaceholder: 'Ask a rule question (e.g., Aadhaar e-KYC limit, HCRT reversal, Deceased claim)…',
+    },
   },
   te: {
     brandTitle: 'లక్కీ పోస్ట్ ఆఫీస్ గైడ్',
@@ -95,10 +107,11 @@ export const STRINGS = {
     langToggleLabel: 'తెలుగు ⇄ EN',
     tabs: {
       Home: 'హోమ్',
-      Library: 'స్టడీ లైబ్రరీ',
-      Learn: 'అధ్యయనం & నియమాలు',
-      Scenarios: 'అభ్యాసం & PYQs',
-      Sources: 'మూలాలు & సెట్టింగ్స్',
+      Library: 'లైబ్రరీ',
+      Ask: 'అడగండి',
+      Learn: 'అధ్యయనం',
+      Scenarios: 'అభ్యాసం',
+      Sources: 'మూలాలు',
     },
     home: {
       eyebrow: 'పొదుపు · PLI · చట్టాలు · మాన్యువల్స్ · GDS→PA · PA→IP',
@@ -106,6 +119,7 @@ export const STRINGS = {
       heroBody:
         'ఇంగ్లీష్ & తెలుగు ద్విభాషా ఉద్యోగి శిక్షణ మరియు పరీక్షా మార్గదర్శి — POSB (CBS) మాన్యువల్-2026 (31.03.2026), PTC వడోదర IP మెటీరియల్ (30.06.2026), PO గైడ్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్ మరియు www.indiapost.gov.in ఆధారంగా రూపొందించబడింది.',
       ctaLibrary: 'స్టడీ లైబ్రరీ తెరవండి',
+      ctaAsk: 'మాన్యువల్స్‌ను అడగండి',
       ctaLearn: 'చట్టాలు, గైడ్స్ & POSB మాన్యువల్',
       ctaExams: 'GDS→PA & PA→IP పరీక్షా విభాగం',
       ctaFlows: 'ప్రక్రియ ఫ్లో డయాగ్రామ్స్',
@@ -174,6 +188,16 @@ export const STRINGS = {
       disclaimerText:
         'ఇందులోని అసలు పాఠ్యం (Source Text) కేవలం ./pdfs/ PDFల నుండే సేకరించబడింది. చదవలేని స్కాన్‌లు "OCR review required" గా, విరుద్ధ అంశాలు "Subject-matter review required" గా గుర్తించబడ్డాయి.',
       searchPlaceholder: 'పుస్తకం పేరు, అంశం, ఫైల్ పేరు లేదా నియమం వెతకండి…',
+    },
+    ask: {
+      eyebrow: 'ఆధారభూత RAG శోధన · ఉల్లేఖనాలతో',
+      title: 'మాన్యువల్స్‌ను అడగండి (Ask the Manuals)',
+      detail:
+        'అప్‌లోడ్ చేసిన మాన్యువల్స్, సర్క్యులర్ల నుండి PDF పేజీ సంఖ్యలు, అసలు వాక్యాలతో సమాధానాలను శోధించండి.',
+      disclaimerLabel: 'స్వతంత్ర అధ్యయన సహాయకం మాత్రమే · అధికారిక ప్రచురణ కాదు',
+      disclaimerText:
+        'సమాధానాలు కేవలం సేకరించిన మాన్యువల్ భాగాలపై మాత్రమే ఆధారపడతాయి. తాజా ఉత్తర్వుల కోసం www.indiapost.gov.in చూడండి.',
+      searchPlaceholder: 'ప్రశ్న అడగండి (ఉదా. e-KYC limit, HCRT reversal, Deceased claim)…',
     },
   },
 };

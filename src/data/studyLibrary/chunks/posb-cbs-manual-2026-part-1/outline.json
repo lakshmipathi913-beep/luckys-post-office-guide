@@ -1,18 +1,36 @@
 {
   "docId": "posb-cbs-manual-2026-part-1",
-  "filename": "POSB_CBS_Manual_2026_Part_1.pdf",
   "documentTitle": "POSB (CBS) Manual-2026 — Part I (Chapters 1–22, Rules 1–179)",
-  "versionOrDate": "3rd Edition · Corrected up to 31.03.2026",
-  "activeChapter": "Chapter 3 - General Rules / Procedures",
+  "activeChapter": "Chapter 22 – eKYC Operations",
   "chaptersSeen": [
-    "Front Matter / Opening Sections",
+    "POSB (CBS) Manual-2026 — Part I (Chapters 1–22, Rules 1–179)",
     "CHAPTER 1 - GENERAL ..........................................................................................",
     "CHAPTER 6 – RECURRING DEPOSIT SCHEME ................................................................... 153",
     "CHAPTER 10 – PUBLIC PROVIDENT FUND SCHEME ......................................................... 200",
     "CHAPTER 14 – KISAN VIKAS PATRA SCHEME .................................................................. 259",
     "Chapter 1 - General",
     "Chapter 2 - Important Documents",
-    "Chapter 3 - General Rules / Procedures"
+    "Chapter 3 - General Rules / Procedures",
+    "Chapter 4 – Post Office Savings Account Scheme",
+    "Chapter 5 – Procedure for POSB Operation in Branch Offices",
+    "Chapter 6 – Recurring Deposit Scheme",
+    "Chapter 7 – Time Deposit Scheme",
+    "Chapter 8 – Monthly Income Account Scheme",
+    "Chapter 9 – Senior Citizens Savings Scheme",
+    "Chapter 10 – Public Provident Fund Scheme",
+    "Chapter 11 – Sukanya Samriddhi Account Scheme",
+    "Chapter 12 – National Savings Scheme 1987 & 1992 (NSS)",
+    "Chapter 13 – Savings Certificates General Rules / Procedures",
+    "Chapter 14 – Kisan Vikas Patra Scheme",
+    "Chapter 15 – National Savings Certificate (VIII Issue) Scheme",
+    "Chapter 16 – 10 Year National Savings Certificates (IX-Issue)",
+    "Chapter 17 – PM Cares for Children Scheme 2021",
+    "Chapter 18 – Agency System",
+    "Appendix XXIII. The Postal Stores Depots will supply to the head office under invoice for",
+    "Chapter 19 – Settlement of Deceased Claim Cases",
+    "Chapter 20 – Jan Suraksha Schemes",
+    "Chapter 21 – Mahila Samman Savings Certificate, 2023 Schemes",
+    "Chapter 22 – eKYC Operations"
   ],
-  "totalSectionsSaved": 32
+  "totalSectionsSaved": 150
 }
