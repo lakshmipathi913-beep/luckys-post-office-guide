@@ -14,22 +14,8 @@ import {
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
 import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
-import { AskManuals } from './src/components/AskManuals';
-import { AdminApprovals, AuthGate } from './src/components/AuthGate';
-import { ManualReader } from './src/components/ManualReader';
-import { QuizDesk } from './src/components/QuizDesk';
-import { StudyLibrary } from './src/components/StudyLibrary';
-import {
-  Button,
-  Header,
-  NoticeBox,
-  Pill,
-  SectionTitle,
-  SourceCard,
-  StatusBadge,
-} from './src/components/UiPrimitives';
 import { ACTS_AND_MANUALS } from './src/data/actsAndManuals';
-import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from './src/data/catalog';
+import { DIGITAL_BOOK_LINKS, DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from './src/data/catalog';
 import { CORE_EXAM_PYQS, EXAM_PYQ_BANK, EXAM_TRACKS, IP_MATERIAL_PARTS, IP_PAPER2_SPECIMENS } from './src/data/exams';
 import { t } from './src/data/i18n';
 import {
@@ -58,7 +44,6 @@ import {
 const BASE_NAV = [
   { key: 'Home', icon: '⌂' },
   { key: 'Library', icon: '📖' },
-  { key: 'Ask', icon: '🔎' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -193,13 +178,6 @@ export default function App() {
           title={copy.home.ctaLibrary || 'Open Study Library'}
           theme={theme}
           onPress={() => setTab('Library')}
-        />
-        <Button
-          title={copy.home.ctaAsk || 'Ask the Manuals (Citations)'}
-          secondary
-          theme={theme}
-          onPress={() => setTab('Ask')}
-          style={{ alignSelf: 'stretch' }}
         />
         <Button
           title={copy.home.ctaLearn}
@@ -684,6 +662,10 @@ export default function App() {
                 bookmarks: toggleItem(prev.bookmarks, id),
               }))
             }
+            onOpenDigitalBook={(docId, pageNumber) => {
+              setLibraryTarget({ docId, pageNumber: pageNumber || 1, nonce: Date.now() });
+              setTab('Library');
+            }}
             theme={theme}
           />
         ) : null}
@@ -728,36 +710,6 @@ export default function App() {
             libraryBookmarks: toggleItem(prev.libraryBookmarks || [], id),
           }))
         }
-        theme={theme}
-      />
-    </View>
-  );
-
-  const renderAsk = () => (
-    <View>
-      <Header
-        eyebrow={copy.ask?.eyebrow || 'SOURCE-GROUNDED RAG'}
-        title={copy.ask?.title || 'Ask the Manuals'}
-        detail={copy.ask?.detail}
-        theme={theme}
-      />
-      <AskManuals
-        copy={copy}
-        lang={prefs.lang}
-        backendUrl={prefs.ragBackendUrl || ''}
-        askHistory={progress.askHistory || []}
-        onChangeBackendUrl={(url) => updatePrefs({ ragBackendUrl: url })}
-        onSaveHistory={(qStr) =>
-          updateProgress((prev) => {
-            const old = prev.askHistory || [];
-            return { ...prev, askHistory: [qStr, ...old.filter((x) => x !== qStr)].slice(0, 10) };
-          })
-        }
-        onClearHistory={() => updateProgress((prev) => ({ ...prev, askHistory: [] }))}
-        onOpenSourcePage={(docId, pageNumber) => {
-          setLibraryTarget({ docId, pageNumber: pageNumber || 1, nonce: Date.now() });
-          setTab('Library');
-        }}
         theme={theme}
       />
     </View>
@@ -851,37 +803,49 @@ export default function App() {
           />
 
           <SectionTitle title="Ingested & Indexed Official Sources" theme={theme} />
-          {filteredCatalog.map((doc) => (
-            <TouchableOpacity
-              key={doc.id}
-              accessibilityRole="link"
-              accessibilityLabel={`Open ${doc.title}`}
-              onPress={() => openUrl(doc.url)}
-              style={[styles.schemeCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <View style={styles.rowBetween}>
-                <Text style={[styles.topicArea, { color: theme.primaryBright, fontSize: 9 * s }]}>
-                  {doc.docType.toUpperCase()}
+          {filteredCatalog.map((doc) => {
+            const bookLink = DIGITAL_BOOK_LINKS[doc.id];
+            return (
+              <View
+                key={doc.id}
+                style={[styles.schemeCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              >
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.topicArea, { color: theme.primaryBright, fontSize: 9 * s }]}>
+                    {doc.docType.toUpperCase()}
+                  </Text>
+                </View>
+                <Text style={[styles.schemeTitle, { color: theme.text, fontSize: 15 * s }]}>
+                  {doc.title}
                 </Text>
-                <Text style={[styles.topicArea, { color: theme.primaryBright, fontSize: 14 * s }]}>
-                  ↗
+                <StatusBadge label={doc.reviewStatus} verified={doc.verified} theme={theme} />
+                <Text style={[styles.schemeLine, { color: theme.textMuted, fontSize: 11 * s }]}>
+                  Version / Effective: {doc.versionDate} ({doc.effectiveRef})
                 </Text>
+                <Text style={[styles.schemeLine, { color: theme.text, fontSize: 12 * s, lineHeight: 17 * s }]}>
+                  {doc.scopeSummary}
+                </Text>
+                {bookLink ? (
+                  <Button
+                    title={`📖 ${bookLink.label} →`}
+                    theme={theme}
+                    onPress={() => {
+                      setLibraryTarget({ docId: bookLink.docId, pageNumber: bookLink.page, nonce: Date.now() });
+                      setTab('Library');
+                    }}
+                    style={{ marginTop: 8 }}
+                  />
+                ) : null}
+                <Button
+                  title="Open Official Portal ↗"
+                  secondary
+                  theme={theme}
+                  onPress={() => openUrl(doc.url)}
+                  style={{ marginTop: 6 }}
+                />
               </View>
-              <Text style={[styles.schemeTitle, { color: theme.text, fontSize: 15 * s }]}>
-                {doc.title}
-              </Text>
-              <StatusBadge label={doc.reviewStatus} verified={doc.verified} theme={theme} />
-              <Text style={[styles.schemeLine, { color: theme.textMuted, fontSize: 11 * s }]}>
-                Version / Effective: {doc.versionDate} ({doc.effectiveRef})
-              </Text>
-              <Text style={[styles.schemeLine, { color: theme.text, fontSize: 12 * s, lineHeight: 17 * s }]}>
-                {doc.scopeSummary}
-              </Text>
-              <Text style={[styles.citationSmall, { color: theme.primaryBright, fontSize: 11 * s }]}>
-                {doc.url}
-              </Text>
-            </TouchableOpacity>
-          ))}
+            );
+          })}
 
           <SectionTitle title="Official India Post Portals" theme={theme} />
           {OFFICIAL_SECTIONS.map((src) => (
@@ -1092,9 +1056,9 @@ export default function App() {
       >
         {!session ? (
           <AuthGate
-            backendUrl={prefs.ragBackendUrl || ''}
+            backendUrl={prefs.authBackendUrl || ''}
             lang={prefs.lang}
-            onChangeBackendUrl={(url) => updatePrefs({ ragBackendUrl: url })}
+            onChangeBackendUrl={(url) => updatePrefs({ authBackendUrl: url })}
             onAuthenticated={(sess) => {
               setSession(sess);
               setTab(sess?.user?.role === 'admin' ? 'Admin' : 'Home');
@@ -1105,8 +1069,6 @@ export default function App() {
           renderHome()
         ) : tab === 'Library' ? (
           renderLibrary()
-        ) : tab === 'Ask' ? (
-          renderAsk()
         ) : tab === 'Learn' ? (
           renderLearn()
         ) : tab === 'Scenarios' ? (

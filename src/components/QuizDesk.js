@@ -61,6 +61,9 @@ export function QuizDesk({
       'IT Modernization',
       'Manual V/VI/VII & SB Orders',
       'Postal Knowledge',
+      'GK & Ethics',
+      'Arithmetic',
+      'Reasoning',
     ],
     []
   );
@@ -334,7 +337,7 @@ export function QuizDesk({
           <View style={[styles.scoreBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.topicTag, { color: theme.primaryBright, fontSize: 10 * s }]}>
-                POSTAL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ MCQS)
+                ALL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ PAPERS)
               </Text>
               <Text style={[styles.scoreVal, { color: theme.text, fontSize: 16 * s }]}>
                 {correctCount} / {uniqueTotal} total solved ({answeredCount} answered) · {filteredQuizzes.length} in filter

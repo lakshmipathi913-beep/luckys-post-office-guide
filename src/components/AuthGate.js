@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import {
+  SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
   decideUserApproval,
   getAuthBootstrapStatus,
@@ -104,8 +105,8 @@ export function AuthGate({
         label={backendUrl ? 'PRODUCTION AUTH SERVER' : 'OPEN-SOURCE LOCAL SANDBOX AUTH'}
         text={
           backendUrl
-            ? `Connected to ${backendUrl}. Users require Admin sign-in approval before accessing manuals and RAG.`
-            : 'Running in browser/device sandbox mode (PBKDF2 local store, zero hardcoded passwords). Connect your server/rag_server.py URL below for multi-device production auth.'
+            ? `Connected to ${backendUrl}. Users require Admin sign-in approval before accessing Digital Books and MCQs.`
+            : `Local sandbox auth is active. Sign in as Admin (${SANDBOX_DEMO_ADMIN.username} / ${SANDBOX_DEMO_ADMIN.password}) to approve pending Staff Sign-Ups, or connect server/auth_server.py below.`
         }
         theme={theme}
       />
@@ -187,6 +188,27 @@ export function AuthGate({
           placeholderTextColor={theme.textMuted}
           style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, fontSize: 14 * s }]}
         />
+
+        {authTab === 'admin-login' && !backendUrl && bootstrap.adminExists ? (
+          <View style={[styles.msgBox, { backgroundColor: theme.surfaceAlt, borderColor: theme.primaryBright, marginBottom: 10 }]}>
+            <Text style={{ color: theme.primary, fontSize: 12 * s, fontWeight: '800', marginBottom: 4 }}>
+              SANDBOX ADMIN LOGIN CREDENTIALS
+            </Text>
+            <Text style={{ color: theme.text, fontSize: 12 * s, marginBottom: 8 }}>
+              Username: {SANDBOX_DEMO_ADMIN.username} · Password: {SANDBOX_DEMO_ADMIN.password}
+            </Text>
+            <Button
+              title={`Fill Admin Login (${SANDBOX_DEMO_ADMIN.username})`}
+              secondary
+              theme={theme}
+              onPress={() => {
+                setUsername(SANDBOX_DEMO_ADMIN.username);
+                setPassword(SANDBOX_DEMO_ADMIN.password);
+                setErrorMsg('');
+              }}
+            />
+          </View>
+        ) : null}
 
         {errorMsg ? (
           <View style={[styles.msgBox, { backgroundColor: theme.dangerBg, borderColor: theme.dangerBorder }]}>

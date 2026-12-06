@@ -1,3 +1,5 @@
+import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207d';
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -17,7 +19,7 @@ export function renderAuthGate(state, copy) {
   const isTe = state.prefs.lang === 'te';
   const authTab = state.authTab || 'user-login'; // user-login | register | admin-login
   const bootstrap = state.authBootstrap || { adminExists: true, pendingCount: 0, mode: 'local-sandbox' };
-  const isServer = Boolean(state.prefs.ragBackendUrl);
+  const isServer = Boolean(state.prefs.authBackendUrl);
 
   return `
     <div class="section-head">
@@ -34,8 +36,8 @@ export function renderAuthGate(state, copy) {
       <div class="notice-label">${isServer ? 'PRODUCTION SERVER AUTH ACTIVE' : 'OPEN-SOURCE LOCAL BROWSER SANDBOX AUTH'}</div>
       <div class="notice-body">${
         isServer
-          ? `Connected to ${esc(state.prefs.ragBackendUrl)}. User registrations stay pending until Admin approves them on the server.`
-          : 'Zero hardcoded passwords: claim the first Admin account on this browser to test Staff Sign-Up and Admin Approval live, or connect your Python production server URL below for multi-device enforcement.'
+          ? `Connected to ${esc(state.prefs.authBackendUrl)}. User registrations stay pending until Admin approves them on the server.`
+          : `Default Sandbox Admin credentials — Username: <strong>${esc(SANDBOX_DEMO_ADMIN.username)}</strong> · Password: <strong>${esc(SANDBOX_DEMO_ADMIN.password)}</strong>. Staff Sign-Ups stay Pending until approved by Admin. Connect <code>server/auth_server.py</code> below for multi-device enforcement.`
       }</div>
     </div>
 
@@ -67,6 +69,19 @@ export function renderAuthGate(state, copy) {
       </h3>
 
       <form id="auth-form" style="display:flex; flex-direction:column; gap:10px;">
+        ${
+          authTab === 'admin-login' && !isServer && bootstrap.adminExists
+            ? `
+              <div class="notice" style="margin:0 0 4px;">
+                <div class="notice-label">SANDBOX ADMIN CREDENTIALS</div>
+                <div class="notice-body" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <span>Username: <code>${esc(SANDBOX_DEMO_ADMIN.username)}</code> &nbsp;·&nbsp; Password: <code>${esc(SANDBOX_DEMO_ADMIN.password)}</code></span>
+                  <button type="button" class="pill active" data-auth-fill-admin="1">Fill Admin Credentials</button>
+                </div>
+              </div>
+            `
+            : ''
+        }
         ${
           authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists)
             ? `<input id="auth-fullname" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authFullName || '')}" placeholder="${authTab === 'admin-login' ? 'Admin Full Name (e.g. Division Admin)' : 'Full Name'}" required />`
@@ -123,7 +138,7 @@ export function renderAuthGate(state, copy) {
                 type="url"
                 class="search-box"
                 style="flex:1; min-width:220px; margin-bottom:0;"
-                value="${esc(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || ''))}"
+                value="${esc(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || ''))}"
                 placeholder="http://127.0.0.1:8787 (empty = browser sandbox)"
               />
               <button type="button" class="pill active" data-auth-save-srv="1">Apply URL</button>

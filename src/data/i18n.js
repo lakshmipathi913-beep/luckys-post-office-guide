@@ -9,7 +9,6 @@ export const STRINGS = {
     tabs: {
       Home: 'Home',
       Library: 'Library',
-      Ask: 'Ask AI',
       Learn: 'Learn',
       Scenarios: 'Practice',
       Sources: 'Sources',
@@ -21,7 +20,6 @@ export const STRINGS = {
       heroBody:
         'Bilingual (English & Telugu) employee learning and exam guide grounded in POSB (CBS) Manual-2026 (31.03.2026), PTC Vadodara IP Induction Material (30.06.2026), PO Guides, Postal Manual Volumes II–VIII, Foreign Post Manual, and www.indiapost.gov.in.',
       ctaLibrary: 'Open Study Library',
-      ctaAsk: 'Ask the Manuals (Citations)',
       ctaLearn: 'Open Acts, Manuals & POSB',
       ctaExams: 'GDS→PA & PA→IP Exam Hub',
       ctaFlows: 'Workflow Diagrams',
@@ -91,16 +89,6 @@ export const STRINGS = {
         'All book pages preserve original uploaded source text. Unreadable scans remain marked "OCR review required" without guessing.',
       searchPlaceholder: 'Search books by title, authority, subject, edition, chapter, or keyword…',
     },
-    ask: {
-      eyebrow: 'SOURCE-GROUNDED RAG · CITATIONS & EXCERPTS',
-      title: 'Ask the Manuals',
-      detail:
-        'Ask an India Post rule question and inspect grounded explanations alongside verbatim source excerpts, PDF page citations, and OCR/edition status across all uploaded manuals.',
-      disclaimerLabel: 'INDEPENDENT LEARNING AID · NOT OFFICIAL INDIA POST ADVICE',
-      disclaimerText:
-        'Answers come strictly from retrieved passages of the ingested manuals. Verify live orders on www.indiapost.gov.in and treat PDF text only as reference material.',
-      searchPlaceholder: 'Ask a rule question (e.g., Aadhaar e-KYC limit, HCRT reversal, Deceased claim)…',
-    },
   },
   te: {
     brandTitle: 'లక్కీ పోస్ట్ ఆఫీస్ గైడ్',
@@ -109,7 +97,6 @@ export const STRINGS = {
     tabs: {
       Home: 'హోమ్',
       Library: 'లైబ్రరీ',
-      Ask: 'అడగండి',
       Learn: 'అధ్యయనం',
       Scenarios: 'అభ్యాసం',
       Sources: 'మూలాలు',
@@ -121,7 +108,6 @@ export const STRINGS = {
       heroBody:
         'ఇంగ్లీష్ & తెలుగు ద్విభాషా ఉద్యోగి శిక్షణ మరియు పరీక్షా మార్గదర్శి — POSB (CBS) మాన్యువల్-2026 (31.03.2026), PTC వడోదర IP మెటీరియల్ (30.06.2026), PO గైడ్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్ మరియు www.indiapost.gov.in ఆధారంగా రూపొందించబడింది.',
       ctaLibrary: 'స్టడీ లైబ్రరీ తెరవండి',
-      ctaAsk: 'మాన్యువల్స్‌ను అడగండి',
       ctaLearn: 'చట్టాలు, గైడ్స్ & POSB మాన్యువల్',
       ctaExams: 'GDS→PA & PA→IP పరీక్షా విభాగం',
       ctaFlows: 'ప్రక్రియ ఫ్లో డయాగ్రామ్స్',

@@ -12,48 +12,36 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ## Core Features
 - **Admin Login, Staff Sign-Up & Admin Sign-In Approval Gate:**
-  - **Staff Users** submit registration requests (`Pending Admin Approval`) and are blocked from accessing manuals or RAG APIs until an **Administrator** explicitly approves them.
+  - **Staff Users** submit registration requests (`Pending Admin Approval`) and are blocked from accessing the app until an **Administrator** explicitly approves them.
   - **Admin Approval Console (`Admin` tab)** lists Pending, Approved, and Rejected/Revoked accounts with live counts and 1-tap **Approve / Reject / Revoke**.
-  - **Two Secure Modes (Zero Hardcoded Passwords):**
-    - **Production Server Auth (`server/rag_server.py`):** Uses SQLite (`server/auth.sqlite`, gitignored), 200,000-round salted PBKDF2-HMAC-SHA256 password hashing, and SHA-256 hashed Bearer session tokens.
-    - **Browser / Device Sandbox Preview:** When no backend URL is set (e.g., static GitHub Pages preview), the first operator claims their own Admin account on their browser using WebCrypto PBKDF2.
-- **Study Library (30 Reference Books Ingested & Readable In-App):**
-  - Full extracted chapters/sections for POSB (CBS) Manual-2026 Parts I & II, PTC Vadodara IP Induction Material (corrected up to `30.06.2026`), PTC Mysuru Ready Reckoner (`17.08.2026`), Post Office Regulations 2024 Gazette, SB Orders (2007, 2023, 2024, 2026 & e-KYC 2025), Postal Manual Vols IV–VII, and 13 PLI/RPLI brochures/premium tables.
+  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Pre-seeded sandbox Administrator account (`admin` / `Admin@2026`) with a 1-click **Fill Admin Credentials** helper on the `Admin Login` tab, using WebCrypto PBKDF2 local storage.
+  - **Production Server Auth (`server/auth_server.py`):** Uses SQLite (`server/auth.sqlite`, gitignored), 200,000-round salted PBKDF2-HMAC-SHA256 password hashing, and SHA-256 hashed Bearer session tokens. Create production Admin accounts via `ADMIN_USERNAME` / `ADMIN_PASSWORD` or `python scripts/create_admin.py`.
+- **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
+  - Chunk-free full-book digital repository modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 books (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), clickable Table of Contents, page-by-page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
+  - Includes POSB (CBS) Manual-2026 Parts I & II, PTC Vadodara IP Induction Material (`30.06.2026`), PTC Mysuru Ready Reckoner, Post Office Regulations 2024 Gazette, SB Orders (2007, 2023, 2024, 2026 & e-KYC 2025), Postal Manual Vols IV–VII, and 13 PLI/RPLI brochures/premium tables.
   - Unreadable scanned pages are strictly flagged **`OCR review required`** without guessing text.
-- **Ask the Manuals (Grounded RAG + Offline Lexical Search across 2,593 Chunks):**
-  - Connects optionally to `server/rag_server.py` (`GEMINI_API_KEY` read strictly from server environment) or falls back to offline sharded lexical search on static GitHub Pages/mobile.
-  - Separates AI/lexical study explanations from verbatim **Source Excerpts**, flags edition conflicts, rejects unsupported queries (`Not enough evidence`), and jumps straight to the cited chunk inside **Study Library**.
-- **Rule Quizzes (5,233 Postal MCQs) & Exam PYQs (9,488 Questions):**
-  - Interactive 2019–2024 PA/SA (LGO) all-circle papers + statutory 2024–2026 patterns + IP-LDCE Paper-II specimens, with Year, Subject, Circle filters, search, and 20-item pagination.
+- **Rule Quizzes (`9,482` MCQs) & Exam PYQs (`9,488` Questions):**
+  - Interactive 2019–2024 PA/SA (LGO) all-circle papers + CBS Manual-2026 MCQs across all 8 subjects (`PO Guide I & II`, `Products & POSB/PLI`, `IT Modernization`, `Manual V/VI/VII & SB Orders`, `Postal Knowledge`, `GK & Ethics`, `Arithmetic`, `Reasoning`), statutory 2024–2026 patterns, and IP-LDCE Paper-II specimens.
 - **Bilingual English & Telugu (`EN ⇄ తెలుగు`):** Full UI & bilingual rule/exam summaries.
 
 ---
 
-## Running Locally (Production Server + Native Expo / Android)
+## Running Locally (Production Auth Server + Native Expo / Android)
 
-### 1. Start the Production Auth & Gemini RAG Server
+### 1. Start the Production Auth & Admin Approval Server
 ```bash
 cp server/.env.example server/.env
-# Export environment variables on your host (never commit .env):
-export GEMINI_API_KEY="your_gemini_key_here"
-export RAG_HOST="127.0.0.1"
-export RAG_PORT="8787"
-export REQUIRE_AUTH_FOR_RAG="1"
+export AUTH_HOST="127.0.0.1"
+export AUTH_PORT="8787"
 
-# Create the initial Admin account securely via CLI (or claim first Admin in UI):
+# Create your production Admin account securely via CLI:
 python scripts/create_admin.py
 
-# Start backend server (FTS5 search + PBKDF2 Auth + Admin Approvals):
-python server/rag_server.py
+# Start backend server (PBKDF2 Auth + Admin Approvals):
+python server/auth_server.py
 ```
 
-### 2. Re-run Resumable Ingestion (Optional — Index Already Committed)
-```bash
-python scripts/ingest_rag.py --status
-python scripts/ingest_rag.py --resume
-```
-
-### 3. Run Native React Native / Expo App (Android & Web)
+### 2. Run Native React Native / Expo App (Android & Web)
 ```bash
 npm install
 npx expo start --android   # Native Android via Expo

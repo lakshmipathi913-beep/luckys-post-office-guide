@@ -1,5 +1,5 @@
 import { ACTS_AND_MANUAL_CATEGORIES, ACTS_AND_MANUALS } from '../src/data/actsAndManuals.js';
-import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from '../src/data/catalog.js';
+import { DOCUMENT_CATALOG, DIGITAL_BOOK_LINKS, OFFICIAL_SECTIONS } from '../src/data/catalog.js?v=20261207d';
 import {
   CORE_EXAM_PYQS,
   EXAM_PYQ_BANK,
@@ -7,14 +7,14 @@ import {
   IP_MATERIAL_PARTS,
   IP_PAPER2_SPECIMENS,
 } from '../src/data/exams.js';
-import { t } from '../src/data/i18n.js';
+import { t } from '../src/data/i18n.js?v=20261207d';
 import {
   DESK_LEARNING_PATHS,
   FINACLE_AND_FORMS_QUICK,
   PART1_CHAPTERS,
   PART2_APPENDICES,
 } from '../src/data/manualChapters.js';
-import { CASE_SCENARIOS, CORE_RULE_QUIZZES, RULE_QUIZZES } from '../src/data/practice.js';
+import { CASE_SCENARIOS, CORE_RULE_QUIZZES, RULE_QUIZZES } from '../src/data/practice.js?v=20261207d';
 import {
   DECEASED_CLAIM_MATRIX,
   SCHEMES,
@@ -24,6 +24,7 @@ import {
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
 import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=20261207c';
 import {
+  SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
   decideUserApproval,
   getAuthBootstrapStatus,
@@ -33,17 +34,15 @@ import {
   logoutAccount,
   registerStaffUser,
   verifyActiveSession,
-} from '../src/utils/authClient.js';
-import { askManuals } from '../src/utils/ragClient.js';
+} from '../src/utils/authClient.js?v=20261207d';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
   buildTheme,
   loadAppState,
   saveAppState,
-} from '../src/utils/storage.js';
-import { renderAskManuals } from './askManualsView.js?v=20261207c';
-import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207c';
+} from '../src/utils/storage.js?v=20261207d';
+import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207d';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207c';
 
 const initialState = loadAppState();
@@ -89,14 +88,7 @@ const state = {
   libraryBookSearch: '',
   loadedBook: null,
   loadingBook: false,
-  askSubMode: 'ask',
-  askQuery: '',
-  askDocFilter: 'ALL',
-  askShowConfig: false,
-  askDraftBackendUrl: null,
-  askLoading: false,
-  askError: '',
-  askResult: null,
+  authDraftBackendUrl: null,
   authSession: loadSavedSession(),
   authBootstrap: { adminExists: true, pendingCount: 0, mode: 'local-sandbox' },
   authTab: 'user-login',
@@ -119,7 +111,6 @@ const state = {
 const BASE_NAV = [
   { key: 'Home', icon: '⌂' },
   { key: 'Library', icon: '📖' },
-  { key: 'Ask', icon: '🔎' },
   { key: 'Learn', icon: '▤' },
   { key: 'Scenarios', icon: '◇' },
   { key: 'Sources', icon: '↗' },
@@ -252,7 +243,6 @@ function renderHome(copy) {
           <p class="hero-body">${esc(copy.home.heroBody)}</p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-tab="Library">${esc(copy.home.ctaLibrary || 'Open Study Library')}</button>
-            <button type="button" class="btn btn-secondary" data-tab="Ask">${esc(copy.home.ctaAsk || 'Ask the Manuals')}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="acts">${esc(copy.home.ctaLearn)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="exams">${esc(copy.home.ctaExams)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
@@ -676,7 +666,14 @@ function renderActsBody(q) {
                 ${(item.keyRules || []).map((r) => `<li>${esc(r)}</li>`).join('')}
               </ul>
               <div class="citation">Source: ${esc(item.citation)}</div>
-              <a class="link-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open on www.indiapost.gov.in ↗</a>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                ${
+                  DIGITAL_BOOK_LINKS[item.id]
+                    ? `<button type="button" class="pill active" data-open-source-page="${esc(DIGITAL_BOOK_LINKS[item.id].docId)}:${DIGITAL_BOOK_LINKS[item.id].page}">📖 ${esc(DIGITAL_BOOK_LINKS[item.id].label)} →</button>`
+                    : ''
+                }
+                <a class="link-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open on www.indiapost.gov.in ↗</a>
+              </div>
             `
                 : ''
             }
@@ -956,6 +953,9 @@ function renderScenarios(copy) {
       'IT Modernization',
       'Manual V/VI/VII & SB Orders',
       'Postal Knowledge',
+      'GK & Ethics',
+      'Arithmetic',
+      'Reasoning',
     ];
     const quizYears = ['ALL', '2026', '2024', '2023', '2022', '2021', '2020', '2019'];
     const filteredQuizzes = RULE_QUIZZES.filter((item) => {
@@ -977,7 +977,7 @@ function renderScenarios(copy) {
       <div class="card">
         <div class="row-between">
           <div>
-            <div class="topic-area">POSTAL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ MCQS)</div>
+            <div class="topic-area">ALL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ PAPERS)</div>
             <div class="topic-title">${correctCount} / ${uniqueTotal} solved (${quizEntries.length} answered) · ${filteredQuizzes.length} matching</div>
           </div>
           <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
@@ -1222,7 +1222,14 @@ function renderSources(copy) {
           <div class="field-line"><strong>Edition / Date:</strong> ${esc(doc.versionDate)}</div>
           <div class="field-line"><strong>Authority / Circular:</strong> ${esc(doc.effectiveRef)}</div>
           <p class="field-line">${esc(doc.scopeSummary)}</p>
-          <a class="link-btn" href="${esc(doc.url)}" target="_blank" rel="noopener noreferrer">Open Official Source ↗</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            ${
+              DIGITAL_BOOK_LINKS[doc.id]
+                ? `<button type="button" class="pill active" data-open-source-page="${esc(DIGITAL_BOOK_LINKS[doc.id].docId)}:${DIGITAL_BOOK_LINKS[doc.id].page}">📖 ${esc(DIGITAL_BOOK_LINKS[doc.id].label)} →</button>`
+                : ''
+            }
+            <a class="link-btn" href="${esc(doc.url)}" target="_blank" rel="noopener noreferrer">Open Official Source ↗</a>
+          </div>
         </article>
       `
       ).join('')}
@@ -1331,7 +1338,6 @@ function render() {
     bodyHtml = renderAuthGate(state, copy);
   } else if (state.tab === 'Home') bodyHtml = renderHome(copy);
   else if (state.tab === 'Library') bodyHtml = renderStudyLibrary(state, copy);
-  else if (state.tab === 'Ask') bodyHtml = renderAskManuals(state, copy);
   else if (state.tab === 'Learn') bodyHtml = renderLearn(copy);
   else if (state.tab === 'Scenarios') bodyHtml = renderScenarios(copy);
   else if (state.tab === 'Admin' && isAdmin) bodyHtml = renderAdminApprovals(state);
@@ -1446,24 +1452,18 @@ appRoot.addEventListener('input', (e) => {
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
     }
   }
-  if (e.target && e.target.id === 'ask-query-input') {
-    state.askQuery = e.target.value;
-  }
-  if (e.target && e.target.id === 'ask-backend-input') {
-    state.askDraftBackendUrl = e.target.value;
-  }
   if (e.target && e.target.id === 'auth-fullname') state.authFullName = e.target.value;
   if (e.target && e.target.id === 'auth-username') state.authUsername = e.target.value;
   if (e.target && e.target.id === 'auth-email') state.authEmail = e.target.value;
   if (e.target && e.target.id === 'auth-circle') state.authCircle = e.target.value;
   if (e.target && e.target.id === 'auth-designation') state.authDesignation = e.target.value;
   if (e.target && e.target.id === 'auth-password') state.authPassword = e.target.value;
-  if (e.target && e.target.id === 'auth-server-input') state.askDraftBackendUrl = e.target.value;
+  if (e.target && e.target.id === 'auth-server-input') state.authDraftBackendUrl = e.target.value;
 });
 
 async function refreshAuthAndAdmin() {
   try {
-    state.authBootstrap = await getAuthBootstrapStatus(state.prefs.ragBackendUrl || '');
+    state.authBootstrap = await getAuthBootstrapStatus(state.prefs.authBackendUrl || '');
   } catch {
     state.authBootstrap = { adminExists: true, pendingCount: 0, mode: 'server-unreachable' };
   }
@@ -1487,7 +1487,7 @@ appRoot.addEventListener('submit', async (e) => {
   state.authError = '';
   state.authInfo = '';
   render();
-  const backendUrl = state.prefs.ragBackendUrl || '';
+  const backendUrl = state.prefs.authBackendUrl || '';
   try {
     if (state.authTab === 'register') {
       const res = await registerStaffUser({
@@ -1533,44 +1533,10 @@ appRoot.addEventListener('submit', async (e) => {
   }
 });
 
-async function runAskSearch(overrideQuery) {
-  const q = String(overrideQuery !== undefined ? overrideQuery : state.askQuery || '').trim();
-  if (!q) {
-    state.askError = 'Please enter a rule question before searching.';
-    render();
-    return;
-  }
-  state.askQuery = q;
-  state.askLoading = true;
-  state.askError = '';
-  render();
-  try {
-    const res = await askManuals({
-      query: q,
-      docFilter: state.askDocFilter || 'ALL',
-      backendUrl: state.prefs.ragBackendUrl || '',
-      topK: 5,
-    });
-    state.askResult = res;
-    const prevHist = state.progress.askHistory || [];
-    state.progress.askHistory = [q, ...prevHist.filter((x) => x !== q)].slice(0, 10);
-    persist();
-  } catch (err) {
-    state.askError = err?.message || 'Unable to retrieve manual passages.';
-  } finally {
-    state.askLoading = false;
-    render();
-  }
-}
-
 appRoot.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'pyq-circle-select') {
     state.pyqCircleFilter = e.target.value;
     state.pyqPage = 1;
-    render();
-  }
-  if (e.target && e.target.id === 'ask-doc-select') {
-    state.askDocFilter = e.target.value;
     render();
   }
   if (e.target && e.target.id === 'lib-facet-subject') { state.libFacetSubject = e.target.value; render(); }
@@ -1608,10 +1574,17 @@ appRoot.addEventListener('click', (e) => {
     return;
   }
   if (d.authSaveSrv) {
-    state.prefs.ragBackendUrl = String(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || '')).trim();
+    state.prefs.authBackendUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim();
     state.authShowServerCfg = false;
     persist();
     refreshAuthAndAdmin();
+    return;
+  }
+  if (d.authFillAdmin) {
+    state.authUsername = SANDBOX_DEMO_ADMIN.username;
+    state.authPassword = SANDBOX_DEMO_ADMIN.password;
+    state.authError = '';
+    render();
     return;
   }
   if (d.authLogout) {
@@ -1734,44 +1707,6 @@ appRoot.addEventListener('click', (e) => {
       state.progress.libraryBookmarks || [],
       d.libBookmark
     );
-    persist();
-    render();
-    return;
-  }
-  if (d.askSub) {
-    state.askSubMode = d.askSub;
-    render();
-    return;
-  }
-  if (d.askToggleCfg) {
-    state.askShowConfig = !state.askShowConfig;
-    render();
-    return;
-  }
-  if (d.askSaveUrl) {
-    state.prefs.ragBackendUrl = String(state.askDraftBackendUrl ?? (state.prefs.ragBackendUrl || '')).trim();
-    state.askShowConfig = false;
-    persist();
-    render();
-    return;
-  }
-  if (d.askClearUrl) {
-    state.prefs.ragBackendUrl = '';
-    state.askDraftBackendUrl = '';
-    persist();
-    render();
-    return;
-  }
-  if (d.askSubmit) {
-    runAskSearch();
-    return;
-  }
-  if (d.askPreset) {
-    runAskSearch(d.askPreset);
-    return;
-  }
-  if (d.askClearHistory) {
-    state.progress.askHistory = [];
     persist();
     render();
     return;

@@ -20,7 +20,7 @@ export const DEFAULT_PREFS = {
   lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
-  ragBackendUrl: '', // Optional server URL hosting server/rag_server.py (never stores API keys)
+  authBackendUrl: '', // Optional server URL hosting server/auth_server.py
 };
 
 export const DEFAULT_PROGRESS = {
@@ -30,7 +30,6 @@ export const DEFAULT_PROGRESS = {
   completedLibraryChunks: [],
   libraryBookmarks: [],
   lastReadLibraryChunk: null,
-  askHistory: [],
   reviewedScenarios: [],
   quizAnswers: {}, // { [quizId]: { selectedIndex, correct } }
   bookmarks: ['ch-03', 'ch-04', 'app-01', 'act-po-2023'],
@@ -63,6 +62,10 @@ export function loadAppState() {
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     const parsedPrefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
+    if (!parsedPrefs.authBackendUrl && parsedPrefs.ragBackendUrl) {
+      parsedPrefs.authBackendUrl = parsedPrefs.ragBackendUrl;
+    }
+    delete parsedPrefs.ragBackendUrl;
     const normalizedLang = parsedPrefs.lang === 'te' ? 'te' : 'en';
     return {
       prefs: {

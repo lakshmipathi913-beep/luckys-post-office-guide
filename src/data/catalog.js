@@ -182,6 +182,37 @@ export const DOCUMENT_CATALOG = [
   },
 ];
 
+export const DIGITAL_BOOK_LINKS = {
+  // Document Catalog entries -> Digital Book Library docId
+  'posb-manual-2026-part1': { docId: 'posb-cbs-manual-2026-part-1', page: 1, label: 'Open POSB Manual-2026 Part-I Book' },
+  'posb-manual-2026-part2': { docId: 'posb-cbs-manual-2026-part-2', page: 1, label: 'Open POSB Manual-2026 Part-II Book' },
+  'ptc-vadodara-ip-material-2026': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Open 38-Ch IP Material Book' },
+  'post-office-act-rules-2024': { docId: 'post-office-regulations-2024-gazette', page: 1, label: 'Open PO Regulations 2024 Book' },
+  'po-guide-foreign-post-manuals': { docId: 'postal-manual-vol-5', page: 1, label: 'Open Postal Manual Vol V Book' },
+  'gspr-2018-schemes-2019': { docId: 'posb-cbs-manual-2026-part-1', page: 1, label: 'Open POSB Manual-2026 Part-I Book' },
+  'pli-rpli-rules': { docId: 'pli-rpli-brochure', page: 1, label: 'Open PLI & RPLI Brochure Book' },
+  'small-savings-portal': { docId: 'posb-cbs-manual-2026-part-2', page: 1, label: 'Open Interest & Appendix Tables Book' },
+  'sb-orders-2026': { docId: 'sb-orders-2026-and-it-rules', page: 1, label: 'Open SB Orders 2026 Compendium Book' },
+  'rti-manual-5': { docId: 'posb-cbs-manual-2026-part-1', page: 1, label: 'Open POSB Manual-2026 Part-I Book' },
+  // Acts, Guides & Manuals entries -> Digital Book Library docId
+  'act-po-2023': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'rules-po-2024': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'reg-po-2024': { docId: 'post-office-regulations-2024-gazette', page: 1, label: 'Read PO Regulations 2024 Gazette' },
+  'po-guide-part1': { docId: 'ptc-mysuru-ready-reckoner-2026', page: 1, label: 'Read PTC Mysuru Ready Reckoner' },
+  'po-guide-part2': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'manual-vol-ii': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'manual-vol-iii': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'manual-vol-iv': { docId: 'postal-manual-vol-4-rules-1-98', page: 1, label: 'Read Postal Manual Vol IV Book' },
+  'manual-vol-v': { docId: 'postal-manual-vol-5', page: 1, label: 'Read Postal Manual Vol V Book' },
+  'manual-vol-vi': { docId: 'postal-manual-vol-6-part-3', page: 1, label: 'Read Postal Manual Vol VI Pt-III Book' },
+  'manual-vol-vii': { docId: 'postal-manual-vol-7', page: 1, label: 'Read Postal Manual Vol VII Book' },
+  'manual-vol-viii': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'bo-fhb-accounts': { docId: 'posb-cbs-manual-2026-part-1', page: 1, label: 'Read POSB & BO Rules Book' },
+  'pli-rules-2011': { docId: 'pli-rpli-brochure', page: 1, label: 'Read PLI & RPLI Brochure Book' },
+  'ccs-conduct-cca': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+  'gfr-rti-cpa-bns': { docId: 'ptc-vadodara-ip-material-2026', page: 1, label: 'Read in IP Material Book' },
+};
+
 export const OFFICIAL_SECTIONS = [
   {
     id: 'guidelines',

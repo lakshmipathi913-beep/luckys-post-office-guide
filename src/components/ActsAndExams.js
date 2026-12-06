@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ACTS_AND_MANUAL_CATEGORIES, ACTS_AND_MANUALS } from '../data/actsAndManuals';
+import { DIGITAL_BOOK_LINKS } from '../data/catalog';
 import { EXAM_TRACKS, IP_MATERIAL_PARTS } from '../data/exams';
 import { Button, NoticeBox, Pill, SectionTitle } from './UiPrimitives';
 
@@ -9,6 +10,7 @@ export function ActsAndManualsView({
   lang = 'en',
   bookmarks = [],
   onToggleBookmark,
+  onOpenDigitalBook,
   theme,
 }) {
   const [cat, setCat] = useState('all');
@@ -113,6 +115,14 @@ export function ActsAndManualsView({
                 <Text style={[styles.citation, { color: theme.primaryBright, fontSize: 11 * s }]}>
                   Source: {item.citation}
                 </Text>
+                {DIGITAL_BOOK_LINKS[item.id] && onOpenDigitalBook ? (
+                  <Button
+                    title={`📖 ${DIGITAL_BOOK_LINKS[item.id].label}`}
+                    theme={theme}
+                    onPress={() => onOpenDigitalBook(DIGITAL_BOOK_LINKS[item.id].docId, DIGITAL_BOOK_LINKS[item.id].page)}
+                    style={{ marginTop: 8 }}
+                  />
+                ) : null}
                 {item.url ? (
                   <Button
                     title="Open indiapost.gov.in Reference ↗"

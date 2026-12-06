@@ -14,11 +14,11 @@ SERVER_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 if SERVER_DIR not in sys.path:
     sys.path.insert(0, SERVER_DIR)
 
-import rag_server  # noqa: E402
+import auth_server  # noqa: E402
 
 
 def main() -> None:
-    rag_server.init_auth_db()
+    auth_server.init_auth_db()
     username = (os.environ.get("ADMIN_USERNAME") or "").strip() or input("Admin username: ").strip()
     full_name = (os.environ.get("ADMIN_FULL_NAME") or "").strip() or input("Full name [Post Office Admin]: ").strip() or "Post Office Admin"
     password = os.environ.get("ADMIN_PASSWORD") or getpass.getpass("Admin password (min 8 chars): ")
@@ -27,7 +27,7 @@ def main() -> None:
         print("Error: Password must be at least 8 characters.", file=sys.stderr)
         sys.exit(1)
 
-    res = rag_server.create_user_record(
+    res = auth_server.create_user_record(
         username=username,
         full_name=full_name,
         email="",

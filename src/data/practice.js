@@ -1,7 +1,7 @@
 // Practical Counter Case Scenarios & Cited Multi-Choice Rule Quizzes.
 // Explicitly separated from official rulebook text for active staff self-testing.
 
-import { POSTAL_PYQ_MCQS } from './pyqPack2019_2024.js';
+import { PYQ_PACK_2019_2024 } from './pyqPack2019_2024.js';
 
 export const CASE_SCENARIOS = [
   {
@@ -286,5 +286,5 @@ export const RULE_QUIZZES = [
     year: '2026',
     circle: 'CBS Manual',
   })),
-  ...POSTAL_PYQ_MCQS,
+  ...PYQ_PACK_2019_2024,
 ];
