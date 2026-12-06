@@ -1,4 +1,11 @@
+import { ACTS_AND_MANUAL_CATEGORIES, ACTS_AND_MANUALS } from '../src/data/actsAndManuals.js';
 import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from '../src/data/catalog.js';
+import {
+  EXAM_PYQ_BANK,
+  EXAM_TRACKS,
+  IP_MATERIAL_PARTS,
+  IP_PAPER2_SPECIMENS,
+} from '../src/data/exams.js';
 import { t } from '../src/data/i18n.js';
 import {
   DESK_LEARNING_PATHS,
@@ -28,15 +35,21 @@ const state = {
   prefs: initialState.prefs,
   progress: initialState.progress,
   tab: 'Home', // Home | Learn | Scenarios | Sources
-  learnMode: 'topics', // topics | schemes | flows | manual
+  learnMode: 'topics', // topics | schemes | flows | manual | acts | exams
   schemeSection: 'Schemes', // Schemes | Fees | Claims | TDS & NEFT
   manualSection: 'part1', // part1 | part2 | menus
-  scenariosMode: 'cases', // cases | quizzes
+  actsCategory: 'all', // all | acts | guides | manuals | hr_fin
+  examTrackFilter: 'all', // all | gds-to-pa | pa-to-ip
+  scenariosMode: 'cases', // cases | quizzes | pyqs
+  pyqExamFilter: 'ALL', // ALL | GDS→PA | PA→IP
   sourcesMode: 'catalog', // catalog | offline | settings
   selectedTopicId: null,
   expandedFlowId: WORKFLOW_DIAGRAMS[0]?.id || null,
   expandedChapterId: 'ch-03',
+  expandedActId: 'act-po-2023',
+  expandedIpPartId: 'ip-part-1',
   revealedCases: new Set(),
+  revealedPaper2: new Set(),
   query: '',
 };
 
@@ -91,7 +104,8 @@ function getProgressPercent() {
     DESK_LEARNING_PATHS.length +
     WORKFLOW_DIAGRAMS.length +
     CASE_SCENARIOS.length +
-    RULE_QUIZZES.length;
+    RULE_QUIZZES.length +
+    EXAM_PYQ_BANK.length;
   const done =
     state.progress.completedTopics.length +
     state.progress.completedFlows.length +
@@ -157,18 +171,20 @@ function renderTopicDetail(tp) {
 
 function renderHome(copy) {
   const pct = getProgressPercent();
+  const isTe = state.prefs.lang === 'te';
   return `
     <section class="hero">
       <div class="hero-grid">
         <div>
           <div class="hero-top">
             <span class="hero-eyebrow">${esc(copy.home.eyebrow)}</span>
-            <span class="hero-mark">31.03.2026</span>
+            <span class="hero-mark">30.06.2026</span>
           </div>
           <h1 class="hero-title">${esc(copy.home.heroTitle)}</h1>
           <p class="hero-body">${esc(copy.home.heroBody)}</p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-go-learn="manual">${esc(copy.home.ctaLearn)}</button>
+            <button type="button" class="btn btn-primary" data-go-learn="acts">${esc(copy.home.ctaLearn)}</button>
+            <button type="button" class="btn btn-secondary" data-go-learn="exams">${esc(copy.home.ctaExams)}</button>
             <button type="button" class="btn btn-secondary" data-go-learn="flows">${esc(copy.home.ctaFlows)}</button>
           </div>
         </div>
@@ -188,12 +204,12 @@ function renderHome(copy) {
         <div class="stat-label">${esc(copy.home.statModules)}</div>
       </div>
       <div class="stat">
-        <div class="stat-value">29</div>
-        <div class="stat-label">${esc(copy.home.statAppendices)}</div>
+        <div class="stat-value">${ACTS_AND_MANUALS.length}</div>
+        <div class="stat-label">${esc(copy.home.statActs)}</div>
       </div>
       <div class="stat">
-        <div class="stat-value">${SCHEMES.length}</div>
-        <div class="stat-label">${esc(copy.home.statSchemes)}</div>
+        <div class="stat-value">38</div>
+        <div class="stat-label">${esc(copy.home.statExams)}</div>
       </div>
       <div class="stat">
         <div class="stat-value">${pct}%</div>
@@ -206,9 +222,22 @@ function renderHome(copy) {
       <div class="notice-body">${esc(copy.home.disclaimerText)}</div>
     </div>
 
+    <div class="card" style="background: var(--surface-alt); border-color: var(--primary-bright);">
+      <div class="row-between">
+        <span class="badge done">${isTe ? 'పరీక్షా సన్నద్ధత · EN ⇄ తెలుగు' : 'EXAM SUITE · GDS→PA & PA→IP'}</span>
+        <span class="topic-area">${EXAM_PYQ_BANK.length} PYQs + ${IP_PAPER2_SPECIMENS.length} PAPER-II</span>
+      </div>
+      <h3 class="topic-title" style="margin-top:8px;">${esc(copy.home.quickExamBannerTitle)}</h3>
+      <p class="field-line">${esc(copy.home.quickExamBannerBody)}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <button type="button" class="pill active" data-go-learn="exams">${isTe ? 'సిలబస్ & పుస్తకాలు తెరవండి' : 'Open Syllabus & 38-Ch IP Material'}</button>
+        <button type="button" class="pill" data-go-pyqs="1">${isTe ? 'PYQ & రూల్-14 అభ్యాసం' : 'Practice Exam PYQs & Paper-II'}</button>
+      </div>
+    </div>
+
     <div class="section-head">
       <div class="eyebrow">COUNTER STUDY PATHS</div>
-      <h2 class="h2">Core POSB Modules</h2>
+      <h2 class="h2">${esc(copy.home.quickModulesTitle)}</h2>
       <p class="subtitle">Tap any module for rule-by-rule Finacle menus, limits, and checklists.</p>
     </div>
 
@@ -219,7 +248,7 @@ function renderHome(copy) {
         <span class="badge">OFFLINE BUNDLE READY</span>
         <span class="topic-area">${esc(OFFLINE_BUNDLE_META.correctedUpTo)}</span>
       </div>
-      <div class="topic-title">${esc(OFFLINE_BUNDLE_META.manualTitle)}</div>
+      <div class="topic-title" style="margin-top:8px;">${esc(OFFLINE_BUNDLE_META.manualTitle)}</div>
       <div class="topic-sub">${esc(OFFLINE_BUNDLE_META.ingestedParts)} · ${esc(OFFLINE_BUNDLE_META.circulationOrder)}</div>
     </div>
   `;
@@ -517,6 +546,184 @@ function renderManualBody(q) {
   );
 }
 
+function renderActsBody(q) {
+  const isTe = state.prefs.lang === 'te';
+  const catHtml = `
+    <div class="pill-row">
+      ${ACTS_AND_MANUAL_CATEGORIES.map(
+        (c) => `
+        <button type="button" class="pill ${state.actsCategory === c.id ? 'active' : ''}" data-acts-cat="${esc(c.id)}">
+          ${esc(isTe ? c.labelTe : c.labelEn)}
+        </button>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  const items = ACTS_AND_MANUALS.filter((item) => {
+    if (state.actsCategory !== 'all' && item.category !== state.actsCategory) return false;
+    return matchesQuery(
+      [
+        item.code,
+        item.title,
+        item.titleTe || '',
+        item.summary,
+        item.summaryTe || '',
+        item.examRelevance || '',
+        item.citation,
+        ...(item.keyRules || []),
+      ],
+      q
+    );
+  });
+
+  if (!items.length) return catHtml + '<p class="subtitle">No matching Act, PO Guide, or Postal Manual found.</p>';
+
+  return (
+    catHtml +
+    items
+      .map((item) => {
+        const open = state.expandedActId === item.id || Boolean(q);
+        const saved = state.progress.bookmarks.includes(item.id);
+        return `
+          <article class="card">
+            <div class="row-between">
+              <span class="badge ${item.verified ? 'done' : 'warn'}">${esc(item.code)}</span>
+              <button type="button" class="pill" data-bookmark="${esc(item.id)}">${saved ? '★ Saved' : '☆ Save'}</button>
+            </div>
+            <h3 class="topic-title" style="margin-top:8px;">${esc(item.title)}</h3>
+            ${isTe && item.titleTe ? `<div class="scheme-rate" style="margin-top:4px;">${esc(item.titleTe)}</div>` : ''}
+            <div class="field-line"><strong>Authority / Status:</strong> ${esc(item.effectiveDate)} · ${esc(item.authority)}</div>
+            <p class="field-line">${esc(isTe && item.summaryTe ? item.summaryTe : item.summary)}</p>
+            ${item.examRelevance ? `<div class="field-line"><strong>Exam Relevance:</strong> ${esc(item.examRelevance)}</div>` : ''}
+            <button type="button" class="pill ${open ? 'active' : ''}" data-toggle-act="${esc(item.id)}" style="margin-top:6px;">
+              ${open ? 'Hide Provisions & Rules ▲' : `Open ${item.keyRules.length} Statutory Rules & Citations ▼`}
+            </button>
+            ${
+              open
+                ? `
+              <ul class="list-ul">
+                ${(item.keyRules || []).map((r) => `<li>${esc(r)}</li>`).join('')}
+              </ul>
+              <div class="citation">Source: ${esc(item.citation)}</div>
+              <a class="link-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open on www.indiapost.gov.in ↗</a>
+            `
+                : ''
+            }
+          </article>
+        `;
+      })
+      .join('')
+  );
+}
+
+function renderExamsBody(q) {
+  const isTe = state.prefs.lang === 'te';
+  const filterHtml = `
+    <div class="notice">
+      <div class="notice-label">${isTe ? 'డిపార్ట్‌మెంటల్ పరీక్షా సిలబస్ & పుస్తకాలు (30.06.2026)' : 'DEPARTMENTAL EXAMS · SYLLABUS, BOOKS & 38-CH IP MATERIAL'}</div>
+      <div class="notice-body">
+        ${
+          isTe
+            ? 'GDS → PA/SA (Paper-I 100 మార్కులు + DEST) మరియు PA → Inspector Posts (3 పేపర్లు = 600 మార్కులు) పూర్తి సిలబస్, పుస్తకాలు మరియు PTC వడోదర IP స్టడీ మెటీరియల్.'
+            : 'Revised DoP LDCE syllabi, prescribed booklists, and complete 7-Part / 38-Chapter PTC Vadodara IP Induction Material corrected up to 30.06.2026.'
+        }
+      </div>
+    </div>
+    <div class="pill-row">
+      <button type="button" class="pill ${state.examTrackFilter === 'all' ? 'active' : ''}" data-exam-track="all">${isTe ? 'అన్నీ' : 'All Exams'}</button>
+      <button type="button" class="pill ${state.examTrackFilter === 'gds-to-pa' ? 'active' : ''}" data-exam-track="gds-to-pa">GDS → PA/SA</button>
+      <button type="button" class="pill ${state.examTrackFilter === 'pa-to-ip' ? 'active' : ''}" data-exam-track="pa-to-ip">PA → Inspector Posts</button>
+      <button type="button" class="pill" data-go-pyqs="1">${isTe ? 'PYQ క్విజ్‌లు →' : 'Open Exam PYQs →'}</button>
+    </div>
+  `;
+
+  const tracks = EXAM_TRACKS.filter((tr) => {
+    if (state.examTrackFilter !== 'all' && tr.id !== state.examTrackFilter) return false;
+    return matchesQuery(
+      [
+        tr.code,
+        tr.title,
+        tr.titleTe || '',
+        tr.meritBasis,
+        ...tr.prescribedBooks,
+        ...tr.papers.flatMap((p) => [p.paper, p.paperTe || '', ...p.topics]),
+      ],
+      q
+    );
+  });
+
+  const tracksHtml = tracks
+    .map(
+      (tr) => `
+    <article class="card">
+      <span class="badge done">${esc(tr.code)}</span>
+      <h3 class="topic-title" style="margin-top:8px;">${esc(tr.title)}</h3>
+      ${isTe && tr.titleTe ? `<div class="scheme-rate">${esc(tr.titleTe)}</div>` : ''}
+      <div class="field-line"><strong>Pattern / Merit:</strong> ${esc(isTe && tr.meritBasisTe ? tr.meritBasisTe : tr.meritBasis)}</div>
+      <div class="field-line"><strong>Qualifying Marks:</strong> ${esc(tr.qualifyingMarks)}</div>
+      <div class="field-line"><strong>Circular / Cutoff Note:</strong> ${esc(tr.keyCircularNote)}</div>
+      ${tr.papers
+        .map(
+          (pp) => `
+        <div class="notice" style="margin:10px 0 6px; padding:10px 12px;">
+          <div class="notice-label">${esc(isTe && pp.paperTe ? pp.paperTe : pp.paper)}</div>
+          <ul class="list-ul" style="margin:6px 0 0;">
+            ${pp.topics.map((tp) => `<li>${esc(tp)}</li>`).join('')}
+          </ul>
+        </div>
+      `
+        )
+        .join('')}
+      <div class="topic-area" style="margin-top:10px;">PRESCRIBED BOOKS &amp; MANUALS (${tr.prescribedBooks.length})</div>
+      <ul class="list-ul">
+        ${tr.prescribedBooks.map((bk) => `<li>${esc(bk)}</li>`).join('')}
+      </ul>
+    </article>
+  `
+    )
+    .join('');
+
+  const parts = IP_MATERIAL_PARTS.filter((pt) =>
+    matchesQuery([pt.part, pt.title, pt.titleTe || '', ...pt.chapters], q)
+  );
+
+  const partsHtml = `
+    <div class="section-head" style="margin-top: 18px;">
+      <div class="eyebrow">PTC VADODARA COMPENDIUM · CORRECTED UP TO 30.06.2026</div>
+      <h3 class="h2">${isTe ? 'IP ఇండక్షన్ పూర్తి స్టడీ మెటీరియల్ (7 భాగాలు · 38 అధ్యాయాలు)' : 'Complete IP Study Material — 7 Parts (38 Chapters)'}</h3>
+    </div>
+    ${parts
+      .map((pt) => {
+        const open = state.expandedIpPartId === pt.id || Boolean(q);
+        return `
+        <article class="card">
+          <div class="row-between">
+            <span class="badge">${esc(pt.part)} · ${esc(pt.pages)}</span>
+          </div>
+          <h3 class="topic-title" style="margin-top:8px;">${esc(pt.title)}</h3>
+          ${isTe && pt.titleTe ? `<div class="scheme-rate">${esc(pt.titleTe)}</div>` : ''}
+          <button type="button" class="pill ${open ? 'active' : ''}" data-toggle-ip-part="${esc(pt.id)}" style="margin-top:6px;">
+            ${open ? 'Hide Chapter Notes ▲' : `Open ${pt.chapters.length} Study Units ▼`}
+          </button>
+          ${
+            open
+              ? `
+            <ul class="list-ul">
+              ${pt.chapters.map((ch) => `<li>${esc(ch)}</li>`).join('')}
+            </ul>
+          `
+              : ''
+          }
+        </article>
+      `;
+      })
+      .join('')}
+  `;
+
+  return filterHtml + tracksHtml + partsHtml;
+}
+
 function renderLearnResults(copy) {
   const q = state.query.trim().toLowerCase();
   if (state.learnMode === 'topics') {
@@ -527,6 +734,8 @@ function renderLearnResults(copy) {
   }
   if (state.learnMode === 'schemes') return renderSchemesBody(q);
   if (state.learnMode === 'flows') return renderFlowsBody(q);
+  if (state.learnMode === 'acts') return renderActsBody(q);
+  if (state.learnMode === 'exams') return renderExamsBody(q);
   return renderManualBody(q);
 }
 
@@ -541,6 +750,8 @@ function renderLearn(copy) {
     { key: 'schemes', label: copy.learn.subTabs.schemes },
     { key: 'flows', label: copy.learn.subTabs.flows },
     { key: 'manual', label: copy.learn.subTabs.manual },
+    { key: 'acts', label: copy.learn.subTabs.acts },
+    { key: 'exams', label: copy.learn.subTabs.exams },
   ];
 
   return `
@@ -572,9 +783,150 @@ function renderLearn(copy) {
   `;
 }
 
+function renderMcqCard(qz, idx, isTe) {
+  const ans = state.progress.quizAnswers[qz.id];
+  const headerTag = qz.exam ? `${qz.exam} · ${qz.paper}` : qz.topic;
+  return `
+    <article class="card">
+      <div class="row-between">
+        <span class="topic-area">Q${idx + 1} · ${esc(headerTag.toUpperCase())}</span>
+        ${qz.sourceTag ? `<span class="badge warn">${esc(qz.sourceTag)}</span>` : ''}
+      </div>
+      <h3 class="topic-title" style="margin:8px 0;">${esc(qz.question)}</h3>
+      ${isTe && qz.questionTe ? `<div class="scheme-rate" style="margin-bottom:10px;">తెలుగు: ${esc(qz.questionTe)}</div>` : ''}
+      ${qz.options
+        .map((opt, optIdx) => {
+          let cls = 'quiz-opt';
+          if (ans) {
+            if (optIdx === qz.correctIndex) cls += ' correct';
+            else if (optIdx === ans.selectedIndex) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-quiz-id="${esc(qz.id)}" data-opt-idx="${optIdx}">${String.fromCharCode(65 + optIdx)}. ${esc(opt)}</button>`;
+        })
+        .join('')}
+      ${
+        ans
+          ? `
+        <div class="notice ${ans.correct ? '' : 'warn'}" style="margin-top:8px; margin-bottom:0;">
+          <div class="notice-label">${ans.correct ? '✓ CORRECT' : '✕ REVIEW RULE'}</div>
+          <div class="notice-body">${esc(qz.rationale)}</div>
+          <div class="citation">Citation: ${esc(qz.citation)}</div>
+        </div>
+      `
+          : ''
+      }
+    </article>
+  `;
+}
+
 function renderScenarios(copy) {
+  const isTe = state.prefs.lang === 'te';
+  const allMcqs = [...RULE_QUIZZES, ...EXAM_PYQ_BANK];
   const quizEntries = Object.values(state.progress.quizAnswers);
-  const correctCount = quizEntries.filter((x) => x.correct).length;
+  const correctCount = quizEntries.filter((x) => x && x.correct).length;
+
+  let bodyHtml = '';
+  if (state.scenariosMode === 'cases') {
+    bodyHtml = CASE_SCENARIOS.map((c) => {
+      const revealed = state.revealedCases.has(c.id);
+      const reviewed = state.progress.reviewedScenarios.includes(c.id);
+      return `
+        <article class="card">
+          <div class="row-between">
+            <span class="topic-area">${esc(c.area.toUpperCase())}</span>
+            ${reviewed ? '<span class="badge done">✓ Reviewed</span>' : ''}
+          </div>
+          <h3 class="topic-title">${esc(c.title)}</h3>
+          <p class="field-line">${esc(c.prompt)}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button type="button" class="pill ${revealed ? 'active' : ''}" data-toggle-case="${esc(c.id)}">
+              ${revealed ? 'Hide Official Resolution ▲' : 'Reveal Official Resolution ▼'}
+            </button>
+            <button type="button" class="pill" data-review-case="${esc(c.id)}">
+              ${reviewed ? '✓ Marked Reviewed' : 'Mark Reviewed'}
+            </button>
+          </div>
+          ${
+            revealed
+              ? `
+            <div class="notice" style="margin-top:12px; margin-bottom:0;">
+              <div class="notice-label">CITED COUNTER ACTION</div>
+              <div class="notice-body">${esc(c.answer)}</div>
+              <div class="citation">Citation: ${esc(c.citation)}</div>
+            </div>
+          `
+              : ''
+          }
+        </article>
+      `;
+    }).join('');
+  } else if (state.scenariosMode === 'quizzes') {
+    bodyHtml = `
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="topic-area">KNOWLEDGE CHECK SCORE (POSB + PYQs)</div>
+            <div class="topic-title">${correctCount} / ${allMcqs.length} correct (${quizEntries.length} answered)</div>
+          </div>
+          <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
+        </div>
+      </div>
+      ${RULE_QUIZZES.map((qz, idx) => renderMcqCard(qz, idx, isTe)).join('')}
+    `;
+  } else {
+    const filteredPyqs =
+      state.pyqExamFilter === 'ALL'
+        ? EXAM_PYQ_BANK
+        : EXAM_PYQ_BANK.filter((item) => item.exam === state.pyqExamFilter);
+
+    bodyHtml = `
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="topic-area">GDS→PA &amp; PA→IP PYQ PRACTICE + PAPER-II SPECIMENS</div>
+            <div class="topic-title">${correctCount} / ${allMcqs.length} total MCQs correct (${quizEntries.length} answered)</div>
+          </div>
+          <button type="button" class="pill" data-reset-quiz="1">Reset All</button>
+        </div>
+        <div class="pill-row" style="margin-top:10px; margin-bottom:0;">
+          <button type="button" class="pill ${state.pyqExamFilter === 'ALL' ? 'active' : ''}" data-pyq-filter="ALL">All PYQs (${EXAM_PYQ_BANK.length})</button>
+          <button type="button" class="pill ${state.pyqExamFilter === 'GDS→PA' ? 'active' : ''}" data-pyq-filter="GDS→PA">GDS → PA/SA</button>
+          <button type="button" class="pill ${state.pyqExamFilter === 'PA→IP' ? 'active' : ''}" data-pyq-filter="PA→IP">PA → Inspector Posts</button>
+        </div>
+      </div>
+
+      ${filteredPyqs.map((qz, idx) => renderMcqCard(qz, idx, isTe)).join('')}
+
+      <div class="section-head" style="margin-top: 20px;">
+        <div class="eyebrow">IP-LDCE PAPER-II · 50 MARKS · 1 HOUR</div>
+        <h3 class="h2">${isTe ? 'నోటింగ్, డ్రాఫ్టింగ్ & రూల్-14 ఛార్జ్‌షీట్ నమూనాలు' : 'Noting, Drafting & Rule-14 Major Penalty Charge Sheet Specimens'}</h3>
+      </div>
+      ${IP_PAPER2_SPECIMENS.map((sp) => {
+        const revealed = state.revealedPaper2.has(sp.id);
+        return `
+          <article class="card">
+            <span class="badge done">${esc(sp.type)}</span>
+            <h3 class="topic-title" style="margin-top:8px;">${esc(isTe && sp.titleTe ? sp.titleTe : sp.title)}</h3>
+            <p class="field-line">${esc(sp.prompt)}</p>
+            <button type="button" class="pill ${revealed ? 'active' : ''}" data-toggle-p2="${esc(sp.id)}" style="margin-top:6px;">
+              ${revealed ? 'Hide Model Format ▲' : 'Reveal Model Format & Citations ▼'}
+            </button>
+            ${
+              revealed
+                ? `
+              <div class="notice" style="margin-top:12px; margin-bottom:0;">
+                <div class="notice-label">STANDARD EVALUATION STRUCTURE</div>
+                <div class="notice-body" style="white-space:pre-line;">${esc(sp.modelFramework)}</div>
+                <div class="citation">Citation: ${esc(sp.citation)}</div>
+              </div>
+            `
+                : ''
+            }
+          </article>
+        `;
+      }).join('')}
+    `;
+  }
 
   return `
     <div class="section-head">
@@ -585,7 +937,7 @@ function renderScenarios(copy) {
 
     <div class="notice warn">
       <div class="notice-label">PRACTICE SEPARATION NOTICE</div>
-      <div class="notice-body">Scenarios and quizzes are training aids derived from Manual-2026 rules. Always confirm official limits in the Learn Rulebook or indiapost.gov.in before passing live counter transactions.</div>
+      <div class="notice-body">Scenarios, POSB rule quizzes, and GDS→PA / PA→IP PYQ questions are syllabus-grounded training aids. Verify live tariffs, circulars, and official QP keys on www.indiapost.gov.in.</div>
     </div>
 
     <div class="pill-row">
@@ -595,85 +947,12 @@ function renderScenarios(copy) {
       <button type="button" class="pill ${state.scenariosMode === 'quizzes' ? 'active' : ''}" data-scen-mode="quizzes">
         ${esc(copy.scenarios.subTabs.quizzes)} (${RULE_QUIZZES.length})
       </button>
+      <button type="button" class="pill ${state.scenariosMode === 'pyqs' ? 'active' : ''}" data-scen-mode="pyqs">
+        ${esc(copy.scenarios.subTabs.pyqs)} (${EXAM_PYQ_BANK.length})
+      </button>
     </div>
 
-    ${
-      state.scenariosMode === 'cases'
-        ? CASE_SCENARIOS.map((c) => {
-            const revealed = state.revealedCases.has(c.id);
-            const reviewed = state.progress.reviewedScenarios.includes(c.id);
-            return `
-              <article class="card">
-                <div class="row-between">
-                  <span class="topic-area">${esc(c.area.toUpperCase())}</span>
-                  ${reviewed ? '<span class="badge done">✓ Reviewed</span>' : ''}
-                </div>
-                <h3 class="topic-title">${esc(c.title)}</h3>
-                <p class="field-line">${esc(c.prompt)}</p>
-                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                  <button type="button" class="pill ${revealed ? 'active' : ''}" data-toggle-case="${esc(c.id)}">
-                    ${revealed ? 'Hide Official Resolution ▲' : 'Reveal Official Resolution ▼'}
-                  </button>
-                  <button type="button" class="pill" data-review-case="${esc(c.id)}">
-                    ${reviewed ? '✓ Marked Reviewed' : 'Mark Reviewed'}
-                  </button>
-                </div>
-                ${
-                  revealed
-                    ? `
-                  <div class="notice" style="margin-top:12px; margin-bottom:0;">
-                    <div class="notice-label">CITED COUNTER ACTION</div>
-                    <div class="notice-body">${esc(c.answer)}</div>
-                    <div class="citation">Citation: ${esc(c.citation)}</div>
-                  </div>
-                `
-                    : ''
-                }
-              </article>
-            `;
-          }).join('')
-        : `
-          <div class="card">
-            <div class="row-between">
-              <div>
-                <div class="topic-area">KNOWLEDGE CHECK SCORE</div>
-                <div class="topic-title">${correctCount} / ${RULE_QUIZZES.length} correct (${quizEntries.length} answered)</div>
-              </div>
-              <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
-            </div>
-          </div>
-          ${RULE_QUIZZES.map((qz, idx) => {
-            const ans = state.progress.quizAnswers[qz.id];
-            return `
-              <article class="card">
-                <div class="topic-area">Q${idx + 1} · ${esc(qz.topic.toUpperCase())}</div>
-                <h3 class="topic-title" style="margin-bottom:10px;">${esc(qz.question)}</h3>
-                ${qz.options
-                  .map((opt, optIdx) => {
-                    let cls = 'quiz-opt';
-                    if (ans) {
-                      if (optIdx === qz.correctIndex) cls += ' correct';
-                      else if (optIdx === ans.selectedIndex) cls += ' wrong';
-                    }
-                    return `<button type="button" class="${cls}" data-quiz-id="${esc(qz.id)}" data-opt-idx="${optIdx}">${esc(opt)}</button>`;
-                  })
-                  .join('')}
-                ${
-                  ans
-                    ? `
-                  <div class="notice ${ans.correct ? '' : 'warn'}" style="margin-top:8px; margin-bottom:0;">
-                    <div class="notice-label">${ans.correct ? '✓ CORRECT' : '✕ REVIEW RULE'}</div>
-                    <div class="notice-body">${esc(qz.rationale)}</div>
-                    <div class="citation">Citation: ${esc(qz.citation)}</div>
-                  </div>
-                `
-                    : ''
-                }
-              </article>
-            `;
-          }).join('')}
-        `
-    }
+    ${bodyHtml}
   `;
 }
 
@@ -750,8 +1029,9 @@ function renderSources(copy) {
         <div class="field-line"><strong>Corrected Up To:</strong> ${esc(OFFLINE_BUNDLE_META.correctedUpTo)}</div>
         <div class="field-line"><strong>Circulation Order:</strong> ${esc(OFFLINE_BUNDLE_META.circulationOrder)}</div>
         <div class="field-line"><strong>Bundled Coverage:</strong> ${esc(OFFLINE_BUNDLE_META.ingestedParts)}</div>
+        <div class="field-line"><strong>Acts, Guides &amp; Manuals:</strong> ${ACTS_AND_MANUALS.length} statutory &amp; manual volumes (PO Act 2023, PO Rules/Reg 2024, PO Guide I &amp; II, Manual Vols II–VIII, Foreign Post Manual, POLI Rules 2011, CCS, GFR, RTI, BNS/BNSS/BSA)</div>
+        <div class="field-line"><strong>Exams &amp; PYQs:</strong> ${EXAM_TRACKS.length} exam tracks (GDS→PA &amp; PA→IP), ${IP_MATERIAL_PARTS.length} IP study parts (38 chapters), ${EXAM_PYQ_BANK.length} PYQs + ${IP_PAPER2_SPECIMENS.length} Paper-II specimens</div>
         <div class="field-line"><strong>Schemes &amp; Tables:</strong> ${SCHEMES.length} scheme/PLI cards, ${SERVICE_FEES.length} fees, ${DECEASED_CLAIM_MATRIX.length} claim tracks, ${TDS_AND_NEFT_SUMMARY.length} TDS/NEFT rules</div>
-        <div class="field-line"><strong>Practice &amp; Flows:</strong> ${WORKFLOW_DIAGRAMS.length} flow diagrams, ${CASE_SCENARIOS.length} case scenarios, ${RULE_QUIZZES.length} rule quizzes</div>
         <div class="field-line"><strong>Saved Bookmarks:</strong> ${state.progress.bookmarks.length}</div>
       </article>
     `;
@@ -763,16 +1043,16 @@ function renderSources(copy) {
       <h2 class="h2">${esc(copy.sources.subTabs.settings)}</h2>
     </div>
     ${tabsHtml}
-    <div class="notice warn">
-      <div class="notice-label">BILINGUAL STATUS</div>
-      <div class="notice-body">${esc(copy.sources.hindiNotice)}</div>
+    <div class="notice ${state.prefs.lang === 'te' ? '' : 'warn'}">
+      <div class="notice-label">BILINGUAL STATUS (ENGLISH / తెలుగు)</div>
+      <div class="notice-body">${esc(copy.sources.teNotice)}</div>
     </div>
 
     <article class="card">
-      <div class="topic-title">UI Language / भाषा</div>
+      <div class="topic-title">${esc(copy.sources.langHeading)}</div>
       <div class="pill-row" style="margin-top:10px; margin-bottom:0;">
-        <button type="button" class="pill ${state.prefs.lang === 'en' ? 'active' : ''}" data-set-lang="en">English (Authoritative)</button>
-        <button type="button" class="pill ${state.prefs.lang === 'hi' ? 'active' : ''}" data-set-lang="hi">हिन्दी (UI Only)</button>
+        <button type="button" class="pill ${state.prefs.lang === 'en' ? 'active' : ''}" data-set-lang="en">${esc(copy.sources.langOptions.en)}</button>
+        <button type="button" class="pill ${state.prefs.lang === 'te' ? 'active' : ''}" data-set-lang="te">${esc(copy.sources.langOptions.te)}</button>
       </div>
     </article>
 
@@ -831,8 +1111,8 @@ function render() {
           <div class="brand-title">${esc(copy.brandTitle)}</div>
           <div class="brand-sub">${esc(copy.brandSub)}</div>
         </div>
-        <button type="button" class="lang-btn" data-toggle-lang="1" aria-label="Toggle EN/HI language">
-          ${state.prefs.lang === 'en' ? 'EN ⇄ HI' : 'HI ⇄ EN'}
+        <button type="button" class="lang-btn" data-toggle-lang="1" aria-label="Toggle English and Telugu language">
+          ${esc(copy.langToggleLabel)}
         </button>
       </div>
     </header>
@@ -893,6 +1173,14 @@ appRoot.addEventListener('click', (e) => {
     render();
     return;
   }
+  if (d.goPyqs) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'pyqs';
+    state.selectedTopicId = null;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
   if (d.learnMode) {
     state.learnMode = d.learnMode;
     render();
@@ -908,8 +1196,33 @@ appRoot.addEventListener('click', (e) => {
     render();
     return;
   }
+  if (d.actsCat) {
+    state.actsCategory = d.actsCat;
+    render();
+    return;
+  }
+  if (d.toggleAct) {
+    state.expandedActId = state.expandedActId === d.toggleAct ? null : d.toggleAct;
+    render();
+    return;
+  }
+  if (d.examTrack) {
+    state.examTrackFilter = d.examTrack;
+    render();
+    return;
+  }
+  if (d.toggleIpPart) {
+    state.expandedIpPartId = state.expandedIpPartId === d.toggleIpPart ? null : d.toggleIpPart;
+    render();
+    return;
+  }
   if (d.scenMode) {
     state.scenariosMode = d.scenMode;
+    render();
+    return;
+  }
+  if (d.pyqFilter) {
+    state.pyqExamFilter = d.pyqFilter;
     render();
     return;
   }
@@ -971,6 +1284,12 @@ appRoot.addEventListener('click', (e) => {
     render();
     return;
   }
+  if (d.toggleP2) {
+    if (state.revealedPaper2.has(d.toggleP2)) state.revealedPaper2.delete(d.toggleP2);
+    else state.revealedPaper2.add(d.toggleP2);
+    render();
+    return;
+  }
   if (d.reviewCase) {
     state.progress.reviewedScenarios = toggleList(state.progress.reviewedScenarios, d.reviewCase);
     persist();
@@ -978,7 +1297,9 @@ appRoot.addEventListener('click', (e) => {
     return;
   }
   if (d.quizId && d.optIdx !== undefined) {
-    const qz = RULE_QUIZZES.find((q) => q.id === d.quizId);
+    const qz =
+      RULE_QUIZZES.find((q) => q.id === d.quizId) ||
+      EXAM_PYQ_BANK.find((q) => q.id === d.quizId);
     if (qz) {
       const selectedIndex = Number(d.optIdx);
       state.progress.quizAnswers[qz.id] = {
@@ -997,7 +1318,7 @@ appRoot.addEventListener('click', (e) => {
     return;
   }
   if (d.toggleLang) {
-    state.prefs.lang = state.prefs.lang === 'en' ? 'hi' : 'en';
+    state.prefs.lang = state.prefs.lang === 'en' ? 'te' : 'en';
     persist();
     render();
     return;

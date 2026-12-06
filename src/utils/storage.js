@@ -1,21 +1,23 @@
 // Safe local persistence utility for Lucky's Post Office Guide.
 // Works seamlessly in React Native (in-memory session fallback when native storage
-// isn't bundled) and Expo Web (localStorage), without adding native module crashes.
+// isn't bundled) and Web/PWA (localStorage), without adding native module crashes.
 
 const STORAGE_KEY = 'luckys_post_office_guide_state_v1';
 
 export const OFFLINE_BUNDLE_META = {
   appTitle: "Lucky's Post Office Guide",
-  manualTitle: 'POSB (CBS) Manual-2026 (Part-I & Part-II Appendices)',
-  correctedUpTo: '31.03.2026',
-  circulationOrder: 'SB Order No. 13/2026 (3rd Edition)',
+  manualTitle:
+    'POSB (CBS) Manual-2026 + PTC Vadodara IP Material + Acts, PO Guides, Manual Vols II–VIII & Foreign Post Manual',
+  correctedUpTo: 'POSB Manual-2026 (31.03.2026) & IP Material (30.06.2026)',
+  circulationOrder: 'SB Order 13/2026 (3rd Ed.) & PTC Vadodara IP Compendium',
   lastIngestedDate: '2026-12-06',
-  ingestedParts: '22 Chapters (Rules 1–179) + 29 Appendices (App. I–XXIX)',
+  ingestedParts:
+    '22 POSB Chapters + 29 Appendices + PO Act 2023 / Rules & Reg 2024 + PO Guide I & II + Postal Manual Vols II–VIII + Foreign Post Manual + 38 IP Study Chapters + GDS→PA & PA→IP Syllabi/PYQs',
   offlineAvailable: true,
 };
 
 export const DEFAULT_PREFS = {
-  lang: 'en', // 'en' | 'hi'
+  lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
 };
@@ -26,7 +28,7 @@ export const DEFAULT_PROGRESS = {
   completedFlows: [],
   reviewedScenarios: [],
   quizAnswers: {}, // { [quizId]: { selectedIndex, correct } }
-  bookmarks: ['ch-03', 'ch-04', 'app-01'],
+  bookmarks: ['ch-03', 'ch-04', 'app-01', 'act-po-2023'],
   lastSyncCheck: '2026-12-06',
 };
 
@@ -55,8 +57,13 @@ export function loadAppState() {
     const raw = store ? store.getItem(STORAGE_KEY) : memoryMirror;
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
+    const parsedPrefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
+    const normalizedLang = parsedPrefs.lang === 'te' ? 'te' : 'en';
     return {
-      prefs: { ...DEFAULT_PREFS, ...(parsed.prefs || {}) },
+      prefs: {
+        ...parsedPrefs,
+        lang: normalizedLang,
+      },
       progress: {
         ...DEFAULT_PROGRESS,
         ...(parsed.progress || {}),
@@ -98,23 +105,23 @@ export function buildTheme(prefs) {
   const hc = Boolean(prefs && prefs.highContrast);
   const scale = getScaleMultiplier(prefs && prefs.fontScale);
   return {
-    scale,
     highContrast: hc,
-    bg: hc ? '#ffffff' : '#f5f6f2',
+    scale,
+    bg: hc ? '#ffffff' : '#f4f7f2',
     surface: '#ffffff',
-    surfaceAlt: hc ? '#f0f4f1' : '#eaf0eb',
-    primary: hc ? '#0b291f' : '#173e32',
-    primaryBright: hc ? '#0f3d2e' : '#1e644e',
-    accent: '#f1be72',
-    accentText: '#19392e',
-    text: hc ? '#000000' : '#172b23',
-    textMuted: hc ? '#222b27' : '#58675f',
+    surfaceAlt: hc ? '#eef4ee' : '#e7f0e9',
+    primary: '#173e32',
+    primaryBright: '#0f5c41',
+    accent: '#c87020',
+    accentText: '#ffffff',
+    text: '#111a16',
+    textMuted: hc ? '#22312a' : '#4a5a52',
     border: hc ? '#173e32' : '#dfe6df',
-    warnBg: hc ? '#fff3cd' : '#fdf4e3',
-    warnBorder: hc ? '#8a5300' : '#e6c27a',
-    warnText: hc ? '#4a2900' : '#734608',
-    dangerBg: hc ? '#fde8e8' : '#fbf0ef',
-    dangerBorder: hc ? '#8f1d1d' : '#dfb3ae',
-    dangerText: hc ? '#6b0f0f' : '#85241c',
+    warnBg: '#fef6ea',
+    warnBorder: '#c87020',
+    warnText: '#7a440f',
+    dangerBg: '#fdeeee',
+    dangerBorder: '#b42318',
+    dangerText: '#7a1911',
   };
 }

@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
+import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
 import { ManualReader } from './src/components/ManualReader';
 import { QuizDesk } from './src/components/QuizDesk';
 import {
@@ -24,7 +25,9 @@ import {
   SourceCard,
   StatusBadge,
 } from './src/components/UiPrimitives';
+import { ACTS_AND_MANUALS } from './src/data/actsAndManuals';
 import { DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from './src/data/catalog';
+import { EXAM_PYQ_BANK, EXAM_TRACKS, IP_MATERIAL_PARTS, IP_PAPER2_SPECIMENS } from './src/data/exams';
 import { t } from './src/data/i18n';
 import {
   DESK_LEARNING_PATHS,
@@ -131,7 +134,8 @@ export default function App() {
     DESK_LEARNING_PATHS.length +
     WORKFLOW_DIAGRAMS.length +
     CASE_SCENARIOS.length +
-    RULE_QUIZZES.length;
+    RULE_QUIZZES.length +
+    EXAM_PYQ_BANK.length;
   const completedCount =
     progress.completedTopics.length +
     progress.completedFlows.length +
@@ -149,7 +153,7 @@ export default function App() {
       <View style={[styles.hero, { backgroundColor: theme.primary }]}>
         <View style={styles.heroTop}>
           <Text style={[styles.heroEyebrow, { fontSize: 10 * s }]}>{copy.home.eyebrow}</Text>
-          <Text style={[styles.heroMark, { fontSize: 11 * s }]}>31.03.2026</Text>
+          <Text style={[styles.heroMark, { fontSize: 11 * s }]}>30.06.2026</Text>
         </View>
         <Text style={[styles.heroTitle, { fontSize: 28 * s, lineHeight: 34 * s }]}>
           {copy.home.heroTitle}
@@ -162,16 +166,16 @@ export default function App() {
           theme={theme}
           onPress={() => {
             setTab('Learn');
-            setLearnMode('manual');
+            setLearnMode('acts');
           }}
         />
         <Button
-          title={copy.home.ctaFlows}
+          title={copy.home.ctaExams}
           secondary
           theme={theme}
           onPress={() => {
             setTab('Learn');
-            setLearnMode('flows');
+            setLearnMode('exams');
           }}
           style={{ alignSelf: 'stretch' }}
         />
@@ -195,8 +199,8 @@ export default function App() {
       <View style={[styles.statsRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {[
           { label: copy.home.statModules, value: String(PART1_CHAPTERS.length) },
-          { label: copy.home.statAppendices, value: '29' },
-          { label: copy.home.statSchemes, value: String(SCHEMES.length) },
+          { label: copy.home.statActs, value: String(ACTS_AND_MANUALS.length) },
+          { label: copy.home.statExams, value: '38' },
           { label: copy.home.statCompleted, value: `${pct}%` },
         ].map((item, idx) => (
           <View
@@ -374,6 +378,8 @@ export default function App() {
             { id: 'schemes', label: copy.learn.subTabs.schemes },
             { id: 'flows', label: copy.learn.subTabs.flows },
             { id: 'manual', label: copy.learn.subTabs.manual },
+            { id: 'acts', label: copy.learn.subTabs.acts },
+            { id: 'exams', label: copy.learn.subTabs.exams },
           ].map((m) => (
             <Pill
               key={m.id}
@@ -624,6 +630,30 @@ export default function App() {
             theme={theme}
           />
         ) : null}
+
+        {learnMode === 'acts' ? (
+          <ActsAndManualsView
+            query={query}
+            lang={prefs.lang}
+            bookmarks={progress.bookmarks}
+            onToggleBookmark={(id) =>
+              updateProgress((prev) => ({
+                ...prev,
+                bookmarks: toggleItem(prev.bookmarks, id),
+              }))
+            }
+            theme={theme}
+          />
+        ) : null}
+
+        {learnMode === 'exams' ? (
+          <ExamStudyView
+            query={query}
+            lang={prefs.lang}
+            onOpenPyqs={() => setTab('Scenarios')}
+            theme={theme}
+          />
+        ) : null}
       </View>
     );
   };
@@ -639,6 +669,10 @@ export default function App() {
       <QuizDesk
         scenarios={CASE_SCENARIOS}
         quizzes={RULE_QUIZZES}
+        pyqs={EXAM_PYQ_BANK}
+        paper2Specimens={IP_PAPER2_SPECIMENS}
+        lang={prefs.lang}
+        subTabLabels={copy.scenarios.subTabs}
         reviewedScenarios={progress.reviewedScenarios}
         quizAnswers={progress.quizAnswers}
         onMarkScenarioReviewed={(id) =>
@@ -774,7 +808,7 @@ export default function App() {
               • Last Sync Check: {progress.lastSyncCheck} ({initialState.persistedBackend})
             </Text>
             <Text style={[styles.schemeLine, { color: theme.text, fontSize: 12 * s, lineHeight: 18 * s }]}>
-              • Coverage: {OFFLINE_BUNDLE_META.ingestedParts}, 8 workflow diagrams, {SCHEMES.length} schemes, fees, claim matrix, 9 case scenarios & 12 rule quizzes.
+              • Coverage: {OFFLINE_BUNDLE_META.ingestedParts}, {ACTS_AND_MANUALS.length} Acts/Manual volumes, {IP_MATERIAL_PARTS.length} IP Study Parts (38 chapters), {EXAM_TRACKS.length} LDCE exam tracks, 8 workflow diagrams, {SCHEMES.length} schemes, 9 case scenarios, {RULE_QUIZZES.length} POSB quizzes & {EXAM_PYQ_BANK.length} PYQs.
             </Text>
             <Button
               title="Open indiapost.gov.in to Check New SB Orders"
@@ -859,10 +893,10 @@ export default function App() {
 
           <View style={[styles.schemeCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.topicArea, { color: theme.primaryBright, fontSize: 10 * s }]}>
-              INTERFACE LANGUAGE
+              INTERFACE &amp; STUDY LANGUAGE
             </Text>
             <Text style={[styles.schemeTitle, { color: theme.text, fontSize: 16 * s, marginBottom: 8 }]}>
-              English / हिन्दी
+              {copy.sources.langHeading}
             </Text>
             <View style={styles.pillRow}>
               <Pill
@@ -870,20 +904,20 @@ export default function App() {
                 onPress={() => updatePrefs({ lang: 'en' })}
                 theme={theme}
               >
-                English
+                {copy.sources.langOptions.en}
               </Pill>
               <Pill
-                active={prefs.lang === 'hi'}
-                onPress={() => updatePrefs({ lang: 'hi' })}
+                active={prefs.lang === 'te'}
+                onPress={() => updatePrefs({ lang: 'te' })}
                 theme={theme}
               >
-                हिन्दी (UI Only)
+                {copy.sources.langOptions.te}
               </Pill>
             </View>
             <NoticeBox
-              label="LANGUAGE REVIEW STATUS"
-              text={copy.sources.hindiNotice}
-              warn={prefs.lang === 'hi'}
+              label="BILINGUAL LANGUAGE STATUS"
+              text={copy.sources.teNotice}
+              warn={prefs.lang === 'te'}
               theme={theme}
             />
           </View>
@@ -918,12 +952,12 @@ export default function App() {
         </View>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={`Toggle language or open accessibility settings. Current language: ${prefs.lang.toUpperCase()}`}
-          onPress={() => updatePrefs({ lang: prefs.lang === 'en' ? 'hi' : 'en' })}
+          accessibilityLabel={`Toggle English and Telugu language. Current language: ${prefs.lang.toUpperCase()}`}
+          onPress={() => updatePrefs({ lang: prefs.lang === 'en' ? 'te' : 'en' })}
           style={[styles.langBtn, { borderColor: theme.border, backgroundColor: theme.surface }]}
         >
           <Text style={[styles.topRight, { color: theme.primary, fontSize: 11 * Math.min(s, 1.1) }]}>
-            {prefs.lang === 'en' ? 'EN ⇄ HI' : 'HI ⇄ EN'}
+            {copy.langToggleLabel}
           </Text>
         </TouchableOpacity>
       </View>

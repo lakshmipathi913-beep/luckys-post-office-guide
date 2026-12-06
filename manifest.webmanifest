@@ -1,7 +1,7 @@
 {
   "name": "Lucky's Post Office Guide",
   "short_name": "Lucky's PO Guide",
-  "description": "Offline-first India Post POSB (CBS) Manual-2026 & Counter Reference Companion",
+  "description": "Bilingual (English & Telugu) India Post POSB Manual-2026, Acts/Guides/Manual Volumes, Foreign Post Manual, and GDS-to-PA / PA-to-IP Study & PYQ Guide",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

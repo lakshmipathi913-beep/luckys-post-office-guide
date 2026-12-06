@@ -1,10 +1,11 @@
-// Lightweight bilingual UI dictionary (English / Hindi) for Lucky's Post Office Guide.
-// Substantive official rules remain in authoritative English unless formally translated and reviewed.
+// Bilingual UI dictionary (English / Telugu - తెలుగు) for Lucky's Post Office Guide.
+// Substantive official rule clauses, Finacle menu codes, and citations retain authoritative English alongside Telugu study summaries.
 
 export const STRINGS = {
   en: {
     brandTitle: "LUCKY'S POST OFFICE GUIDE",
     brandSub: 'KNOW THE RULE. SERVE WITH CONFIDENCE.',
+    langToggleLabel: 'EN ⇄ తెలుగు',
     tabs: {
       Home: 'Home',
       Learn: 'Learn',
@@ -12,116 +13,143 @@ export const STRINGS = {
       Sources: 'Sources',
     },
     home: {
-      eyebrow: 'SAVINGS SCHEMES · PLI · RPLI · MANUAL-2026',
+      eyebrow: 'SAVINGS · PLI · ACTS · MANUALS · GDS→PA · PA→IP',
       heroTitle: 'Know the rule. Serve with confidence.',
       heroBody:
-        'Independent employee learning concept grounded in POSB (CBS) Manual-2026 Part-I & Part-II (corrected up to 31.03.2026) and www.indiapost.gov.in.',
-      ctaLearn: 'Open Rulebook & Manual',
-      ctaFlows: 'View Workflow Diagrams',
+        'Bilingual (English & Telugu) employee learning and exam guide grounded in POSB (CBS) Manual-2026 (31.03.2026), PTC Vadodara IP Induction Material (30.06.2026), PO Guides, Postal Manual Volumes II–VIII, Foreign Post Manual, and www.indiapost.gov.in.',
+      ctaLearn: 'Open Acts, Manuals & POSB',
+      ctaExams: 'GDS→PA & PA→IP Exam Hub',
+      ctaFlows: 'Workflow Diagrams',
       statModules: 'MANUAL CHAPTERS',
-      statAppendices: 'APPENDICES',
-      statSchemes: 'SCHEMES & TABLES',
+      statActs: 'ACTS & VOLUMES',
+      statExams: 'IP STUDY CHAPTERS',
       statCompleted: 'PROGRESS',
       disclaimerLabel: 'REFERENCE BOUNDARY · NOT OFFICIALLY ENDORSED',
       disclaimerText:
-        "Lucky's Post Office Guide is an independent training and reference aid—not an official India Post app. Verify latest interest rates, thresholds, and SB Orders directly on www.indiapost.gov.in before financial authorization.",
+        "Lucky's Post Office Guide is an independent training and exam reference aid—not an official India Post app. Always verify latest interest rates, tariffs, syllabus circulars, and SB Orders on www.indiapost.gov.in before financial authorization or exam filing.",
+      quickModulesTitle: 'Core Counter & Exam Study Paths',
+      quickExamBannerTitle: 'GDS → PA/SA & PA → Inspector Posts Exam Suite',
+      quickExamBannerBody:
+        'Complete syllabus (Paper-I/DEST & 3-Paper IP-LDCE), prescribed books, 38-chapter IP Reading Material (corrected up to 30.06.2026), and syllabus-mapped PYQ practice.',
     },
     learn: {
-      eyebrow: 'LEARN & COUNTER RULEBOOK',
-      title: 'Manual, Schemes & Flows',
+      eyebrow: 'LEARN · RULEBOOK · ACTS · EXAMS',
+      title: 'Manuals, Acts, Guides & Exam Compendium',
       detail:
-        'Switch between quick desk modules, verified scheme parameters, visual workflow diagrams, and the full 22-chapter + 29-appendix manual.',
+        'Browse POSB (CBS) Manual-2026 (22 chapters & 29 appendices), PO Act 2023 & Rules/Regulations 2024, PO Guide I & II, Postal Manual Vols II–VIII, Foreign Post Manual, PLI Rules 2011, and complete GDS→PA & PA→IP books.',
       subTabs: {
         topics: 'Desk Paths',
         schemes: 'Schemes & Fees',
         flows: 'Flow Diagrams',
-        manual: 'Full Manual (1–22)',
+        manual: 'POSB Manual',
+        acts: 'Acts, Guides & Manuals',
+        exams: 'GDS→PA & PA→IP Books',
       },
-      searchPlaceholder: 'Search rules, forms (SB-7A, Form 11), Finacle menus (HCRT, HIARM)…',
+      searchPlaceholder: 'Search rules, Acts, PO Guide, Foreign Post, syllabus, Finacle menus (HCRT, HIARM)…',
     },
     scenarios: {
       eyebrow: 'PRACTICE · SEPARATE FROM OFFICIAL RULES',
-      title: 'Cases & Rule Quizzes',
+      title: 'Cases, Rule Quizzes & Exam PYQs',
       detail:
-        'Apply escalation cutoffs, KYC thresholds, deceased claim powers, and Finacle reversals on realistic cases—never guess without checking the cited rule.',
+        'Practice frontline POSB cases, rule MCQs, and GDS→PA / PA→IP Previous Year Questions & Paper-II Noting/Drafting/Rule-14 prompts.',
       subTabs: {
         cases: 'Case Scenarios',
         quizzes: 'Rule Quizzes',
+        pyqs: 'Exam PYQs (GDS→PA / PA→IP)',
       },
     },
     sources: {
       eyebrow: 'OFFICIAL DOCUMENT CATALOG & SETTINGS',
-      title: 'Sources, Offline & Access',
+      title: 'Sources, Offline & Language',
       detail:
-        'Audit ingested manuals, open official www.indiapost.gov.in portals, inspect offline currency, and adjust text size, contrast, or language.',
+        'Audit ingested manuals, open official www.indiapost.gov.in portals, inspect offline bundle currency (31.03.2026 & 30.06.2026), and switch English / Telugu UI or accessibility settings.',
       subTabs: {
         catalog: 'Document Catalog',
         offline: 'Offline Bundle',
         settings: 'Accessibility & Language',
       },
-      hindiNotice:
-        'Hindi UI applies to navigation & screen headers only. Official rule excerpts stay in English until human-reviewed Hindi translations are ingested.',
+      teNotice:
+        'Bilingual English & Telugu mode is active. Navigation, study paths, statutory overviews, and exam summaries appear in Telugu alongside authoritative English rule citations, Finacle codes, and circular dates.',
+      langHeading: 'UI & Study Language / భాష',
+      langOptions: {
+        en: 'English (Authoritative)',
+        te: 'తెలుగు · Telugu + EN Citations',
+      },
     },
   },
-  hi: {
-    brandTitle: 'लकी पोस्ट ऑफिस गाइड',
-    brandSub: 'इंडिया पोस्ट · पीओएसबी संदर्भ मार्गदर्शिका',
+  te: {
+    brandTitle: 'లక్కీ పోస్ట్ ఆఫీస్ గైడ్',
+    brandSub: 'నియమం తెలుసుకోండి. నమ్మకంతో సేవ చేయండి.',
+    langToggleLabel: 'తెలుగు ⇄ EN',
     tabs: {
-      Home: 'होम',
-      Learn: 'नियम व मैनुअल',
-      Scenarios: 'अभ्यास',
-      Sources: 'स्रोत व सेटिंग्स',
+      Home: 'హోమ్',
+      Learn: 'అధ్యయనం & నియమాలు',
+      Scenarios: 'అభ్యాసం & PYQs',
+      Sources: 'మూలాలు & సెట్టింగ్స్',
     },
     home: {
-      eyebrow: 'POSB CBS मैनुअल-2026 · ऑफ़लाइन उपलब्ध',
-      heroTitle: 'नियम, कार्यप्रवाह और काउंटर स्पष्टता।',
+      eyebrow: 'పొదుపు · PLI · చట్టాలు · మాన్యువల్స్ · GDS→PA · PA→IP',
+      heroTitle: 'నియమం తెలుసుకోండి. నమ్మకంతో సేవ చేయండి.',
       heroBody:
-        'POSB (CBS) मैनुअल-2026 भाग-I और भाग-II (31.03.2026 तक संशोधित) तथा www.indiapost.gov.in पर आधारित प्रशिक्षण व संदर्भ ऐप।',
-      ctaLearn: 'नियम व मैनुअल खोलें',
-      ctaFlows: 'प्रक्रिया फ्लोचार्ट देखें',
-      statModules: 'अध्याय',
-      statAppendices: 'परिशिष्ट',
-      statSchemes: 'योजनाएं',
-      statCompleted: 'प्रगति',
-      disclaimerLabel: 'अस्वीकरण · आधिकारिक ऐप नहीं',
+        'ఇంగ్లీష్ & తెలుగు ద్విభాషా ఉద్యోగి శిక్షణ మరియు పరీక్షా మార్గదర్శి — POSB (CBS) మాన్యువల్-2026 (31.03.2026), PTC వడోదర IP మెటీరియల్ (30.06.2026), PO గైడ్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్ మరియు www.indiapost.gov.in ఆధారంగా రూపొందించబడింది.',
+      ctaLearn: 'చట్టాలు, గైడ్స్ & POSB మాన్యువల్',
+      ctaExams: 'GDS→PA & PA→IP పరీక్షా విభాగం',
+      ctaFlows: 'ప్రక్రియ ఫ్లో డయాగ్రామ్స్',
+      statModules: 'POSB అధ్యాయాలు',
+      statActs: 'చట్టాలు & వాల్యూమ్స్',
+      statExams: 'IP అధ్యయన అధ్యాయాలు',
+      statCompleted: 'పురోగతి',
+      disclaimerLabel: 'సూచన పరిమితి · అధికారిక యాప్ కాదు',
       disclaimerText:
-        'लकीज़ पोस्ट ऑफिस गाइड एक स्वतंत्र प्रशिक्षण संदर्भ ऐप है (डाक विभाग द्वारा आधिकारिक रूप से अनुमोदित नहीं)। वित्तीय स्वीकृति से पहले www.indiapost.gov.in पर नवीनतम परिपत्र अवश्य जांचें।',
+        'లక్కీ పోస్ట్ ఆఫీస్ గైడ్ ఒక స్వతంత్ర శిక్షణ మరియు పరీక్షా సహాయక యాప్ మాత్రమే — ఇది ఇండియా పోస్ట్ అధికారిక యాప్ కాదు. ఆర్థిక అనుమతులు లేదా పరీక్షా దరఖాస్తుకు ముందు www.indiapost.gov.in లో తాజా వడ్డీ రేట్లు, టారిఫ్‌లు మరియు సర్క్యులర్లను తప్పనిసరిగా సరిచూసుకోండి.',
+      quickModulesTitle: 'ప్రధాన కౌంటర్ & పరీక్షా అధ్యయన మార్గాలు',
+      quickExamBannerTitle: 'GDS → PA/SA & PA → ఇన్‌స్పెక్టర్ పోస్ట్స్ (IP) పరీక్షా విభాగం',
+      quickExamBannerBody:
+        'పూర్తి సిలబస్ (Paper-I/DEST & 3-పేపర్ల IP-LDCE), సిఫార్సు చేయబడిన పుస్తకాలు, 38-అధ్యాయాల IP స్టడీ మెటీరియల్ (30.06.2026 వరకు సవరించబడింది) మరియు PYQ ప్రశ్నల అభ్యాసం.',
     },
     learn: {
-      eyebrow: 'अध्ययन एवं काउंटर नियमपुस्तिका',
-      title: 'मैनुअल, योजनाएं व प्रक्रियाएं',
+      eyebrow: 'అధ్యయనం · నియమావళి · చట్టాలు · పరీక్షలు',
+      title: 'మాన్యువల్స్, చట్టాలు, గైడ్స్ & పుస్తకాలు',
       detail:
-        'त्वरित डेस्क मॉड्यूल, सत्यापित योजना दरें, विज़ुअल फ्लो डायग्राम और पूर्ण 22 अध्याय + 29 परिशिष्ट ब्राउज़ करें।',
+        'POSB (CBS) మాన్యువల్-2026 (22 అధ్యాయాలు & 29 అనుబంధాలు), పోస్ట్ ఆఫీస్ చట్టం 2023 & నియమాలు/నిబంధనలు 2024, PO గైడ్ పార్ట్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్, PLI నియమాలు 2011 మరియు GDS→PA / PA→IP పూర్తి స్టడీ మెటీరియల్.',
       subTabs: {
-        topics: 'डेस्क पथ',
-        schemes: 'योजनाएं व शुल्क',
-        flows: 'फ्लो डायग्राम',
-        manual: 'पूर्ण मैनुअल (1–22)',
+        topics: 'డెస్క్ మార్గాలు',
+        schemes: 'పథకాలు & రుసుములు',
+        flows: 'ఫ్లో డయాగ్రామ్స్',
+        manual: 'POSB మాన్యువల్',
+        acts: 'చట్టాలు, గైడ్స్ & మాన్యువల్స్',
+        exams: 'GDS→PA & PA→IP పుస్తకాలు',
       },
-      searchPlaceholder: 'नियम, फॉर्म (SB-7A, Form 11) या Finacle मेन्यू (HCRT, HIARM) खोजें…',
+      searchPlaceholder: 'నియమాలు, చట్టాలు, PO గైడ్, ఫారిన్ పోస్ట్, సిలబస్ లేదా Finacle కోడ్స్ వెతకండి…',
     },
     scenarios: {
-      eyebrow: 'अभ्यास · आधिकारिक निर्देशों से अलग',
-      title: 'केस अभ्यास व नियम प्रश्नोत्तरी',
+      eyebrow: 'అభ్యాసం · అధికారిక నియమాల నుండి వేరుగా',
+      title: 'కేసుల అభ్యాసం, క్విజ్ & గత పరీక్షా ప్రశ్నలు (PYQs)',
       detail:
-        'केवाईसी सीमा, मृत्यु दावा अधिकार, सीटीएस कटऑफ़ और गलत प्रविष्टि सुधार (HCRT) का अभ्यास करें।',
+        'కౌంటర్ POSB కేసులు, నియమ క్విజ్‌లు మరియు GDS→PA / PA→IP గత సంవత్సరపు ప్రశ్నలు (PYQs) & Paper-II నోటింగ్/డ్రాఫ్టింగ్/రూల్-14 అభ్యాసం చేయండి.',
       subTabs: {
-        cases: 'काउंटर केस',
-        quizzes: 'नियम प्रश्नोत्तरी',
+        cases: 'కేసు ఉదాహరణలు',
+        quizzes: 'నియమ క్విజ్',
+        pyqs: 'పరీక్షా PYQs (GDS→PA / PA→IP)',
       },
     },
     sources: {
-      eyebrow: 'आधिकारिक दस्तावेज़ सूची व सेटिंग्स',
-      title: 'स्रोत, ऑफ़लाइन व सुगम्यता',
+      eyebrow: 'అధికారిక పత్రాల జాబితా & సెట్టింగ్స్',
+      title: 'మూలాలు, ఆఫ్‌లైన్ & భాష',
       detail:
-        'अधिकृत इंडिया पोस्ट दस्तावेज़ सूची देखें, ऑफ़लाइन संस्करण तिथि जांचें तथा फ़ॉन्ट आकार, कंट्रास्ट व भाषा बदलें।',
+        'సేకరించిన మాన్యువల్స్‌ను పరిశీలించండి, www.indiapost.gov.in పోర్టల్స్ తెరవండి, ఆఫ్‌లైన్ తేదీని (31.03.2026 & 30.06.2026) చూడండి మరియు ఇంగ్లీష్ / తెలుగు భాషను మార్చండి.',
       subTabs: {
-        catalog: 'दस्तावेज़ सूची',
-        offline: 'ऑफ़लाइन डेटा',
-        settings: 'भाषा व सुगम्यता',
+        catalog: 'పత్రాల జాబితా',
+        offline: 'ఆఫ్‌లైన్ బండిల్',
+        settings: 'సౌలభ్యం & భాష',
       },
-      hindiNotice:
-        'हिन्दी अनुवाद अभी केवल नेविगेशन और शीर्षकों के लिए है (Needs subject-matter review)। आधिकारिक नियम व Finacle मेन्यू सटीकता हेतु अंग्रेज़ी में रखे गए हैं।',
+      teNotice:
+        'ద్విభాషా ఇంగ్లీష్ & తెలుగు మోడ్ అమలులో ఉంది. మెనూలు, వివరణలు, చట్టాల సారాంశాలు మరియు పరీక్షా నోట్స్ తెలుగులో కనిపిస్తాయి; అధికారిక సెక్షన్ నంబర్లు, Finacle కోడ్స్ మరియు సర్క్యులర్ తేదీలు ఖచ్చితత్వం కోసం ఇంగ్లీష్‌లో కూడా చూపబడతాయి.',
+      langHeading: 'భాష ఎంపిక / Language',
+      langOptions: {
+        en: 'English (Authoritative)',
+        te: 'తెలుగు · Telugu + EN Citations',
+      },
     },
   },
 };
