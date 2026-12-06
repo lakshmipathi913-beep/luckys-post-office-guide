@@ -22,7 +22,7 @@ import {
   TDS_AND_NEFT_SUMMARY,
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
-import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js';
+import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=20261207c';
 import {
   bootstrapInitialAdmin,
   decideUserApproval,
@@ -42,9 +42,9 @@ import {
   loadAppState,
   saveAppState,
 } from '../src/utils/storage.js';
-import { renderAskManuals } from './askManualsView.js';
-import { renderAdminApprovals, renderAuthGate } from './authView.js';
-import { renderStudyLibrary } from './studyLibraryView.js';
+import { renderAskManuals } from './askManualsView.js?v=20261207c';
+import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207c';
+import { renderStudyLibrary } from './studyLibraryView.js?v=20261207c';
 
 const initialState = loadAppState();
 
