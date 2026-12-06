@@ -276,7 +276,7 @@ export function renderStudyLibrary(state, copy) {
                   <article class="card row-between">
                     <div>
                       <div class="topic-area">CHUNK ${rg.chunkIndex} · PDF PP. ${rg.startPage}–${rg.endPage}</div>
-                      <div class="topic-title">${rg.sectionCount} Sections · ${esc(rg.reviewStatus)}</div>
+                      <div class="topic-title">${rg.sectionCount ? `${rg.sectionCount} Sections · ` : ''}${esc(rg.reviewStatus)}</div>
                     </div>
                     <button type="button" class="pill ${done ? '' : 'active'}" data-lib-open-chunk="${esc(selectedDoc.docId)}:${rg.chunkIndex}">
                       ${done ? '✓ Read Again' : 'Open Chunk →'}

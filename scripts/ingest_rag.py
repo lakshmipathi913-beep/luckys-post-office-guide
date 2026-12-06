@@ -563,7 +563,13 @@ def rebuild_study_library_doc(
             outline["totalSectionsSaved"] += 1
 
         completed_ranges.append(
-            {"chunkIndex": c_idx, "startPage": p_start, "endPage": p_end, "reviewStatus": c_review}
+            {
+                "chunkIndex": c_idx,
+                "startPage": p_start,
+                "endPage": p_end,
+                "sectionCount": len(sections),
+                "reviewStatus": c_review,
+            }
         )
 
     save_outline(doc_id, outline)

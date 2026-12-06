@@ -532,7 +532,7 @@ export function StudyLibrary({
                   </Text>
                 </View>
                 <Text style={[styles.secTitle, { color: theme.text, fontSize: 14 * s }]}>
-                  {rg.sectionCount} Study Sections · {rg.reviewStatus}
+                  {rg.sectionCount ? `${rg.sectionCount} Study Sections · ` : ''}{rg.reviewStatus}
                 </Text>
               </TouchableOpacity>
             );
