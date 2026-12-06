@@ -2,6 +2,8 @@
 // Works seamlessly in React Native (in-memory session fallback when native storage
 // isn't bundled) and Web/PWA (localStorage), without adding native module crashes.
 
+import { DEFAULT_AUTH_BACKEND_URL } from '../config/serverConfig.js';
+
 const STORAGE_KEY = 'luckys_post_office_guide_state_v1';
 
 export const OFFLINE_BUNDLE_META = {
@@ -20,7 +22,7 @@ export const DEFAULT_PREFS = {
   lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
-  authBackendUrl: '', // Optional server URL hosting server/auth_server.py
+  authBackendUrl: DEFAULT_AUTH_BACKEND_URL || '', // Live server/auth_server.py URL
 };
 
 export const DEFAULT_PROGRESS = {

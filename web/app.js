@@ -26,23 +26,29 @@ import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=2026
 import {
   SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
+  checkPythonServerHealth,
   decideUserApproval,
   getAuthBootstrapStatus,
   listManagedUsers,
   loadSavedSession,
   loginAccount,
   logoutAccount,
+  parseServerParamFromLocation,
   registerStaffUser,
   verifyActiveSession,
-} from '../src/utils/authClient.js?v=20261207e';
+} from '../src/utils/authClient.js?v=20261207f';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
   buildTheme,
   loadAppState,
   saveAppState,
-} from '../src/utils/storage.js?v=20261207d';
-import { renderAdminApprovals, renderAuthGate } from './authView.js?v=20261207e';
+} from '../src/utils/storage.js?v=20261207f';
+import {
+  renderAdminApprovals,
+  renderAuthGate,
+  renderPythonServerPanel,
+} from './authView.js?v=20261207f';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207c';
 
 const initialState = loadAppState();
@@ -89,6 +95,8 @@ const state = {
   loadedBook: null,
   loadingBook: false,
   authDraftBackendUrl: null,
+  serverHealth: null,
+  serverInviteCopied: '',
   authSession: loadSavedSession(),
   authBootstrap: { adminExists: true, pendingCount: 0, mode: 'local-sandbox' },
   authTab: 'user-login',
@@ -1322,6 +1330,8 @@ function renderSources(copy) {
         <button type="button" class="pill" data-reset-all="1">Reset All Progress</button>
       </div>
     </article>
+
+    ${renderPythonServerPanel(state)}
   `;
 }
 
@@ -1462,8 +1472,14 @@ appRoot.addEventListener('input', (e) => {
 });
 
 async function refreshAuthAndAdmin() {
+  const srvUrl = (state.prefs.authBackendUrl || '').trim();
+  if (srvUrl) {
+    state.serverHealth = await checkPythonServerHealth(srvUrl);
+  } else {
+    state.serverHealth = null;
+  }
   try {
-    state.authBootstrap = await getAuthBootstrapStatus(state.prefs.authBackendUrl || '');
+    state.authBootstrap = await getAuthBootstrapStatus(srvUrl);
   } catch {
     state.authBootstrap = { adminExists: true, pendingCount: 0, mode: 'server-unreachable' };
   }
@@ -1545,7 +1561,7 @@ appRoot.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'lib-facet-lang') { state.libFacetLang = e.target.value; render(); }
 });
 
-appRoot.addEventListener('click', (e) => {
+appRoot.addEventListener('click', async (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
   const d = btn.dataset;
@@ -1573,11 +1589,52 @@ appRoot.addEventListener('click', (e) => {
     render();
     return;
   }
+  if (d.authTestSrv) {
+    const targetUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim();
+    state.serverHealth = await checkPythonServerHealth(targetUrl);
+    render();
+    return;
+  }
   if (d.authSaveSrv) {
-    state.prefs.authBackendUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim();
-    state.authShowServerCfg = false;
+    const nextUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim().replace(/\/+$/, '');
+    const changed = nextUrl !== (state.prefs.authBackendUrl || '');
+    state.prefs.authBackendUrl = nextUrl;
+    state.authDraftBackendUrl = nextUrl;
+    state.serverInviteCopied = '';
+    if (changed && state.authSession) {
+      await logoutAccount(state.authSession);
+      state.authSession = null;
+      state.tab = 'Home';
+    }
     persist();
     refreshAuthAndAdmin();
+    return;
+  }
+  if (d.authClearSrv) {
+    state.prefs.authBackendUrl = '';
+    state.authDraftBackendUrl = '';
+    state.serverHealth = null;
+    state.serverInviteCopied = '';
+    if (state.authSession?.backendUrl) {
+      await logoutAccount(state.authSession);
+      state.authSession = null;
+      state.tab = 'Home';
+    }
+    persist();
+    refreshAuthAndAdmin();
+    return;
+  }
+  if (d.authCopyInvite) {
+    const srvUrl = (state.prefs.authBackendUrl || '').trim();
+    if (srvUrl) {
+      const baseHref = window.location.href.split('?')[0].split('#')[0];
+      const inviteUrl = `${baseHref}?server=${encodeURIComponent(srvUrl)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inviteUrl).catch(() => {});
+      }
+      state.serverInviteCopied = `Invite URL ready: ${inviteUrl}`;
+      render();
+    }
     return;
   }
   if (d.authFillAdmin) {
@@ -1940,8 +1997,19 @@ appRoot.addEventListener('click', (e) => {
 
 render();
 (async () => {
+  const paramServer = parseServerParamFromLocation();
+  if (paramServer && paramServer !== (state.prefs.authBackendUrl || '')) {
+    state.prefs.authBackendUrl = paramServer;
+    state.authDraftBackendUrl = paramServer;
+    persist();
+  }
   if (state.authSession) {
-    state.authSession = await verifyActiveSession(state.authSession);
+    if ((state.authSession.backendUrl || '') !== (state.prefs.authBackendUrl || '')) {
+      await logoutAccount(state.authSession);
+      state.authSession = null;
+    } else {
+      state.authSession = await verifyActiveSession(state.authSession);
+    }
   }
   await refreshAuthAndAdmin();
 })();

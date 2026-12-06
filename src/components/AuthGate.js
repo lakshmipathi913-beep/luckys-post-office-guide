@@ -10,6 +10,7 @@ import {
 import {
   SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
+  checkPythonServerHealth,
   decideUserApproval,
   getAuthBootstrapStatus,
   listManagedUsers,
@@ -30,8 +31,9 @@ export function AuthGate({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
-  const [showServerCfg, setShowServerCfg] = useState(false);
+  const [showServerCfg, setShowServerCfg] = useState(true);
   const [draftUrl, setDraftUrl] = useState(backendUrl || '');
+  const [healthInfo, setHealthInfo] = useState(null);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -250,23 +252,62 @@ export function AuthGate({
 
         {showServerCfg ? (
           <View style={{ marginTop: 8 }}>
+            <Text style={{ color: theme.textMuted, fontSize: 11 * s, marginBottom: 6 }}>
+              Connect to a live Python server (server/auth_server.py via Render/Docker/HTTPS tunnel or http://127.0.0.1:8787) for shared multi-device SQLite approvals:
+            </Text>
             <TextInput
               value={draftUrl}
               onChangeText={setDraftUrl}
               autoCapitalize="none"
-              placeholder="http://127.0.0.1:8787 (blank = local sandbox)"
+              placeholder="https://your-auth.onrender.com or http://127.0.0.1:8787"
               placeholderTextColor={theme.textMuted}
               style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, fontSize: 13 * s }]}
             />
-            <Button
-              title="Apply Server URL"
-              secondary
-              theme={theme}
-              onPress={() => {
-                if (onChangeBackendUrl) onChangeBackendUrl(draftUrl.trim());
-                setShowServerCfg(false);
-              }}
-            />
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Button
+                title="Test Health"
+                secondary
+                theme={theme}
+                onPress={async () => {
+                  const res = await checkPythonServerHealth(draftUrl.trim());
+                  setHealthInfo(res);
+                }}
+              />
+              <Button
+                title="Connect Server"
+                theme={theme}
+                onPress={async () => {
+                  const clean = draftUrl.trim();
+                  if (onChangeBackendUrl) onChangeBackendUrl(clean);
+                  const res = await checkPythonServerHealth(clean);
+                  setHealthInfo(res);
+                }}
+              />
+              {backendUrl ? (
+                <Button
+                  title="Use Local Sandbox"
+                  secondary
+                  theme={theme}
+                  onPress={() => {
+                    setDraftUrl('');
+                    setHealthInfo(null);
+                    if (onChangeBackendUrl) onChangeBackendUrl('');
+                  }}
+                />
+              ) : null}
+            </View>
+            {healthInfo ? (
+              <NoticeBox
+                label={healthInfo.ok ? 'LIVE PYTHON SERVER CONNECTED' : 'SERVER DIAGNOSTICS'}
+                text={
+                  healthInfo.ok
+                    ? `${healthInfo.url} · Python ${healthInfo.pythonVersion} · ${healthInfo.latencyMs}ms · ${healthInfo.approvedCount} approved / ${healthInfo.pendingCount} pending`
+                    : healthInfo.error
+                }
+                warn={!healthInfo.ok}
+                theme={theme}
+              />
+            ) : null}
           </View>
         ) : null}
       </View>

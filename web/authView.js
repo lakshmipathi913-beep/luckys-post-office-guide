@@ -1,4 +1,4 @@
-import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207e';
+import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207f';
 
 function esc(str) {
   return String(str ?? '')
@@ -9,6 +9,83 @@ function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+export function renderPythonServerPanel(state) {
+  const configuredUrl = state.prefs.authBackendUrl || '';
+  const draftUrl = state.authDraftBackendUrl ?? configuredUrl;
+  const health = state.serverHealth;
+  const isConnected = Boolean(configuredUrl && health?.ok);
+
+  return `
+    <article class="card" style="margin-top:12px;">
+      <div class="row-between">
+        <div>
+          <div class="topic-area">LIVE PYTHON AUTH SERVER INTEGRATION</div>
+          <h3 class="topic-title" style="margin-top:4px;">Connect GitHub Pages → Python SQLite Backend</h3>
+        </div>
+        <span class="badge ${isConnected ? 'done' : configuredUrl ? 'danger' : 'warn'}">
+          ${
+            isConnected
+              ? `LIVE PYTHON (${esc(health.latencyMs ?? 0)}ms)`
+              : configuredUrl
+                ? 'SERVER UNREACHABLE'
+                : 'LOCAL SANDBOX MODE'
+          }
+        </span>
+      </div>
+
+      <p class="field-line" style="margin-top:8px;">
+        GitHub Pages serves static files only; to share real multi-user Sign-Up &amp; Admin Approvals across devices, run or deploy <code>server/auth_server.py</code> (Render blueprint <code>render.yaml</code>, <code>Dockerfile</code>, or local <code>http://127.0.0.1:8787</code>) and connect its URL below or pass <code>?server=https://...</code>.
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <input
+          id="auth-server-input"
+          type="url"
+          class="search-box"
+          style="flex:1; min-width:230px; margin-bottom:0;"
+          value="${esc(draftUrl)}"
+          placeholder="https://your-auth.onrender.com or http://127.0.0.1:8787"
+          aria-label="Live Python Auth Server URL"
+        />
+        <button type="button" class="pill" data-auth-test-srv="1">Test Health</button>
+        <button type="button" class="pill active" data-auth-save-srv="1">Connect Server</button>
+        ${
+          configuredUrl
+            ? '<button type="button" class="pill" data-auth-clear-srv="1">Use Local Sandbox</button>'
+            : ''
+        }
+      </div>
+
+      ${
+        health
+          ? `
+            <div class="notice ${health.ok ? '' : 'danger'}" style="margin-top:10px; margin-bottom:0;">
+              <div class="notice-label">${health.ok ? 'LIVE PYTHON SERVER VERIFIED (/api/auth/health)' : 'PYTHON SERVER DIAGNOSTICS'}</div>
+              <div class="notice-body">
+                ${
+                  health.ok
+                    ? `Connected to <code>${esc(health.url)}</code> · Python ${esc(health.pythonVersion || '3')} · Latency ${esc(health.latencyMs)}ms · Accounts: ${esc(health.approvedCount)} approved, ${esc(health.pendingCount)} pending (${esc(health.totalUsers)} total).`
+                    : esc(health.error || 'Unable to verify server health.')
+                }
+              </div>
+            </div>
+          `
+          : ''
+      }
+
+      ${
+        configuredUrl
+          ? `
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;">
+              <button type="button" class="pill" data-auth-copy-invite="1">Copy Staff Invite Link (?server=...)</button>
+              ${state.serverInviteCopied ? `<span class="topic-area">${esc(state.serverInviteCopied)}</span>` : ''}
+            </div>
+          `
+          : ''
+      }
+    </article>
+  `;
+}
 function statusBadgeClass(st) {
   if (st === 'approved') return 'done';
   if (st === 'rejected' || st === 'revoked') return 'danger';
@@ -122,31 +199,9 @@ export function renderAuthGate(state, copy) {
           }
         </button>
       </form>
-
-      <div style="margin-top:12px;">
-        <button type="button" class="pill" data-auth-toggle-srv="1">
-          ${state.authShowServerCfg ? 'Hide Server URL Settings ▲' : 'Configure Production Backend URL ▼'}
-        </button>
-      </div>
-
-      ${
-        state.authShowServerCfg
-          ? `
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-              <input
-                id="auth-server-input"
-                type="url"
-                class="search-box"
-                style="flex:1; min-width:220px; margin-bottom:0;"
-                value="${esc(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || ''))}"
-                placeholder="http://127.0.0.1:8787 (empty = browser sandbox)"
-              />
-              <button type="button" class="pill active" data-auth-save-srv="1">Apply URL</button>
-            </div>
-          `
-          : ''
-      }
     </article>
+
+    ${renderPythonServerPanel(state)}
   `;
 }
 
@@ -195,6 +250,8 @@ export function renderAdminApprovals(state) {
       <button type="button" class="pill ${filter === 'all' ? 'active' : ''}" data-admin-filter="all">All (${users.length})</button>
       <button type="button" class="pill" data-admin-refresh="1">Refresh ↻</button>
     </div>
+
+    ${renderPythonServerPanel(state)}
 
     ${state.adminError ? `<div class="notice danger"><div class="notice-body">${esc(state.adminError)}</div></div>` : ''}
 

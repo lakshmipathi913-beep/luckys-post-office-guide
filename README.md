@@ -26,22 +26,32 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ---
 
-## Running Locally (Production Auth Server + Native Expo / Android)
+## Connecting Live Python Auth Server (`server/auth_server.py`) with GitHub Pages Online
 
-### 1. Start the Production Auth & Admin Approval Server
+GitHub Pages (`https://lakshmipathi913-beep.github.io/luckys-post-office-guide/`) serves static files only and cannot execute Python directly on `github.io`. To run shared multi-device SQLite authentication and Admin approvals online with the live GitHub Pages UI:
+
+### Option A: One-Click Cloud Python Deployment (Render / Railway / Docker)
+1. Deploy this repository using [`render.yaml`](./render.yaml), [`Procfile`](./Procfile), or [`server/Dockerfile`](./server/Dockerfile). Zero `pip` dependencies are needed — `server/auth_server.py` uses Python stdlib + SQLite.
+2. Once live (e.g. `https://luckys-po-guide-auth.onrender.com`), open:
+   `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=https://luckys-po-guide-auth.onrender.com`
+   (or paste the HTTPS URL into the **Live Python Auth Server Integration** panel on the login screen or **Sources → Settings**, click **Test Health**, and **Connect Server**).
+3. To make that Python server URL the default for every GitHub Pages visitor, set `DEFAULT_AUTH_BACKEND_URL` in [`src/config/serverConfig.js`](./src/config/serverConfig.js).
+
+### Option B: Run Locally with Live GitHub Pages HTTPS Bridge
 ```bash
 cp server/.env.example server/.env
 export AUTH_HOST="127.0.0.1"
 export AUTH_PORT="8787"
 
-# Create your production Admin account securely via CLI:
+# Create your production Admin account securely via CLI (or bootstrap in UI):
 python scripts/create_admin.py
 
-# Start backend server (PBKDF2 Auth + Admin Approvals):
+# Start backend server (PBKDF2 Auth + Admin Approvals + CORS/Private-Network headers):
 python server/auth_server.py
 ```
+Then open `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=http://127.0.0.1:8787`.
 
-### 2. Run Native React Native / Expo App (Android & Web)
+### Run Native React Native / Expo App (Android & Web)
 ```bash
 npm install
 npx expo start --android   # Native Android via Expo

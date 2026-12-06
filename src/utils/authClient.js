@@ -136,6 +136,98 @@ function normalizeUrl(url) {
   return String(url || '').trim().replace(/\/+$/, '');
 }
 
+export function parseServerParamFromLocation() {
+  try {
+    if (typeof globalThis === 'undefined' || !globalThis.location) return '';
+    const params = new URLSearchParams(globalThis.location.search || '');
+    const raw = params.get('server') || '';
+    const cleaned = normalizeUrl(raw);
+    if (cleaned && /^https?:\/\/[a-z0-9._-]+(:\d+)?(\/.*)?$/i.test(cleaned)) {
+      return cleaned;
+    }
+  } catch {
+    // Ignore malformed query string
+  }
+  return '';
+}
+
+export async function checkPythonServerHealth(backendUrl = '') {
+  const url = normalizeUrl(backendUrl);
+  if (!url) {
+    return {
+      ok: false,
+      url: '',
+      mode: 'local-sandbox',
+      error: 'No Python server URL entered. Running in Local Browser Sandbox mode.',
+    };
+  }
+  try {
+    if (
+      typeof globalThis !== 'undefined' &&
+      globalThis.location?.protocol === 'https:' &&
+      /^http:\/\//i.test(url) &&
+      !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url)
+    ) {
+      return {
+        ok: false,
+        url,
+        mode: 'mixed-content-blocked',
+        error:
+          'Browsers block plain http:// calls from HTTPS GitHub Pages (except 127.0.0.1). Host server/auth_server.py behind https:// (e.g., Render / Railway / Cloudflare Tunnel).',
+      };
+    }
+  } catch {
+    // Ignore location access errors
+  }
+
+  const startedAt = Date.now();
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+  try {
+    const resp = await fetch(`${url}/api/auth/health`, {
+      method: 'GET',
+      signal: controller ? controller.signal : undefined,
+    });
+    const latencyMs = Date.now() - startedAt;
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.ok) {
+      return {
+        ok: false,
+        url,
+        latencyMs,
+        mode: 'server-error',
+        error: data.error || `Server responded with HTTP ${resp.status}`,
+      };
+    }
+    return {
+      ok: true,
+      url,
+      latencyMs,
+      mode: 'live-python-server',
+      service: data.service || 'auth-approvals',
+      runtime: data.runtime || 'python',
+      pythonVersion: data.pythonVersion || '',
+      adminExists: Boolean(data.adminExists),
+      pendingCount: Number(data.pendingCount || 0),
+      approvedCount: Number(data.approvedCount || 0),
+      totalUsers: Number(data.totalUsers || 0),
+      serverTime: data.serverTime || '',
+    };
+  } catch (err) {
+    const isAbort = err?.name === 'AbortError';
+    return {
+      ok: false,
+      url,
+      mode: 'server-unreachable',
+      error: isAbort
+        ? 'Timed out after 5s connecting to Python auth server.'
+        : `Unable to reach ${url} (${err?.message || 'network/CORS error'}). Confirm server/auth_server.py is running.`,
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function apiRequest(backendUrl, path, { method = 'GET', token = '', body = null } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;

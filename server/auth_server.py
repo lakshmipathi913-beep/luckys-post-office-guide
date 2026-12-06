@@ -13,14 +13,16 @@ import hashlib
 import hmac
 import json
 import os
+import platform
 import secrets
 import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AUTH_DB_PATH = os.path.join(ROOT, "server", "auth.sqlite")
+AUTH_DB_PATH = os.environ.get("AUTH_DB_PATH") or os.path.join(ROOT, "server", "auth.sqlite")
 SESSION_TTL_SECONDS = 7 * 24 * 3600
+FRONTEND_URL = "https://lakshmipathi913-beep.github.io/luckys-post-office-guide/"
 
 
 def _hash_password(password: str, salt_hex: str) -> str:
@@ -49,9 +51,12 @@ def _public_user(row) -> dict:
 
 
 def init_auth_db() -> None:
-    os.makedirs(os.path.dirname(AUTH_DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(AUTH_DB_PATH)
+    db_dir = os.path.dirname(os.path.abspath(AUTH_DB_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(AUTH_DB_PATH, timeout=15.0)
     try:
+        conn.execute("PRAGMA journal_mode=WAL;")
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -206,22 +211,32 @@ class AuthHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def _send_cors_headers(self) -> None:
+        origin = self.headers.get("Origin") or ""
+        allowed_cfg = (os.environ.get("AUTH_CORS_ORIGINS") or "*").strip()
+        allow_origin = "*"
+        if allowed_cfg != "*":
+            allowed_list = [o.strip() for o in allowed_cfg.split(",") if o.strip()]
+            allow_origin = origin if origin in allowed_list else (allowed_list[0] if allowed_list else "*")
+        self.send_header("Access-Control-Allow-Origin", allow_origin)
+        if allow_origin != "*":
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+
     def _send_json(self, code: int, data: dict) -> None:
         raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(raw)
 
     def do_OPTIONS(self):
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self._send_cors_headers()
         self.end_headers()
 
     def _read_json_body(self) -> dict | None:
@@ -234,8 +249,44 @@ class AuthHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/" or path == "/index.json":
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "service": "Lucky's Post Office Guide — Live Python Auth Server",
+                    "healthEndpoint": "/api/auth/health",
+                    "bootstrapEndpoint": "/api/auth/bootstrap-status",
+                    "frontendUrl": FRONTEND_URL,
+                },
+            )
+            return
         if path == "/api/auth/health":
-            self._send_json(200, {"ok": True, "service": "auth-approvals"})
+            init_auth_db()
+            conn = sqlite3.connect(AUTH_DB_PATH, timeout=15.0)
+            try:
+                adm_cnt = conn.execute(
+                    "SELECT COUNT(*) FROM users WHERE role = 'admin' AND status = 'approved'"
+                ).fetchone()[0]
+                pend_cnt = conn.execute("SELECT COUNT(*) FROM users WHERE status = 'pending'").fetchone()[0]
+                appr_cnt = conn.execute("SELECT COUNT(*) FROM users WHERE status = 'approved'").fetchone()[0]
+                total_cnt = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+            finally:
+                conn.close()
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "service": "auth-approvals",
+                    "runtime": "python",
+                    "pythonVersion": platform.python_version(),
+                    "adminExists": adm_cnt > 0,
+                    "pendingCount": pend_cnt,
+                    "approvedCount": appr_cnt,
+                    "totalUsers": total_cnt,
+                    "serverTime": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                },
+            )
             return
         if path == "/api/auth/bootstrap-status":
             init_auth_db()
@@ -428,8 +479,9 @@ class AuthHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     init_auth_db()
-    host = os.environ.get("AUTH_HOST", "127.0.0.1")
-    port = int(os.environ.get("AUTH_PORT", "8787"))
+    cloud_port = os.environ.get("PORT")
+    host = os.environ.get("AUTH_HOST") or ("0.0.0.0" if cloud_port else "127.0.0.1")
+    port = int(cloud_port or os.environ.get("AUTH_PORT", "8787"))
     httpd = ThreadingHTTPServer((host, port), AuthHandler)
     print(f"Lucky's Auth & Admin Approval Server running at http://{host}:{port}", flush=True)
     httpd.serve_forever()
