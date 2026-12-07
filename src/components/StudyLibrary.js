@@ -2,12 +2,22 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+
+function getOriginalPdfUrl(filename, pageNum = 1) {
+  const cleanPage = Math.max(1, Number(pageNum) || 1);
+  const encoded = encodeURIComponent(String(filename || ''));
+  if (Platform.OS === 'web') {
+    return `./pdfs/${encoded}#page=${cleanPage}`;
+  }
+  return `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/pdfs/${encoded}#page=${cleanPage}`;
+}
 import { DIGITAL_CATALOG } from '../data/digitalLibrary/catalog';
 import { loadDigitalBook } from '../data/digitalLibrary/bookLoader';
 import { Button, NoticeBox, Pill, SectionTitle, StatusBadge } from './UiPrimitives';
@@ -87,6 +97,7 @@ export function StudyLibrary({
     return DIGITAL_CATALOG.books.filter((b) => {
       if (subjectFacet !== 'all' && b.subject !== subjectFacet) return false;
       if (typeFacet !== 'all' && b.itemType !== typeFacet) return false;
+      if (filterMode === 'sborder' && !(b.docId.startsWith('sb-') || b.itemType === 'SB Orders Compendium')) return false;
       if (filterMode === 'readable' && b.status === 'ocr_required') return false;
       if (filterMode === 'ocr' && b.ocrPages === 0) return false;
       if (filterMode === 'bookmarks' && !libraryBookmarks.some((bm) => bm.startsWith(`${b.docId}--`))) {
@@ -184,6 +195,13 @@ export function StudyLibrary({
             </Pill>
             <Pill active={isBookmarked} onPress={() => onToggleBookmark && onToggleBookmark(pageKey)} theme={theme}>
               {isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
+            </Pill>
+            <Pill
+              active={false}
+              onPress={() => Linking.openURL(getOriginalPdfUrl(selectedBookMeta.filename, curPage))}
+              theme={theme}
+            >
+              📄 View Original PDF
             </Pill>
             <TextInput
               value={gotoText}
@@ -312,6 +330,12 @@ export function StudyLibrary({
               onPress={() => openBookAtPage(selectedBookMeta.docId, 1)}
             />
             <Button
+              title={`📄 View Original PDF (${selectedBookMeta.sizeMB} MB)`}
+              secondary
+              theme={theme}
+              onPress={() => Linking.openURL(getOriginalPdfUrl(selectedBookMeta.filename, 1))}
+            />
+            <Button
               title="Official indiapost.gov.in ↗"
               secondary
               theme={theme}
@@ -371,6 +395,7 @@ export function StudyLibrary({
       <View style={styles.pillRow}>
         {[
           { id: 'all', lbl: `All Books (${DIGITAL_CATALOG.totalBooks})` },
+          { id: 'sborder', lbl: 'SB Orders PDFs (5)' },
           { id: 'readable', lbl: 'Full-Text Readable (29)' },
           { id: 'ocr', lbl: 'Contains Scanned Pages' },
           { id: 'bookmarks', lbl: 'Bookmarked Pages' },
@@ -413,6 +438,12 @@ export function StudyLibrary({
           </Text>
           <View style={[styles.pillRow, { marginTop: 10, marginBottom: 0 }]}>
             <Button title="Open Digital Book →" theme={theme} onPress={() => openBookAtPage(b.docId, 1)} />
+            <Button
+              title={`📄 Original PDF (${b.sizeMB} MB)`}
+              secondary
+              theme={theme}
+              onPress={() => Linking.openURL(getOriginalPdfUrl(b.filename, 1))}
+            />
             <Button title={`Contents (${b.tocCount})`} secondary theme={theme} onPress={() => { setSelectedDocId(b.docId); setActivePageNum(null); }} />
           </View>
         </View>

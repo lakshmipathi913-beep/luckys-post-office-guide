@@ -24,6 +24,14 @@ function makeMatchSnippet(text, qLower, maxLen = 220) {
   return (start > 0 ? '...' : '') + src.slice(start, end).trim() + (end < src.length ? '...' : '');
 }
 
+function getOriginalPdfHref(filename, pageNum = 1) {
+  return `./pdfs/${encodeURIComponent(String(filename || ''))}#page=${Math.max(1, Number(pageNum) || 1)}`;
+}
+
+function getOriginalPdfFileHref(filename) {
+  return `./pdfs/${encodeURIComponent(String(filename || ''))}`;
+}
+
 function renderFormattedPageText(text) {
   const paras = String(text || '')
     .split(/\n{2,}/)
@@ -111,6 +119,12 @@ export function renderStudyLibrary(state, copy) {
           <button type="button" class="pill ${isBookmarked ? 'active' : ''}" data-lib-bookmark="${esc(pageKey)}">
             ${isBookmarked ? '★ Bookmarked Page' : '☆ Bookmark Page'}
           </button>
+          <button type="button" class="pill ${state.libraryPdfOpen ? 'active' : ''}" data-lib-toggle-pdf="1">
+            ${state.libraryPdfOpen ? 'Hide Original PDF ▲' : '📄 View Original PDF'}
+          </button>
+          <a class="pill" style="text-decoration:none;" href="${esc(getOriginalPdfHref(selectedBookMeta.filename, curPageNum))}" target="_blank" rel="noopener noreferrer">
+            Open PDF ↗
+          </a>
           <div style="display:flex; align-items:center; gap:6px; margin-left:auto;">
             <input
               id="lib-goto-page"
@@ -139,6 +153,36 @@ export function renderStudyLibrary(state, copy) {
         />
         ${inBookQ ? '<button type="button" class="pill" data-lib-clear-book-search="1">Clear</button>' : ''}
       </div>
+
+      ${
+        state.libraryPdfOpen
+          ? `
+            <article class="pdf-viewer-card">
+              <div class="row-between">
+                <div>
+                  <div class="topic-area">ORIGINAL UPLOADED PDF · ${esc(selectedBookMeta.sizeMB)} MB · PAGE ${curPageNum}</div>
+                  <div class="topic-title" style="margin-top:2px;">${esc(selectedBookMeta.title)}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <a class="pill active" style="text-decoration:none;" href="${esc(getOriginalPdfHref(selectedBookMeta.filename, curPageNum))}" target="_blank" rel="noopener noreferrer">
+                    Open Fullscreen PDF ↗
+                  </a>
+                  <button type="button" class="pill" data-lib-toggle-pdf="1">Hide PDF ✕</button>
+                </div>
+              </div>
+              <iframe
+                id="lib-pdf-iframe"
+                class="pdf-embed-frame"
+                src="${esc(getOriginalPdfHref(selectedBookMeta.filename, curPageNum))}"
+                title="${esc(selectedBookMeta.title)} (Original PDF)"
+              ></iframe>
+              <p class="field-line" style="margin-top:8px; margin-bottom:0;">
+                Source file: <code>pdfs/${esc(selectedBookMeta.filename)}</code>. If your mobile browser does not render inline PDF frames, tap <strong>Open Fullscreen PDF ↗</strong>.
+              </p>
+            </article>
+          `
+          : ''
+      }
 
       ${
         state.loadingBook
@@ -254,6 +298,12 @@ export function renderStudyLibrary(state, copy) {
           <button type="button" class="btn btn-primary" data-lib-open-page="${esc(selectedBookMeta.docId)}:1">
             Read Digital Book (Page 1 of ${selectedBookMeta.totalPages}) →
           </button>
+          <button type="button" class="pill active" data-lib-open-pdf="${esc(selectedBookMeta.docId)}:1">
+            📄 View Original PDF (${esc(selectedBookMeta.sizeMB)} MB)
+          </button>
+          <a class="pill" style="text-decoration:none;" href="${esc(getOriginalPdfFileHref(selectedBookMeta.filename))}" target="_blank" rel="noopener noreferrer">
+            Open / Download PDF ↗
+          </a>
           <a class="pill" style="text-decoration:none;" href="${esc(selectedBookMeta.officialUrl)}" target="_blank" rel="noopener noreferrer">
             Official India Post Portal ↗
           </a>
@@ -296,6 +346,7 @@ export function renderStudyLibrary(state, copy) {
     if (fType !== 'all' && b.itemType !== fType) return false;
     if (fLevel !== 'all' && b.learningLevel !== fLevel) return false;
     if (fLang !== 'all' && b.language !== fLang) return false;
+    if (filterMode === 'sborder' && !(b.docId.startsWith('sb-') || b.itemType === 'SB Orders Compendium')) return false;
     if (filterMode === 'readable' && b.status === 'ocr_required') return false;
     if (filterMode === 'ocr' && b.ocrPages === 0) return false;
     if (filterMode === 'bookmarks' && !libBookmarks.some((bm) => bm.startsWith(`${b.docId}--`))) return false;
@@ -374,6 +425,7 @@ export function renderStudyLibrary(state, copy) {
 
     <div class="pill-row">
       <button type="button" class="pill ${filterMode === 'all' ? 'active' : ''}" data-lib-filter="all">All Books (${DIGITAL_CATALOG.totalBooks})</button>
+      <button type="button" class="pill ${filterMode === 'sborder' ? 'active' : ''}" data-lib-filter="sborder">SB Orders &amp; Circulars PDFs (5)</button>
       <button type="button" class="pill ${filterMode === 'readable' ? 'active' : ''}" data-lib-filter="readable">Full-Text Readable (29)</button>
       <button type="button" class="pill ${filterMode === 'ocr' ? 'active' : ''}" data-lib-filter="ocr">Contains Scanned Pages</button>
       <button type="button" class="pill ${filterMode === 'bookmarks' ? 'active' : ''}" data-lib-filter="bookmarks">Bookmarked Pages</button>
@@ -407,6 +459,9 @@ export function renderStudyLibrary(state, copy) {
                 <div class="lib-toolbar">
                   <button type="button" class="btn btn-primary" style="min-height:40px; padding:8px 14px;" data-lib-open-page="${esc(b.docId)}:1">
                     Open Digital Book →
+                  </button>
+                  <button type="button" class="pill active" data-lib-open-pdf="${esc(b.docId)}:1">
+                    📄 View Original PDF (${esc(b.sizeMB)} MB)
                   </button>
                   <button type="button" class="pill" data-lib-open-doc="${esc(b.docId)}">
                     Catalog Metadata &amp; Contents (${b.tocCount})

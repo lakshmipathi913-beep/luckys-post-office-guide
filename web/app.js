@@ -49,7 +49,7 @@ import {
   renderAuthGate,
   renderPythonServerPanel,
 } from './authView.js?v=20261207f';
-import { renderStudyLibrary } from './studyLibraryView.js?v=20261207c';
+import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
 
 const initialState = loadAppState();
 
@@ -92,6 +92,7 @@ const state = {
   libraryDocId: null,
   libraryPage: null,
   libraryBookSearch: '',
+  libraryPdfOpen: false,
   loadedBook: null,
   loadingBook: false,
   authDraftBackendUrl: null,
@@ -1233,7 +1234,20 @@ function renderSources(copy) {
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
             ${
               DIGITAL_BOOK_LINKS[doc.id]
-                ? `<button type="button" class="pill active" data-open-source-page="${esc(DIGITAL_BOOK_LINKS[doc.id].docId)}:${DIGITAL_BOOK_LINKS[doc.id].page}">📖 ${esc(DIGITAL_BOOK_LINKS[doc.id].label)} →</button>`
+                ? `
+                  <button type="button" class="pill active" data-open-source-page="${esc(DIGITAL_BOOK_LINKS[doc.id].docId)}:${DIGITAL_BOOK_LINKS[doc.id].page}">📖 ${esc(DIGITAL_BOOK_LINKS[doc.id].label)} →</button>
+                  <button type="button" class="pill" data-lib-open-pdf="${esc(DIGITAL_BOOK_LINKS[doc.id].docId)}:${DIGITAL_BOOK_LINKS[doc.id].page}">📄 View Original PDF</button>
+                `
+                : ''
+            }
+            ${
+              doc.id === 'sb-orders-2026'
+                ? `
+                  <button type="button" class="pill" data-lib-open-pdf="sb-orders-2024:1">📄 SB Orders 2024 PDF</button>
+                  <button type="button" class="pill" data-lib-open-pdf="sb-orders-2023:1">📄 SB Orders 2023 PDF</button>
+                  <button type="button" class="pill" data-lib-open-pdf="sb-circular-ekyc-2025:1">📄 e-KYC Circular 2025 PDF</button>
+                  <button type="button" class="pill" data-lib-open-pdf="sb-orders-2007-legacy:1">📄 SB Orders 2007 PDF</button>
+                `
                 : ''
             }
             <a class="link-btn" href="${esc(doc.url)}" target="_blank" rel="noopener noreferrer">Open Official Source ↗</a>
@@ -1673,12 +1687,13 @@ appRoot.addEventListener('click', async (e) => {
       });
     return;
   }
-  function openDigitalBookPage(docId, pageNum) {
+  function openDigitalBookPage(docId, pageNum, openPdf = false) {
     const safePage = Math.max(1, Number(pageNum) || 1);
     state.tab = 'Library';
     state.libraryDocId = docId;
     state.libraryPage = safePage;
     state.libraryBookSearch = '';
+    if (openPdf !== null) state.libraryPdfOpen = Boolean(openPdf);
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (state.loadedBook && state.loadedBook.meta?.docId === docId) {
       render();
@@ -1712,6 +1727,7 @@ appRoot.addEventListener('click', async (e) => {
     state.libraryDocId = d.libOpenDoc;
     state.libraryPage = null;
     state.libraryBookSearch = '';
+    state.libraryPdfOpen = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
     render();
     return;
@@ -1720,12 +1736,23 @@ appRoot.addEventListener('click', async (e) => {
     state.libraryDocId = null;
     state.libraryPage = null;
     state.libraryBookSearch = '';
+    state.libraryPdfOpen = false;
     render();
     return;
   }
   if (d.libOpenPage) {
     const [docId, pStr] = d.libOpenPage.split(':');
-    if (docId) openDigitalBookPage(docId, pStr);
+    if (docId) openDigitalBookPage(docId, pStr, state.libraryPdfOpen ? true : false);
+    return;
+  }
+  if (d.libOpenPdf) {
+    const [docId, pStr] = d.libOpenPdf.split(':');
+    if (docId) openDigitalBookPage(docId, pStr || 1, true);
+    return;
+  }
+  if (d.libTogglePdf) {
+    state.libraryPdfOpen = !state.libraryPdfOpen;
+    render();
     return;
   }
   if (d.libGoto) {
