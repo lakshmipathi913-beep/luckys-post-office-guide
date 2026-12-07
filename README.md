@@ -14,7 +14,7 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 - **Admin Login, Staff Sign-Up & Admin Sign-In Approval Gate:**
   - **Staff Users** submit registration requests (`Pending Admin Approval`) and are blocked from accessing the app until an **Administrator** explicitly approves them.
   - **Admin Approval Console (`Admin` tab)** lists Pending, Approved, and Rejected/Revoked accounts with live counts and 1-tap **Approve / Reject / Revoke**.
-  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Pre-seeded sandbox Administrator account (`admin` / `Admin@2026`) with a 1-click **Fill Admin Credentials** helper on the `Admin Login` tab, using WebCrypto PBKDF2 local storage.
+  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Create the first local Administrator from the `Admin Login` tab; no default admin credentials are embedded or displayed. Local sandbox accounts are browser-specific and are not suitable for shared production access.
   - **Production Server Auth (`server/auth_server.py`):** Uses SQLite (`server/auth.sqlite`, gitignored), 200,000-round salted PBKDF2-HMAC-SHA256 password hashing, and SHA-256 hashed Bearer session tokens. Create production Admin accounts via `ADMIN_USERNAME` / `ADMIN_PASSWORD` or `python scripts/create_admin.py`.
 - **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
   - Chunk-free full-book digital repository modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 books (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), clickable Table of Contents, page-by-page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
@@ -26,21 +26,15 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ---
 
-## Deploy Shared SQLite Authentication
+## Shared Authentication on Cloudflare
 
-GitHub Pages serves static files. Shared sign-in and admin approvals require the Python server in this repository.
+GitHub Pages serves static files. Shared sign-in and admin approvals use the Cloudflare Worker in [`server/cloudflare-worker.js`](./server/cloudflare-worker.js) with D1 (SQLite). The Worker config and database migration are in [`server/wrangler.toml`](./server/wrangler.toml) and [`server/migrations`](./server/migrations).
 
-The included [Render Blueprint](./render.yaml) configures a paid web service with a 1 GB persistent disk for SQLite. Render's free web service filesystem is temporary, so it is unsuitable for durable account storage. During deployment, set the required `ADMIN_USERNAME` and `ADMIN_PASSWORD` values as private environment variables. The public first-admin bootstrap endpoint is disabled in this configuration.
+Before first use, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` as **Worker secrets** in the Cloudflare dashboard. Use a unique username and a strong password of at least 8 characters; do not commit or share the values. The first health/bootstrap-status request creates the Admin from those secrets. Public Admin bootstrap is disabled. Local browser accounts remain browser-specific and are not suitable for shared production access.
 
-After deployment, open the site with the backend URL, for example:
+The live Worker URL is `https://luckys-post-office-guide-auth.lakshmipathi913-beep.workers.dev`; it is configured as the app's default auth server in [`serverConfig.js`](./src/config/serverConfig.js). You can also enter an HTTPS server URL in **Sources → Settings**, then select **Test Health** and **Connect Server**. GitHub Pages itself cannot run Python or store SQLite data; the attached deployment guide describes Render, while this repository's shared backend uses Cloudflare Workers + D1.
 
-```text
-https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=https://YOUR-SERVICE.onrender.com
-```
-
-You can also enter the HTTPS server URL in the app's **Live Python Auth Server Integration** panel or **Sources → Settings**, then select **Test Health** and **Connect Server**. For a permanent default URL, set `DEFAULT_AUTH_BACKEND_URL` in [serverConfig.js](./src/config/serverConfig.js) and publish the change.
-
-For local development, run `python scripts/create_admin.py` and then `python server/auth_server.py`.
+For local development with the Python server, run `python scripts/create_admin.py` and then `python server/auth_server.py`.
 
 ## Android APK
 

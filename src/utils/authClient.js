@@ -1,14 +1,8 @@
 // Reactive Auth + Admin Approval Client for Lucky's Post Office Guide.
 // Works seamlessly against:
 //   1. Production server/auth_server.py (Bearer sessions + SQLite PBKDF2 + Admin Approvals API)
-//   2. Static GitHub Pages / Offline Local Sandbox mode (pre-seeded sandbox Admin 'admin' / 'Admin@2026',
+//   2. Static GitHub Pages / Offline Local Sandbox mode (first Admin is created by the user,
 //      staff users register as Pending, and Admin signs in to Approve / Reject / Revoke access).
-
-export const SANDBOX_DEMO_ADMIN = {
-  username: 'admin',
-  password: 'Admin@2026',
-  fullName: 'Division Administrator',
-};
 
 const AUTH_SANDBOX_KEY = 'luckys_po_guide_auth_sandbox_v1';
 const SESSION_KEY = 'luckys_po_guide_session_v1';
@@ -105,7 +99,18 @@ async function hashPasswordClient(password, saltHex) {
 }
 
 function getSandboxDb() {
-  return readJson(AUTH_SANDBOX_KEY, { users: [], sessions: {} });
+  const db = readJson(AUTH_SANDBOX_KEY, { users: [], sessions: {} });
+  const legacyDemoAdmin = db.users.find(
+    (u) => u.username === 'admin' && u.role === 'admin' && u.reviewedBy === 'sandbox-default'
+  );
+  if (legacyDemoAdmin) {
+    db.users = db.users.filter((u) => u.id !== legacyDemoAdmin.id);
+    for (const [token, userId] of Object.entries(db.sessions)) {
+      if (userId === legacyDemoAdmin.id) delete db.sessions[token];
+    }
+    saveSandboxDb(db);
+  }
+  return db;
 }
 
 function saveSandboxDb(db) {
@@ -246,44 +251,13 @@ async function apiRequest(backendUrl, path, { method = 'GET', token = '', body =
   return data;
 }
 
-export async function ensureSandboxDemoAdmin() {
-  const db = getSandboxDb();
-  const hasDemoAdmin = db.users.some(
-    (u) => u.username === SANDBOX_DEMO_ADMIN.username && u.role === 'admin' && u.status === 'approved'
-  );
-  if (hasDemoAdmin) return db;
-  const salt = randomHex(16);
-  const passwordHash = await hashPasswordClient(SANDBOX_DEMO_ADMIN.password, salt);
-  const now = new Date().toISOString();
-  const existingIdx = db.users.findIndex((u) => u.username === SANDBOX_DEMO_ADMIN.username);
-  const demoRecord = {
-    id: `usr-${randomHex(8)}`,
-    username: SANDBOX_DEMO_ADMIN.username,
-    fullName: SANDBOX_DEMO_ADMIN.fullName,
-    email: '',
-    circle: 'Directorate / Division',
-    designation: 'Administrator',
-    role: 'admin',
-    status: 'approved',
-    salt,
-    passwordHash,
-    createdAt: now,
-    reviewedAt: now,
-    reviewedBy: 'sandbox-default',
-  };
-  if (existingIdx >= 0) db.users[existingIdx] = demoRecord;
-  else db.users.push(demoRecord);
-  saveSandboxDb(db);
-  return db;
-}
-
 export async function getAuthBootstrapStatus(backendUrl = '') {
   const url = normalizeUrl(backendUrl);
   if (url) {
     const data = await apiRequest(url, '/api/auth/bootstrap-status');
     return { ...data, mode: 'server' };
   }
-  const db = await ensureSandboxDemoAdmin();
+  const db = getSandboxDb();
   const adminExists = db.users.some((u) => u.role === 'admin' && u.status === 'approved');
   const pendingCount = db.users.filter((u) => u.status === 'pending').length;
   return {
@@ -291,7 +265,6 @@ export async function getAuthBootstrapStatus(backendUrl = '') {
     pendingCount,
     allowBootstrap: !adminExists,
     mode: 'local-sandbox',
-    demoAdmin: SANDBOX_DEMO_ADMIN,
   };
 }
 
@@ -415,7 +388,7 @@ export async function loginAccount({ backendUrl = '', username, password, expect
     return session;
   }
 
-  const db = await ensureSandboxDemoAdmin();
+  const db = getSandboxDb();
   const found = db.users.find((u) => u.username === cleanUser);
   if (!found) {
     throw new Error('Invalid username or password.');
