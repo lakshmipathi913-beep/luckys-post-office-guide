@@ -7,7 +7,7 @@ import {
   IP_MATERIAL_PARTS,
   IP_PAPER2_SPECIMENS,
 } from '../src/data/exams.js';
-import { t } from '../src/data/i18n.js?v=20261207h';
+import { t } from '../src/data/i18n.js?v=20261207i';
 import {
   DESK_LEARNING_PATHS,
   FINACLE_AND_FORMS_QUICK,
@@ -30,31 +30,13 @@ import {
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
 import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=20261207c';
 import {
-  bootstrapInitialAdmin,
-  checkPythonServerHealth,
-  decideUserApproval,
-  getAuthBootstrapStatus,
-  listManagedUsers,
-  loadSavedSession,
-  loginAccount,
-  logoutAccount,
-  parseServerParamFromLocation,
-  registerStaffUser,
-  verifyActiveSession,
-} from '../src/utils/authClient.js?v=20261207i';
-import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
   buildTheme,
   loadAppState,
   saveAppState,
-} from '../src/utils/storage.js?v=20261207h';
-import {
-  renderAdminApprovals,
-  renderAuthGate,
-  renderPythonServerPanel,
-} from './authView.js?v=20261207i';
-import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
+} from '../src/utils/storage.js?v=20261207j';
+import { renderStudyLibrary } from './studyLibraryView.js?v=20261207h';
 import {
   renderDailyUpdatesDigest,
   renderPaper2RubricCard,
@@ -105,30 +87,11 @@ const state = {
   libFacetLang: 'all',
   libraryDocId: null,
   libraryPage: null,
+  libraryConceptId: null,
   libraryBookSearch: '',
   libraryPdfOpen: false,
   loadedBook: null,
   loadingBook: false,
-  authDraftBackendUrl: null,
-  serverHealth: null,
-  serverInviteCopied: '',
-  authSession: loadSavedSession(),
-  authBootstrap: { adminExists: true, pendingCount: 0, mode: 'local-sandbox' },
-  authTab: 'user-login',
-  authFullName: '',
-  authUsername: '',
-  authEmail: '',
-  authCircle: 'Andhra Pradesh',
-  authDesignation: 'Postal Assistant (PA/SA)',
-  authPassword: '',
-  authLoading: false,
-  authError: '',
-  authInfo: '',
-  authShowServerCfg: false,
-  adminUsers: [],
-  adminCounts: { pending: 0, approved: 0, rejected: 0 },
-  adminFilter: 'pending',
-  adminError: '',
 };
 
 const BASE_NAV = [
@@ -1404,7 +1367,6 @@ function renderSources(copy) {
       </div>
     </article>
 
-    ${renderPythonServerPanel(state)}
   `;
 }
 
@@ -1412,22 +1374,14 @@ function render() {
   applyCssTheme();
   const copy = t(state.prefs.lang);
   document.documentElement.lang = state.prefs.lang;
-  const session = state.authSession;
-  const isAdmin = session?.user?.role === 'admin';
-  const navItems = isAdmin ? [...BASE_NAV, { key: 'Admin', icon: '🛡' }] : BASE_NAV;
+  const navItems = BASE_NAV;
 
-  let bodyHtml = '';
-  if (!session) {
-    bodyHtml = renderAuthGate(state, copy);
-  } else if (state.tab === 'Home') bodyHtml = renderHome(copy);
+  let bodyHtml;
+  if (state.tab === 'Home') bodyHtml = renderHome(copy);
   else if (state.tab === 'Library') bodyHtml = renderStudyLibrary(state, copy);
   else if (state.tab === 'Learn') bodyHtml = renderLearn(copy);
   else if (state.tab === 'Scenarios') bodyHtml = renderScenarios(copy);
-  else if (state.tab === 'Admin' && isAdmin) bodyHtml = renderAdminApprovals(state);
   else bodyHtml = renderSources(copy);
-
-  const pendingBadge =
-    isAdmin && state.adminCounts?.pending ? ` (${state.adminCounts.pending})` : '';
 
   const root = document.getElementById('app');
   root.innerHTML = `
@@ -1440,13 +1394,6 @@ function render() {
           <div class="brand-title">${esc(copy.brandTitle)}</div>
           <div class="brand-sub">${esc(copy.brandSub)}</div>
         </div>
-        ${
-          session
-            ? `<button type="button" class="lang-btn" style="background:var(--surface-alt);" data-auth-logout="1" title="Signed in as ${esc(session.user.fullName)} (${esc(session.user.role)})">
-                 @${esc(session.user.username)} · Sign Out
-               </button>`
-            : ''
-        }
         <button type="button" class="lang-btn" data-toggle-lang="1" aria-label="Toggle English and Telugu language">
           ${esc(copy.langToggleLabel)}
         </button>
@@ -1457,29 +1404,25 @@ function render() {
       <div class="main-inner">${bodyHtml}</div>
     </main>
 
-    ${
-      session
-        ? `<nav class="bottom-nav" aria-label="Main navigation">
-             <div class="bottom-nav-inner">
-               ${navItems
-                 .map(
-                   (item) => `
-                   <button
-                     type="button"
-                     class="nav-btn ${state.tab === item.key ? 'active' : ''}"
-                     data-tab="${esc(item.key)}"
-                     aria-current="${state.tab === item.key ? 'page' : 'false'}"
-                   >
-                     <span class="nav-icon" aria-hidden="true">${item.icon}</span>
-                     <span>${esc(copy.tabs[item.key])}${item.key === 'Admin' ? esc(pendingBadge) : ''}</span>
-                   </button>
-                 `
-                 )
-                 .join('')}
-             </div>
-           </nav>`
-        : ''
-    }
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="bottom-nav-inner">
+        ${navItems
+          .map(
+            (item) => `
+            <button
+              type="button"
+              class="nav-btn ${state.tab === item.key ? 'active' : ''}"
+              data-tab="${esc(item.key)}"
+              aria-current="${state.tab === item.key ? 'page' : 'false'}"
+            >
+              <span class="nav-icon" aria-hidden="true">${item.icon}</span>
+              <span>${esc(copy.tabs[item.key])}</span>
+            </button>
+          `
+          )
+          .join('')}
+      </div>
+    </nav>
   `;
 }
 
@@ -1535,108 +1478,12 @@ appRoot.addEventListener('input', (e) => {
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
     }
   }
-  if (e.target && e.target.id === 'auth-fullname') state.authFullName = e.target.value;
-  if (e.target && e.target.id === 'auth-username') state.authUsername = e.target.value;
-  if (e.target && e.target.id === 'auth-email') state.authEmail = e.target.value;
-  if (e.target && e.target.id === 'auth-circle') state.authCircle = e.target.value;
-  if (e.target && e.target.id === 'auth-designation') state.authDesignation = e.target.value;
-  if (e.target && e.target.id === 'auth-password') state.authPassword = e.target.value;
-  if (e.target && e.target.id === 'auth-server-input') state.authDraftBackendUrl = e.target.value;
   if (e.target && e.target.dataset && e.target.dataset.p2Text) {
     const spId = e.target.dataset.p2Text;
     if (!state.progress.paper2Work) state.progress.paper2Work = {};
     const cur = state.progress.paper2Work[spId] || { text: '', checks: [] };
     state.progress.paper2Work[spId] = { ...cur, text: e.target.value };
     persist();
-  }
-});
-
-async function refreshAuthAndAdmin() {
-  const srvUrl = (state.prefs.authBackendUrl || '').trim();
-  if (srvUrl) {
-    state.serverHealth = await checkPythonServerHealth(srvUrl);
-  } else {
-    state.serverHealth = null;
-  }
-  try {
-    state.authBootstrap = await getAuthBootstrapStatus(srvUrl);
-  } catch {
-    state.authBootstrap = { adminExists: true, pendingCount: 0, mode: 'server-unreachable' };
-  }
-  if (state.authSession?.user?.role === 'admin') {
-    try {
-      const res = await listManagedUsers(state.authSession);
-      state.adminUsers = res.users || [];
-      state.adminCounts = res.counts || { pending: 0, approved: 0, rejected: 0 };
-      state.adminError = '';
-    } catch (e) {
-      state.adminError = e?.message || 'Unable to load pending approvals.';
-    }
-  }
-  render();
-}
-
-appRoot.addEventListener('submit', async (e) => {
-  if (!e.target || e.target.id !== 'auth-form') return;
-  e.preventDefault();
-  state.authLoading = true;
-  state.authError = '';
-  state.authInfo = '';
-  render();
-  const backendUrl = state.prefs.authBackendUrl || '';
-  try {
-    if (state.authTab === 'register') {
-      const res = await registerStaffUser({
-        backendUrl,
-        username: state.authUsername,
-        fullName: state.authFullName,
-        email: state.authEmail,
-        circle: state.authCircle,
-        designation: state.authDesignation,
-        password: state.authPassword,
-      });
-      if (res.autoLoggedIn && res.session) {
-        state.authSession = res.session;
-        state.authPassword = '';
-        state.tab = 'Home';
-        await refreshAuthAndAdmin();
-        return;
-      }
-      state.authInfo = res.message;
-      state.authPassword = '';
-      await refreshAuthAndAdmin();
-    } else if (
-      state.authTab === 'admin-login' &&
-      !state.authBootstrap.adminExists &&
-      state.authBootstrap.allowBootstrap !== false
-    ) {
-      const sess = await bootstrapInitialAdmin({
-        backendUrl,
-        username: state.authUsername,
-        fullName: state.authFullName || 'Division Administrator',
-        password: state.authPassword,
-      });
-      state.authSession = sess;
-      state.authPassword = '';
-      state.tab = 'Admin';
-      await refreshAuthAndAdmin();
-    } else {
-      const sess = await loginAccount({
-        backendUrl,
-        username: state.authUsername,
-        password: state.authPassword,
-        expectedRole: state.authTab === 'admin-login' ? 'admin' : null,
-      });
-      state.authSession = sess;
-      state.authPassword = '';
-      state.tab = sess.user.role === 'admin' ? 'Admin' : 'Home';
-      await refreshAuthAndAdmin();
-    }
-  } catch (err) {
-    state.authError = err?.message || 'Authentication failed.';
-  } finally {
-    state.authLoading = false;
-    render();
   }
 });
 
@@ -1661,102 +1508,7 @@ appRoot.addEventListener('click', async (e) => {
     state.tab = d.tab;
     state.selectedTopicId = null;
     window.scrollTo({ top: 0, behavior: 'auto' });
-    if (d.tab === 'Admin') {
-      refreshAuthAndAdmin();
-    } else {
-      render();
-    }
-    return;
-  }
-  if (d.authTab) {
-    state.authTab = d.authTab;
-    state.authError = '';
-    state.authInfo = '';
     render();
-    return;
-  }
-  if (d.authToggleSrv) {
-    state.authShowServerCfg = !state.authShowServerCfg;
-    render();
-    return;
-  }
-  if (d.authTestSrv) {
-    const targetUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim();
-    state.serverHealth = await checkPythonServerHealth(targetUrl);
-    render();
-    return;
-  }
-  if (d.authSaveSrv) {
-    const nextUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim().replace(/\/+$/, '');
-    const changed = nextUrl !== (state.prefs.authBackendUrl || '');
-    state.prefs.authBackendUrl = nextUrl;
-    state.prefs.authBackendLocalOnly = !nextUrl;
-    state.authDraftBackendUrl = nextUrl;
-    state.serverInviteCopied = '';
-    if (changed && state.authSession) {
-      await logoutAccount(state.authSession);
-      state.authSession = null;
-      state.tab = 'Home';
-    }
-    persist();
-    refreshAuthAndAdmin();
-    return;
-  }
-  if (d.authClearSrv) {
-    state.prefs.authBackendUrl = '';
-    state.prefs.authBackendLocalOnly = true;
-    state.authDraftBackendUrl = '';
-    state.serverHealth = null;
-    state.serverInviteCopied = '';
-    if (state.authSession?.backendUrl) {
-      await logoutAccount(state.authSession);
-      state.authSession = null;
-      state.tab = 'Home';
-    }
-    persist();
-    refreshAuthAndAdmin();
-    return;
-  }
-  if (d.authCopyInvite) {
-    const srvUrl = (state.prefs.authBackendUrl || '').trim();
-    if (srvUrl) {
-      const baseHref = window.location.href.split('?')[0].split('#')[0];
-      const inviteUrl = `${baseHref}?server=${encodeURIComponent(srvUrl)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(inviteUrl).catch(() => {});
-      }
-      state.serverInviteCopied = `Invite URL ready: ${inviteUrl}`;
-      render();
-    }
-    return;
-  }
-  if (d.authLogout) {
-    logoutAccount(state.authSession).then(() => {
-      state.authSession = null;
-      state.tab = 'Home';
-      state.authError = '';
-      state.authInfo = '';
-      refreshAuthAndAdmin();
-    });
-    return;
-  }
-  if (d.adminFilter) {
-    state.adminFilter = d.adminFilter;
-    render();
-    return;
-  }
-  if (d.adminRefresh) {
-    refreshAuthAndAdmin();
-    return;
-  }
-  if (d.adminDecide) {
-    const [userId, decision] = d.adminDecide.split(':');
-    decideUserApproval(state.authSession, { userId, decision })
-      .then(() => refreshAuthAndAdmin())
-      .catch((err) => {
-        state.adminError = err?.message || 'Unable to update user approval.';
-        render();
-      });
     return;
   }
   function openDigitalBookPage(docId, pageNum, openPdf = false) {
@@ -1764,6 +1516,7 @@ appRoot.addEventListener('click', async (e) => {
     state.tab = 'Library';
     state.libraryDocId = docId;
     state.libraryPage = safePage;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     if (openPdf !== null) state.libraryPdfOpen = Boolean(openPdf);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1798,15 +1551,27 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenDoc) {
     state.libraryDocId = d.libOpenDoc;
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!state.loadedBook || state.loadedBook.meta?.docId !== d.libOpenDoc) {
+      state.loadingBook = true;
+      render();
+      loadDigitalBook(d.libOpenDoc).then((res) => {
+        state.loadedBook = res;
+        state.loadingBook = false;
+        render();
+      });
+      return;
+    }
     render();
     return;
   }
   if (d.libCloseDoc) {
     state.libraryDocId = null;
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     render();
@@ -1815,6 +1580,16 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenPage) {
     const [docId, pStr] = d.libOpenPage.split(':');
     if (docId) openDigitalBookPage(docId, pStr, state.libraryPdfOpen ? true : false);
+    return;
+  }
+  if (d.libOpenConcept) {
+    state.libraryConceptId = d.libOpenConcept;
+    render();
+    return;
+  }
+  if (d.libCloseConcept) {
+    state.libraryConceptId = null;
+    render();
     return;
   }
   if (d.libOpenPdf) {
@@ -1834,6 +1609,7 @@ appRoot.addEventListener('click', async (e) => {
   }
   if (d.libCloseReader) {
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     render();
     return;
@@ -2197,21 +1973,3 @@ appRoot.addEventListener('click', async (e) => {
 });
 
 render();
-(async () => {
-  const paramServer = parseServerParamFromLocation();
-  if (paramServer && paramServer !== (state.prefs.authBackendUrl || '')) {
-    state.prefs.authBackendUrl = paramServer;
-    state.prefs.authBackendLocalOnly = false;
-    state.authDraftBackendUrl = paramServer;
-    persist();
-  }
-  if (state.authSession) {
-    if ((state.authSession.backendUrl || '') !== (state.prefs.authBackendUrl || '')) {
-      await logoutAccount(state.authSession);
-      state.authSession = null;
-    } else {
-      state.authSession = await verifyActiveSession(state.authSession);
-    }
-  }
-  await refreshAuthAndAdmin();
-})();

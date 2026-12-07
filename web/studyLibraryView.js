@@ -1,4 +1,5 @@
 import { DIGITAL_CATALOG } from '../src/data/digitalLibrary/catalog.js';
+import { groupPagesByConcept } from '../src/data/digitalLibrary/conceptSections.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -56,15 +57,47 @@ export function renderStudyLibrary(state, copy) {
   const selectedBookMeta = state.libraryDocId
     ? DIGITAL_CATALOG.books.find((b) => b.docId === state.libraryDocId) || null
     : null;
+  const loadedBook = state.loadedBook?.meta?.docId === selectedBookMeta?.docId ? state.loadedBook : null;
+  const conceptSections = loadedBook ? groupPagesByConcept(loadedBook.pages) : [];
+  const selectedConcept = conceptSections.find((section) => section.id === state.libraryConceptId) || null;
+
+  if (selectedBookMeta && selectedConcept) {
+    return `
+      <div style="margin-bottom:10px;">
+        <button type="button" class="pill" data-lib-close-concept="1">← ${isTe ? 'భావనల వారీ విషయసూచిక' : 'Concept-wise Contents'}</button>
+      </div>
+      <article class="card lib-book-cover">
+        <div class="topic-area">${isTe ? 'భావనల వారీ పాఠ్యం' : 'CONCEPT-WISE TEXT'} · ${isTe ? 'పేజీలు' : 'PAGES'} ${selectedConcept.startPage}–${selectedConcept.endPage}</div>
+        <h2 class="h2" style="margin-top:8px;">${esc(selectedConcept.title)}</h2>
+        <p class="field-line">${selectedConcept.pages.length} ${isTe ? 'మూల PDF పేజీలు; అసలు పాఠ్యం, సమీక్ష గుర్తులు అలాగే ఉంటాయి.' : 'source PDF page(s); original wording and review flags are retained.'}</p>
+        <a class="pill active" style="text-decoration:none;" href="${esc(getOriginalPdfHref(selectedBookMeta.filename, selectedConcept.startPage))}" target="_blank" rel="noopener noreferrer">
+          ${isTe ? 'మూల PDF తెరవండి · పేజీ' : 'Open source PDF at page'} ${selectedConcept.startPage} ↗
+        </a>
+      </article>
+      ${selectedConcept.pages
+        .map(
+          (page) => `
+            <article class="card">
+              <div class="row-between">
+                <div class="topic-area">${isTe ? 'PDF పేజీ' : 'PDF PAGE'} ${page.page} · ${esc(page.reviewStatus)}</div>
+                <a class="pill" style="text-decoration:none;" href="${esc(getOriginalPdfHref(selectedBookMeta.filename, page.page))}" target="_blank" rel="noopener noreferrer">
+                  ${isTe ? 'మూల PDF పేజీ' : 'Source PDF p.'}${page.page} ↗
+                </a>
+              </div>
+              <h3 class="topic-title" style="margin-top:6px;">${esc(page.heading)}</h3>
+              ${renderFormattedPageText(page.text)}
+            </article>
+          `
+        )
+        .join('')}
+    `;
+  }
 
   // ------------------------------------------------------------------
   // VIEW 3: NDLI FULL-BOOK PAGE READER & IN-BOOK FULL-TEXT SEARCH
   // ------------------------------------------------------------------
   if (selectedBookMeta && state.libraryPage) {
-    const book =
-      state.loadedBook && state.loadedBook.meta?.docId === selectedBookMeta.docId
-        ? state.loadedBook
-        : null;
+    const book = loadedBook;
     const totalPages = book ? book.pages.length : selectedBookMeta.totalPages || 1;
     const curPageNum = Math.min(totalPages, Math.max(1, Number(state.libraryPage) || 1));
     const pageObj = book ? book.pages[curPageNum - 1] : null;
@@ -177,7 +210,7 @@ export function renderStudyLibrary(state, copy) {
                 title="${esc(selectedBookMeta.title)} (Original PDF)"
               ></iframe>
               <p class="field-line" style="margin-top:8px; margin-bottom:0;">
-                Source file: <code>pdfs/${esc(selectedBookMeta.filename)}</code>. If your mobile browser does not render inline PDF frames, tap <strong>Open Fullscreen PDF ↗</strong>.
+                Source PDF: <code>pdfs/${esc(selectedBookMeta.filename)}</code>. If your mobile browser does not render inline PDF frames, tap <strong>Open Fullscreen PDF ↗</strong>.
               </p>
             </article>
           `
@@ -309,6 +342,29 @@ export function renderStudyLibrary(state, copy) {
           </a>
         </div>
       </article>
+
+      <div class="section-head"><h3 class="h2">${isTe ? 'భావనల వారీ పాఠ్యం' : 'Concept-wise Text'} (${conceptSections.length})</h3></div>
+      ${
+        state.loadingBook
+          ? `<article class="card"><p class="field-line">${isTe ? 'భావనల వారీ పాఠ్యాన్ని లోడ్ చేస్తోంది…' : 'Loading extracted text concepts…'}</p></article>`
+          : conceptSections.length
+            ? conceptSections
+                .map(
+                  (section) => `
+                    <article class="card row-between">
+                      <div style="flex:1; padding-right:10px;">
+                        <div class="topic-area">${isTe ? 'PDF పేజీలు' : 'PDF PAGES'} ${section.startPage}–${section.endPage} · ${section.pages.length} ${isTe ? 'పేజీలు' : 'PAGE(S)'}</div>
+                        <div class="topic-title" style="margin-top:4px;">${esc(section.title)}</div>
+                      </div>
+                      <button type="button" class="pill active" data-lib-open-concept="${esc(section.id)}">
+                        ${isTe ? 'భావన పాఠ్యం చదవండి →' : 'Read concept text →'}
+                      </button>
+                    </article>
+                  `
+                )
+                .join('')
+            : `<article class="card"><p class="field-line">${isTe ? 'ఈ PDF కోసం పాఠ్య భావనలు అందుబాటులో లేవు.' : 'Extracted concept text is not available for this PDF.'}</p></article>`
+      }
 
       <div class="section-head"><h3 class="h2">Table of Contents (${toc.length} Sections)</h3></div>
       ${toc
