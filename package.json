@@ -11,8 +11,12 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
+    "@config-plugins/react-native-blob-util": "14.0.2",
+    "@config-plugins/react-native-pdf": "14.0.2",
     "expo": "~58.0.0",
     "react": "19.3.0",
+    "react-native-blob-util": "1.2.0",
+    "react-native-pdf": "7.0.5",
     "react-dom": "19.3.0",
     "react-native": "0.88.0",
     "react-native-web": "~0.21.4"

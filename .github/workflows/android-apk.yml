@@ -37,6 +37,13 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Verify web app bundles and standalone JS parses
+        run: |
+          npm run build:web
+          node --input-type=module --check < web/app.js
+          node --input-type=module --check < web/studyLibraryView.js
+          node --input-type=module --check < src/data/pyqConcepts.js
+
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean --non-interactive
 
@@ -47,6 +54,13 @@ jobs:
       - name: Verify JavaScript bundle is packaged
         working-directory: android
         run: unzip -l app/build/outputs/apk/release/app-release.apk | grep -q 'assets/index.android.bundle'
+
+      - name: Verify all offline PDF assets are packaged
+        working-directory: android
+        run: |
+          pdf_count=$(unzip -Z1 app/build/outputs/apk/release/app-release.apk | grep -Eic '\.pdf$' || true)
+          echo "Packaged PDF assets: ${pdf_count}"
+          test "${pdf_count}" -eq 30
 
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4

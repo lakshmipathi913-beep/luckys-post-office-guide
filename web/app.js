@@ -28,7 +28,6 @@ import {
   TDS_AND_NEFT_SUMMARY,
 } from '../src/data/schemes.js';
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
-import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=20261207c';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -37,6 +36,7 @@ import {
   saveAppState,
 } from '../src/utils/storage.js?v=20261207j';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207h';
+import { sortPyqsBySubjectAndConcept } from '../src/data/pyqConcepts.js';
 import {
   renderDailyUpdatesDigest,
   renderPaper2RubricCard,
@@ -87,11 +87,7 @@ const state = {
   libFacetLang: 'all',
   libraryDocId: null,
   libraryPage: null,
-  libraryConceptId: null,
-  libraryBookSearch: '',
   libraryPdfOpen: false,
-  loadedBook: null,
-  loadingBook: false,
 };
 
 const BASE_NAV = [
@@ -1100,11 +1096,17 @@ function renderScenarios(copy) {
       }
       return true;
     });
+    const arrangedPyqs = sortPyqsBySubjectAndConcept(filteredPyqs);
 
-    const totalPages = Math.max(1, Math.ceil(filteredPyqs.length / MCQ_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(arrangedPyqs.length / MCQ_PAGE_SIZE));
     const curPage = Math.min(state.pyqPage, totalPages);
     const startIdx = (curPage - 1) * MCQ_PAGE_SIZE;
-    const pagedPyqs = filteredPyqs.slice(startIdx, startIdx + MCQ_PAGE_SIZE);
+    const pagedPyqs = arrangedPyqs.slice(startIdx, startIdx + MCQ_PAGE_SIZE);
+    const pagedPyqHtml = pagedPyqs.map((qz, idx) => {
+      const previous = pagedPyqs[idx - 1];
+      const showHeading = !previous || previous.subject !== qz.subject || previous.concept !== qz.concept;
+      return `${showHeading ? `<div class="pyq-group-heading"><strong>${esc(qz.subject)}</strong><span>${esc(qz.concept || 'Other Topics')}</span></div>` : ''}${renderMcqCard(qz, startIdx + idx, isTe)}`;
+    }).join('');
     const pagerHtml = renderPagerHtml(filteredPyqs.length, curPage, totalPages, startIdx, 'pyq-page');
 
     bodyHtml = `
@@ -1169,7 +1171,7 @@ function renderScenarios(copy) {
       ${pagerHtml}
       ${
         pagedPyqs.length
-          ? pagedPyqs.map((qz, idx) => renderMcqCard(qz, startIdx + idx, isTe)).join('')
+          ? pagedPyqHtml
           : '<p class="subtitle">No PYQs match the active search or filters.</p>'
       }
       ${pagerHtml}
@@ -1468,16 +1470,6 @@ appRoot.addEventListener('input', (e) => {
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
     }
   }
-  if (e.target && e.target.id === 'lib-book-search') {
-    const pos = e.target.selectionStart;
-    state.libraryBookSearch = e.target.value;
-    render();
-    const el = document.getElementById('lib-book-search');
-    if (el) {
-      el.focus();
-      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
-    }
-  }
   if (e.target && e.target.dataset && e.target.dataset.p2Text) {
     const spId = e.target.dataset.p2Text;
     if (!state.progress.paper2Work) state.progress.paper2Work = {};
@@ -1516,21 +1508,9 @@ appRoot.addEventListener('click', async (e) => {
     state.tab = 'Library';
     state.libraryDocId = docId;
     state.libraryPage = safePage;
-    state.libraryConceptId = null;
-    state.libraryBookSearch = '';
     if (openPdf !== null) state.libraryPdfOpen = Boolean(openPdf);
     window.scrollTo({ top: 0, behavior: 'auto' });
-    if (state.loadedBook && state.loadedBook.meta?.docId === docId) {
-      render();
-      return;
-    }
-    state.loadingBook = true;
     render();
-    loadDigitalBook(docId).then((res) => {
-      state.loadedBook = res;
-      state.loadingBook = false;
-      render();
-    });
   }
 
   if (d.libFilter) {
@@ -1551,45 +1531,21 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenDoc) {
     state.libraryDocId = d.libOpenDoc;
     state.libraryPage = null;
-    state.libraryConceptId = null;
-    state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
-    if (!state.loadedBook || state.loadedBook.meta?.docId !== d.libOpenDoc) {
-      state.loadingBook = true;
-      render();
-      loadDigitalBook(d.libOpenDoc).then((res) => {
-        state.loadedBook = res;
-        state.loadingBook = false;
-        render();
-      });
-      return;
-    }
     render();
     return;
   }
   if (d.libCloseDoc) {
     state.libraryDocId = null;
     state.libraryPage = null;
-    state.libraryConceptId = null;
-    state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     render();
     return;
   }
   if (d.libOpenPage) {
     const [docId, pStr] = d.libOpenPage.split(':');
-    if (docId) openDigitalBookPage(docId, pStr, state.libraryPdfOpen ? true : false);
-    return;
-  }
-  if (d.libOpenConcept) {
-    state.libraryConceptId = d.libOpenConcept;
-    render();
-    return;
-  }
-  if (d.libCloseConcept) {
-    state.libraryConceptId = null;
-    render();
+    if (docId) openDigitalBookPage(docId, pStr, true);
     return;
   }
   if (d.libOpenPdf) {
@@ -1597,25 +1553,8 @@ appRoot.addEventListener('click', async (e) => {
     if (docId) openDigitalBookPage(docId, pStr || 1, true);
     return;
   }
-  if (d.libTogglePdf) {
-    state.libraryPdfOpen = !state.libraryPdfOpen;
-    render();
-    return;
-  }
-  if (d.libGoto) {
-    const inp = document.getElementById('lib-goto-page');
-    openDigitalBookPage(d.libGoto, inp ? inp.value : 1);
-    return;
-  }
-  if (d.libCloseReader) {
-    state.libraryPage = null;
-    state.libraryConceptId = null;
-    state.libraryBookSearch = '';
-    render();
-    return;
-  }
-  if (d.libClearBookSearch) {
-    state.libraryBookSearch = '';
+  if (d.libClosePdf) {
+    state.libraryPdfOpen = false;
     render();
     return;
   }
@@ -1652,7 +1591,7 @@ appRoot.addEventListener('click', async (e) => {
     const parts = d.openSourcePage.split(':');
     const docId = parts[0];
     const pageNum = Math.max(1, Number(parts[parts.length - 1]) || 1);
-    if (docId) openDigitalBookPage(docId, pageNum);
+    if (docId) openDigitalBookPage(docId, pageNum, true);
     return;
   }
   if (d.goLearn) {
