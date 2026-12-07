@@ -29,7 +29,9 @@ The app is public and does not require user accounts. Study progress is stored l
 
 ## Android APK
 
-The GitHub Actions workflow builds a debug APK whenever code is pushed to `main`. Open the repository's **Actions → Android APK** run and download the `luckys-post-office-guide-android-apk` artifact. This is an installable debug build for testing; Google Play distribution requires a separately signed release build.
+Download the [Android debug APK](https://github.com/lakshmipathi913-beep/luckys-post-office-guide/releases/download/android-debug-2026-12-07/app-debug.apk) (143.7 MB). SHA-256: `a05c029836de532fd4f7d1061723caef948c89c4d605761a60d6d43b85ee39e9`. This installable build is for testing; Google Play distribution requires a separately signed release build.
+
+The GitHub Actions workflow rebuilds the APK whenever code is pushed to `main`. The same build is available under **Actions → Android APK** as the `luckys-post-office-guide-android-apk` artifact.
 
 ## License & Disclaimer
 Licensed under the [MIT License](./LICENSE).  
