@@ -12,7 +12,6 @@ export const STRINGS = {
       Learn: 'Learn',
       Scenarios: 'Practice',
       Sources: 'Sources',
-      Admin: 'Admin',
     },
     home: {
       eyebrow: 'SAVINGS · PLI · ACTS · MANUALS · GDS→PA · PA→IP',
@@ -101,7 +100,6 @@ export const STRINGS = {
       Learn: 'అధ్యయనం',
       Scenarios: 'అభ్యాసం',
       Sources: 'మూలాలు',
-      Admin: 'అడ్మిన్',
     },
     home: {
       eyebrow: 'పొదుపు · PLI · చట్టాలు · మాన్యువల్స్ · GDS→PA · PA→IP',

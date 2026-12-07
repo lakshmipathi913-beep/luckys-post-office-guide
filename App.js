@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
 import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
-import { AdminApprovals, AuthGate } from './src/components/AuthGate';
 import { ManualReader } from './src/components/ManualReader';
 import { QuizDesk } from './src/components/QuizDesk';
 import { StudyLibrary } from './src/components/StudyLibrary';
@@ -47,7 +46,6 @@ import {
 } from './src/data/schemes';
 import { WORKFLOW_DIAGRAMS } from './src/data/workflows';
 import { STUDY_SUBJECTS, computeStudyStreak, getTodayKey } from './src/data/studyJourney';
-import { loadSavedSession, logoutAccount, verifyActiveSession } from './src/utils/authClient';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -72,7 +70,6 @@ export default function App() {
   const initialState = useMemo(() => loadAppState(), []);
   const [prefs, setPrefs] = useState(initialState.prefs);
   const [progress, setProgress] = useState(initialState.progress);
-  const [session, setSession] = useState(() => loadSavedSession());
   const [tab, setTab] = useState('Home');
   const [learnMode, setLearnMode] = useState('topics'); // topics | schemes | flows | manual
   const [selectedTopic, setSelectedTopic] = useState(null);
@@ -84,23 +81,6 @@ export default function App() {
   useEffect(() => {
     saveAppState({ prefs, progress });
   }, [prefs, progress]);
-
-  useEffect(() => {
-    const cur = loadSavedSession();
-    if (cur) {
-      verifyActiveSession(cur).then((valid) => {
-        setSession(valid);
-      });
-    }
-  }, []);
-
-  const navItems = useMemo(
-    () =>
-      session?.user?.role === 'admin'
-        ? [...BASE_NAV, { key: 'Admin', icon: '🛡' }]
-        : BASE_NAV,
-    [session]
-  );
 
   const theme = useMemo(() => buildTheme(prefs), [prefs]);
   const copy = useMemo(() => t(prefs.lang), [prefs.lang]);
@@ -1063,22 +1043,6 @@ export default function App() {
             {copy.langToggleLabel}
           </Text>
         </TouchableOpacity>
-        {session ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Sign out"
-            onPress={async () => {
-              await logoutAccount(session);
-              setSession(null);
-              setTab('Home');
-            }}
-            style={[styles.langBtn, { borderColor: theme.border, backgroundColor: theme.surfaceAlt, marginLeft: 6 }]}
-          >
-            <Text style={[styles.topRight, { color: theme.primaryBright, fontSize: 10 * Math.min(s, 1.1) }]}>
-              @{session.user.username} · Out
-            </Text>
-          </TouchableOpacity>
-        ) : null}
       </View>
 
       <ScrollView
@@ -1088,18 +1052,7 @@ export default function App() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        {!session ? (
-          <AuthGate
-            backendUrl={prefs.authBackendUrl || ''}
-            lang={prefs.lang}
-            onChangeBackendUrl={(url) => updatePrefs({ authBackendUrl: url })}
-            onAuthenticated={(sess) => {
-              setSession(sess);
-              setTab(sess?.user?.role === 'admin' ? 'Admin' : 'Home');
-            }}
-            theme={theme}
-          />
-        ) : tab === 'Home' ? (
+        {tab === 'Home' ? (
           renderHome()
         ) : tab === 'Library' ? (
           renderLibrary()
@@ -1107,21 +1060,18 @@ export default function App() {
           renderLearn()
         ) : tab === 'Scenarios' ? (
           renderScenarios()
-        ) : tab === 'Admin' && session.user.role === 'admin' ? (
-          <AdminApprovals session={session} theme={theme} />
         ) : (
           renderSources()
         )}
       </ScrollView>
 
-      {session ? (
-        <View
-          style={[
-            styles.nav,
-            { backgroundColor: theme.surface, borderTopColor: theme.border },
-          ]}
-        >
-          {navItems.map((item) => {
+      <View
+        style={[
+          styles.nav,
+          { backgroundColor: theme.surface, borderTopColor: theme.border },
+        ]}
+      >
+        {BASE_NAV.map((item) => {
           const selected = tab === item.key;
           return (
             <TouchableOpacity
@@ -1158,8 +1108,7 @@ export default function App() {
             </TouchableOpacity>
           );
         })}
-        </View>
-      ) : null}
+      </View>
     </SafeAreaView>
   );
 }

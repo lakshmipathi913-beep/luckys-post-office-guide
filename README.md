@@ -11,9 +11,7 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 ---
 
 ## Core Features
-- **SuperKalam-Style Learner Accounts, Cloud Login & Admin Portal:**
-  - **Create Free Account & Instant Access:** Learners/aspirants create an account (`Full Name`, `Username`, optional `Email`, `Exam Goal`, `Postal Circle`, `Password`) and sign straight into the full study workspace with Bearer sessions backed by Cloudflare Workers + D1 (`server/cloudflare-worker.js`). Sign in anytime using **Username or Email**.
-  - **Optional Admin Approval Mode:** Administrators (provisioned privately via Cloudflare Worker secrets `ADMIN_USERNAME` / `ADMIN_PASSWORD`) can view all learners, revoke/restore access in the **Admin** console, or set `REQUIRE_ADMIN_APPROVAL="1"` on the Worker / Python server to require pre-login Admin approval.
+- **Open Study Access:** No account or login is required. Study progress is saved locally in the browser or device.
   - **Study Modules, Mind-Map Snapshots, Daily 10-MCQ Drill, Mistake Book & Paper-II Rubric:** Subject → Unit → Concept Snapshot + Mind-Map Recall learning journey across 5 Postal subjects, Today's 10-MCQ Drill, Mistake Book, Saved MCQs, Subject-wise Accuracy Analytics, and interactive Noting/Drafting/Rule-14 self-evaluation rubric.
 - **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
   - PDF-only source library modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 PDFs (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), concept-wise text grouped by chapter with original PDF page links, clickable Table of Contents, page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
@@ -25,15 +23,9 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ---
 
-## Shared Authentication on Cloudflare
+## Local Study Progress
 
-GitHub Pages serves static files. Shared sign-in and admin approvals use the Cloudflare Worker in [`server/cloudflare-worker.js`](./server/cloudflare-worker.js) with D1 (SQLite). The Worker config and database migration are in [`server/wrangler.toml`](./server/wrangler.toml) and [`server/migrations`](./server/migrations).
-
-Before first use, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` as **Worker secrets** in the Cloudflare dashboard. Use a unique username and a strong password of at least 8 characters; do not commit or share the values. The first health/bootstrap-status request creates the Admin from those secrets. Public Admin bootstrap is disabled. Local browser accounts remain browser-specific and are not suitable for shared production access.
-
-The live Worker URL is `https://luckys-post-office-guide-auth.lakshmipathi913-beep.workers.dev`; it is configured as the app's default auth server in [`serverConfig.js`](./src/config/serverConfig.js). You can also enter an HTTPS server URL in **Sources → Settings**, then select **Test Health** and **Connect Server**. GitHub Pages itself cannot run Python or store SQLite data; the attached deployment guide describes Render, while this repository's shared backend uses Cloudflare Workers + D1.
-
-For local development with the Python server, run `python scripts/create_admin.py` and then `python server/auth_server.py`.
+The app is public and does not require user accounts. Study progress is stored locally in the browser or device and is not synchronized between devices.
 
 ## Android APK
 

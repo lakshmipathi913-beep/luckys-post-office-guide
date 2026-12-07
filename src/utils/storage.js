@@ -2,9 +2,8 @@
 // Works seamlessly in React Native (in-memory session fallback when native storage
 // isn't bundled) and Web/PWA (localStorage), without adding native module crashes.
 
-import { DEFAULT_AUTH_BACKEND_URL } from '../config/serverConfig.js';
-
 const STORAGE_KEY = 'luckys_post_office_guide_state_v1';
+const LEGACY_AUTH_SESSION_KEY = 'luckys_po_guide_session_v1';
 
 export const OFFLINE_BUNDLE_META = {
   appTitle: "Lucky's Post Office Guide",
@@ -22,8 +21,6 @@ export const DEFAULT_PREFS = {
   lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
-  authBackendUrl: DEFAULT_AUTH_BACKEND_URL || '', // Shared auth API URL
-  authBackendLocalOnly: false,
 };
 
 export const DEFAULT_PROGRESS = {
@@ -58,30 +55,36 @@ function getWebStorage() {
 }
 
 export function loadAppState() {
+  const store = getWebStorage();
+  if (store) {
+    try {
+      store.removeItem(LEGACY_AUTH_SESSION_KEY);
+    } catch {
+      // Ignore restricted storage access.
+    }
+  }
+
   const fallback = {
     prefs: { ...DEFAULT_PREFS },
     progress: { ...DEFAULT_PROGRESS },
     persistedBackend: getWebStorage() ? 'localStorage' : 'session-memory',
   };
 
-  const store = getWebStorage();
   try {
     const raw = store ? store.getItem(STORAGE_KEY) : memoryMirror;
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
+    const storedPrefs = parsed.prefs || {};
+    const hadLegacyAuthSettings =
+      Object.prototype.hasOwnProperty.call(storedPrefs, 'authBackendUrl') ||
+      Object.prototype.hasOwnProperty.call(storedPrefs, 'authBackendLocalOnly') ||
+      Object.prototype.hasOwnProperty.call(storedPrefs, 'ragBackendUrl');
     const parsedPrefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
-    if (!parsedPrefs.authBackendUrl && parsedPrefs.ragBackendUrl) {
-      parsedPrefs.authBackendUrl = parsedPrefs.ragBackendUrl;
-    }
+    delete parsedPrefs.authBackendUrl;
+    delete parsedPrefs.authBackendLocalOnly;
     delete parsedPrefs.ragBackendUrl;
-    if (
-      !Object.prototype.hasOwnProperty.call(parsed.prefs || {}, 'authBackendLocalOnly') &&
-      !parsedPrefs.authBackendUrl
-    ) {
-      parsedPrefs.authBackendUrl = DEFAULT_AUTH_BACKEND_URL || '';
-    }
     const normalizedLang = parsedPrefs.lang === 'te' ? 'te' : 'en';
-    return {
+    const normalizedState = {
       prefs: {
         ...parsedPrefs,
         lang: normalizedLang,
@@ -102,6 +105,8 @@ export function loadAppState() {
       },
       persistedBackend: store ? 'localStorage' : 'session-memory',
     };
+    if (store && hadLegacyAuthSettings) saveAppState(normalizedState);
+    return normalizedState;
   } catch {
     return fallback;
   }
