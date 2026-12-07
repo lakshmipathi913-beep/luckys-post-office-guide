@@ -100,36 +100,36 @@ export function renderAuthGate(state, copy) {
 
   return `
     <div class="section-head">
-      <div class="eyebrow">ACCESS CONTROL · ADMIN &amp; STAFF PORTAL</div>
+      <div class="eyebrow">PERSONAL STUDY &amp; EXAM COMPANION · EN ⇄ తెలుగు</div>
       <h2 class="h2">${esc(copy.brandTitle)}</h2>
       <p class="subtitle">${
         isTe
-          ? 'పోస్టల్ సిబ్బంది లాగిన్, కొత్త ఖాతా అభ్యర్థన మరియు అడ్మిన్ ఆమోద ప్యానెల్.'
-          : 'Sign in with an approved staff account, submit a new user request, or sign in as Admin to approve pending users.'
+          ? '30 పూర్తి డిజిటల్ పుస్తకాలు · 5 అధ్యయన మాడ్యూల్స్ · 9,482+ PYQs · డైలీ డ్రిల్ &amp; మిస్టేక్ బుక్ — కొత్త ఖాతా తెరిచి వెంటనే చదువు ప్రారంభించండి.'
+          : '30 Full-Text Digital Books · 5 Structured Study Subjects · 9,482+ MCQs & PYQs · Daily Targets & Analytics — Sign in or create a free learner account to start immediately.'
       }</p>
     </div>
 
     <div class="notice ${isServer ? '' : 'warn'}">
-      <div class="notice-label">${isServer ? 'PRODUCTION SERVER AUTH ACTIVE' : 'OPEN-SOURCE LOCAL BROWSER SANDBOX AUTH'}</div>
+      <div class="notice-label">${isServer ? 'LIVE CLOUDFLARE D1 AUTH CONNECTED' : 'LOCAL BROWSER SANDBOX AUTH'}</div>
       <div class="notice-body">${
         isServer
-          ? `Connected to ${esc(state.prefs.authBackendUrl)}. User registrations stay pending until Admin approves them on the server.`
-          : 'Local sandbox auth is active. Create the first Admin account from the Admin Login tab to approve pending staff sign-ups. Connect the Python server below for shared multi-device accounts.'
+          ? `Shared user accounts active on <code>${esc(state.prefs.authBackendUrl)}</code>. ${bootstrap.selfSignupEnabled === false ? 'New registrations require Admin approval.' : 'Sign up or log in below to enter your study workspace immediately.'}`
+          : 'Local sandbox auth active. Create a learner account or sign in to start studying right away.'
       }</div>
     </div>
 
     <div class="pill-row">
       <button type="button" class="pill ${authTab === 'user-login' ? 'active' : ''}" data-auth-tab="user-login">
-        ${isTe ? 'సిబ్బంది లాగిన్' : 'Staff User Login'}
+        ${isTe ? 'అభ్యర్థి లాగిన్' : 'Learner Sign In'}
       </button>
       <button type="button" class="pill ${authTab === 'register' ? 'active' : ''}" data-auth-tab="register">
-        ${isTe ? 'కొత్త ఖాతా అభ్యర్థన' : 'User Sign-Up'}
+        ${isTe ? 'కొత్త ఖాతా ప్రారంభించండి' : 'Create Free Account'}
       </button>
       <button type="button" class="pill ${authTab === 'admin-login' ? 'active' : ''}" data-auth-tab="admin-login">
         ${
           !bootstrap.adminExists && canBootstrap
             ? (isTe ? 'మొదటి అడ్మిన్ సెటప్' : 'Claim First Admin')
-            : `Admin Login${bootstrap.pendingCount ? ` (${bootstrap.pendingCount})` : ''}`
+            : `Admin Portal${bootstrap.pendingCount ? ` (${bootstrap.pendingCount})` : ''}`
         }
       </button>
     </div>
@@ -138,10 +138,10 @@ export function renderAuthGate(state, copy) {
       <h3 class="topic-title" style="margin-bottom:10px;">
         ${
           authTab === 'register'
-            ? 'Request Staff Account (Admin Approval Required)'
+            ? (isTe ? 'ఉచిత అభ్యర్థి ఖాతా తెరవండి' : 'Create Learner Account & Start Studying')
             : authTab === 'admin-login'
               ? (!bootstrap.adminExists && canBootstrap ? 'Initialize First Admin Account' : 'Administrator Sign In')
-              : 'Staff User Sign In'
+              : (isTe ? 'మీ ఖాతాలోకి లాగిన్ అవ్వండి' : 'Learner Sign In')
         }
       </h3>
 
@@ -151,13 +151,13 @@ export function renderAuthGate(state, copy) {
             ? `<input id="auth-fullname" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authFullName || '')}" placeholder="${authTab === 'admin-login' ? 'Admin Full Name (e.g. Division Admin)' : 'Full Name'}" required />`
             : ''
         }
-        <input id="auth-username" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authUsername || '')}" placeholder="Username / Employee ID (min 3 chars)" autocomplete="username" required />
+        <input id="auth-username" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authUsername || '')}" placeholder="${authTab === 'register' ? 'Choose Username / Employee ID (min 3 chars)' : 'Username, Email, or Employee ID'}" autocomplete="username" required />
         ${
           authTab === 'register'
             ? `
-              <input id="auth-email" type="email" class="search-box" style="margin-bottom:0;" value="${esc(state.authEmail || '')}" placeholder="Email (optional)" />
+              <input id="auth-email" type="email" class="search-box" style="margin-bottom:0;" value="${esc(state.authEmail || '')}" placeholder="Email (optional — can also be used to sign in)" />
               <input id="auth-circle" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authCircle || 'Andhra Pradesh')}" placeholder="Postal Circle / Division" />
-              <input id="auth-designation" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authDesignation || 'Postal Assistant (PA/SA)')}" placeholder="Designation (GDS / MTS / Postman / PA / IP)" />
+              <input id="auth-designation" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authDesignation || 'Postal Assistant (PA/SA) · GDS→PA')}" placeholder="Exam Goal / Role (GDS→PA, PA→IP, POSB Counter, BPM)" />
             `
             : ''
         }
@@ -165,7 +165,7 @@ export function renderAuthGate(state, copy) {
 
         ${
           adminSetupBlocked && authTab === 'admin-login'
-            ? '<div class="notice warn" style="margin:0;"><div class="notice-body">No Admin account is provisioned. The server operator must set the initial Admin credentials privately in the server configuration.</div></div>'
+            ? '<div class="notice warn" style="margin:0;"><div class="notice-body">No Admin account is provisioned yet. Configure ADMIN_USERNAME and ADMIN_PASSWORD secrets in the Cloudflare Worker dashboard.</div></div>'
             : ''
         }
         ${
@@ -184,10 +184,10 @@ export function renderAuthGate(state, copy) {
             state.authLoading
               ? 'Processing...'
               : authTab === 'register'
-                ? 'Submit Sign-Up Request →'
+                ? 'Create Account & Start Studying →'
                 : authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap
                   ? 'Create Admin & Enter →'
-                  : 'Sign In →'
+                  : 'Sign In to Study →'
           }
         </button>
       </form>

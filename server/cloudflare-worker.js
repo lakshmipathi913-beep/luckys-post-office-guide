@@ -153,9 +153,23 @@ async function readJson(request) {
   }
 }
 
-async function createUser(env, { username, fullName, email = '', circle = '', designation = 'Postal Assistant', password, role = 'user' }) {
+async function createUser(
+  env,
+  {
+    username,
+    fullName,
+    email = '',
+    circle = '',
+    designation = 'Postal Assistant (PA/SA)',
+    password,
+    role = 'user',
+    status = 'approved',
+    reviewedBy = 'self-signup',
+  }
+) {
   const cleanUsername = String(username || '').trim().toLowerCase();
   const cleanName = String(fullName || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
   if (cleanUsername.length < 3) throw new Error('Username must be at least 3 characters.');
   if (cleanName.length < 2) throw new Error('Full name is required.');
   if (String(password || '').length < 8) throw new Error('Password must be at least 8 characters.');
@@ -164,19 +178,21 @@ async function createUser(env, { username, fullName, email = '', circle = '', de
   const passwordHash = await hashPassword(password, salt);
   const id = `usr-${randomHex(8)}`;
   const createdAt = isoNow();
+  const reviewedAt = status === 'approved' ? createdAt : null;
+  const revBy = status === 'approved' ? reviewedBy : null;
   try {
     await env.DB.prepare(
       `INSERT INTO users
         (id, username, full_name, email, circle, designation, role, status,
          password_salt, password_hash, created_at, reviewed_at, reviewed_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, NULL, NULL)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(id, cleanUsername, cleanName, String(email || '').trim(), String(circle || 'All India').trim(),
-        String(designation || 'Postal Assistant').trim(), role, salt, passwordHash, createdAt)
+      .bind(id, cleanUsername, cleanName, cleanEmail, String(circle || 'All India').trim(),
+        String(designation || 'Postal Assistant (PA/SA)').trim(), role, status, salt, passwordHash, createdAt, reviewedAt, revBy)
       .run();
   } catch (error) {
     if (String(error?.message || '').includes('UNIQUE constraint failed: users.username')) {
-      throw new Error('Username already exists.');
+      throw new Error('Username already exists. Please sign in instead.');
     }
     throw error;
   }
@@ -219,7 +235,12 @@ async function handle(request, env) {
         serverTime: isoNow(),
       });
     }
-    return response(request, env, { ...counts, allowBootstrap: false, mode: 'server' });
+    return response(request, env, {
+      ...counts,
+      allowBootstrap: false,
+      selfSignupEnabled: String(env.REQUIRE_ADMIN_APPROVAL || '0') !== '1',
+      mode: 'server',
+    });
   }
 
   if (method === 'GET' && path === '/api/auth/me') {
@@ -257,7 +278,24 @@ async function handle(request, env) {
 
   if (path === '/api/auth/register') {
     try {
-      const user = await createUser(env, { ...body, role: 'user' });
+      const requireApproval = String(env.REQUIRE_ADMIN_APPROVAL || '0') === '1';
+      const initialStatus = requireApproval ? 'pending' : 'approved';
+      const user = await createUser(env, {
+        ...body,
+        role: 'user',
+        status: initialStatus,
+        reviewedBy: requireApproval ? null : 'self-signup',
+      });
+      if (initialStatus === 'approved') {
+        const token = await issueSession(env, user.id);
+        return response(request, env, {
+          ok: true,
+          status: 'approved',
+          token,
+          user,
+          message: `Welcome, ${user.fullName}! Your learner account is active.`,
+        }, 201);
+      }
       return response(request, env, {
         ok: true,
         status: 'pending',
@@ -269,12 +307,14 @@ async function handle(request, env) {
   }
 
   if (path === '/api/auth/login') {
-    const username = String(body.username || '').trim().toLowerCase();
+    const identifier = String(body.username || '').trim().toLowerCase();
     const password = String(body.password || '');
-    if (!username || !password) return jsonError(request, env, 'Username and password are required.');
-    const row = await env.DB.prepare('SELECT * FROM users WHERE username = ?').bind(username).first();
+    if (!identifier || !password) return jsonError(request, env, 'Username or email and password are required.');
+    const row = await env.DB.prepare(
+      'SELECT * FROM users WHERE username = ? OR (email != "" AND LOWER(email) = ?) LIMIT 1'
+    ).bind(identifier, identifier).first();
     if (!row || !hashesMatch(await hashPassword(password, row.password_salt), row.password_hash)) {
-      return jsonError(request, env, 'Invalid username or password.', 401);
+      return jsonError(request, env, 'Invalid username/email or password.', 401);
     }
     if (body.expectedRole === 'admin' && row.role !== 'admin') {
       return jsonError(request, env, 'This account does not have Admin privileges.', 403);

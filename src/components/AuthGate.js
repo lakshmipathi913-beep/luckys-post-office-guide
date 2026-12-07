@@ -74,6 +74,10 @@ export function AuthGate({
           designation,
           password,
         });
+        if (res.autoLoggedIn && res.session) {
+          onAuthenticated(res.session);
+          return;
+        }
         setInfoMsg(res.message);
         setPassword('');
         await refreshStatus(backendUrl);
@@ -108,18 +112,18 @@ export function AuthGate({
         label={backendUrl ? 'PRODUCTION AUTH SERVER' : 'OPEN-SOURCE LOCAL SANDBOX AUTH'}
         text={
           backendUrl
-            ? `Connected to ${backendUrl}. Users require Admin sign-in approval before accessing Digital Books and MCQs.`
-            : 'Local sandbox auth is active. Create the first Admin account from the Admin Login tab to approve pending Staff Sign-Ups, or connect server/auth_server.py below.'
+            ? `Connected to ${backendUrl}. ${bootstrap.selfSignupEnabled === false ? 'New registrations await Admin approval.' : 'Create a learner account or sign in to start studying immediately.'}`
+            : 'Local sandbox auth is active. Create a learner account or sign in below to start studying.'
         }
         theme={theme}
       />
 
       <View style={styles.pillRow}>
         <Pill active={authTab === 'user-login'} onPress={() => { setAuthTab('user-login'); setErrorMsg(''); setInfoMsg(''); }} theme={theme}>
-          {isTe ? 'సిబ్బంది లాగిన్' : 'Staff User Login'}
+          {isTe ? 'అభ్యర్థి లాగిన్' : 'Learner Sign In'}
         </Pill>
         <Pill active={authTab === 'register'} onPress={() => { setAuthTab('register'); setErrorMsg(''); setInfoMsg(''); }} theme={theme}>
-          {isTe ? 'కొత్త ఖాతా అభ్యర్థన' : 'User Sign-Up'}
+          {isTe ? 'కొత్త ఖాతా తెరవండి' : 'Create Free Account'}
         </Pill>
         <Pill active={authTab === 'admin-login'} onPress={() => { setAuthTab('admin-login'); setErrorMsg(''); setInfoMsg(''); }} theme={theme}>
           {!bootstrap.adminExists && canBootstrap
@@ -131,10 +135,10 @@ export function AuthGate({
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.cardTitle, { color: theme.text, fontSize: 18 * s }]}>
           {authTab === 'register'
-            ? 'Request Staff Account (Admin Approval Required)'
+            ? 'Create Learner Account & Start Studying'
             : authTab === 'admin-login'
               ? (!bootstrap.adminExists && canBootstrap ? 'Initialize First Admin Account' : 'Administrator Sign In')
-              : 'Staff User Sign In'}
+              : 'Learner Sign In'}
         </Text>
 
         {authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap) ? (
@@ -151,7 +155,7 @@ export function AuthGate({
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
-          placeholder="Username / Employee ID"
+          placeholder={authTab === 'register' ? 'Choose Username / Employee ID' : 'Username, Email, or Employee ID'}
           placeholderTextColor={theme.textMuted}
           style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, fontSize: 14 * s }]}
         />
@@ -219,10 +223,10 @@ export function AuthGate({
           <Button
             title={
               authTab === 'register'
-                ? 'Submit Access Request →'
+                ? 'Create Account & Start Studying →'
                 : authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap
                   ? 'Create Admin & Enter →'
-                  : 'Sign In →'
+                  : 'Sign In to Study →'
             }
             theme={theme}
             onPress={handleSubmit}

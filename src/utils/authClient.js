@@ -335,15 +335,21 @@ export async function registerStaffUser({
 
   const url = normalizeUrl(backendUrl);
   if (url) {
-    return apiRequest(url, '/api/auth/register', {
+    const res = await apiRequest(url, '/api/auth/register', {
       method: 'POST',
       body: { username: cleanUser, fullName: cleanName, email, circle, designation, password },
     });
+    if (res.token && res.user) {
+      const session = { token: res.token, user: res.user, backendUrl: url };
+      saveSession(session);
+      return { ...res, autoLoggedIn: true, session };
+    }
+    return res;
   }
 
   const db = getSandboxDb();
   if (db.users.some((u) => u.username === cleanUser)) {
-    throw new Error('Username already registered. Sign in or await Admin approval.');
+    throw new Error('Username already registered. Sign in directly.');
   }
   const salt = randomHex(16);
   const passwordHash = await hashPasswordClient(password, salt);
@@ -352,24 +358,32 @@ export async function registerStaffUser({
     id: `usr-${randomHex(8)}`,
     username: cleanUser,
     fullName: cleanName,
-    email: String(email || '').trim(),
+    email: String(email || '').trim().toLowerCase(),
     circle: String(circle || 'All India').trim(),
-    designation: String(designation || 'Postal Assistant').trim(),
+    designation: String(designation || 'Postal Assistant (PA/SA)').trim(),
     role: 'user',
-    status: 'pending',
+    status: 'approved',
     salt,
     passwordHash,
     createdAt: now,
-    reviewedAt: null,
-    reviewedBy: null,
+    reviewedAt: now,
+    reviewedBy: 'self-signup',
   };
   db.users.push(newUser);
+  const token = `sbx_${randomHex(24)}`;
+  db.sessions[token] = newUser.id;
   saveSandboxDb(db);
 
+  const session = { token, user: sanitizePublicUser(newUser), backendUrl: '' };
+  saveSession(session);
   return {
     ok: true,
-    status: 'pending',
-    message: `Registration submitted for '${cleanUser}'. Admin approval is required before signing in.`,
+    status: 'approved',
+    autoLoggedIn: true,
+    token,
+    user: session.user,
+    session,
+    message: `Welcome, ${cleanName}! Your learner account is active.`,
   };
 }
 
@@ -389,7 +403,9 @@ export async function loginAccount({ backendUrl = '', username, password, expect
   }
 
   const db = getSandboxDb();
-  const found = db.users.find((u) => u.username === cleanUser);
+  const found = db.users.find(
+    (u) => u.username === cleanUser || (u.email && u.email.toLowerCase() === cleanUser)
+  );
   if (!found) {
     throw new Error('Invalid username or password.');
   }

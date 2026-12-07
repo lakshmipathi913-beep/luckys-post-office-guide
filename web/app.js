@@ -41,7 +41,7 @@ import {
   parseServerParamFromLocation,
   registerStaffUser,
   verifyActiveSession,
-} from '../src/utils/authClient.js?v=20261207g';
+} from '../src/utils/authClient.js?v=20261207i';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -53,7 +53,7 @@ import {
   renderAdminApprovals,
   renderAuthGate,
   renderPythonServerPanel,
-} from './authView.js?v=20261207g';
+} from './authView.js?v=20261207i';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
 import {
   renderDailyUpdatesDigest,
@@ -1595,6 +1595,13 @@ appRoot.addEventListener('submit', async (e) => {
         designation: state.authDesignation,
         password: state.authPassword,
       });
+      if (res.autoLoggedIn && res.session) {
+        state.authSession = res.session;
+        state.authPassword = '';
+        state.tab = 'Home';
+        await refreshAuthAndAdmin();
+        return;
+      }
       state.authInfo = res.message;
       state.authPassword = '';
       await refreshAuthAndAdmin();
