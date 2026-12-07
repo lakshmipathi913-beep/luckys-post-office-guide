@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import {
-  SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
   checkPythonServerHealth,
   decideUserApproval,
@@ -44,6 +43,8 @@ export function AuthGate({
 
   const s = theme.scale;
   const isTe = lang === 'te';
+  const canBootstrap = bootstrap.allowBootstrap !== false;
+  const adminSetupBlocked = !bootstrap.adminExists && !canBootstrap;
 
   const refreshStatus = async (targetUrl) => {
     try {
@@ -76,7 +77,7 @@ export function AuthGate({
         setInfoMsg(res.message);
         setPassword('');
         await refreshStatus(backendUrl);
-      } else if (authTab === 'admin-login' && !bootstrap.adminExists) {
+      } else if (authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap) {
         const sess = await bootstrapInitialAdmin({
           backendUrl,
           username,
@@ -108,7 +109,7 @@ export function AuthGate({
         text={
           backendUrl
             ? `Connected to ${backendUrl}. Users require Admin sign-in approval before accessing Digital Books and MCQs.`
-            : `Local sandbox auth is active. Sign in as Admin (${SANDBOX_DEMO_ADMIN.username} / ${SANDBOX_DEMO_ADMIN.password}) to approve pending Staff Sign-Ups, or connect server/auth_server.py below.`
+            : 'Local sandbox auth is active. Create the first Admin account from the Admin Login tab to approve pending Staff Sign-Ups, or connect server/auth_server.py below.'
         }
         theme={theme}
       />
@@ -121,7 +122,7 @@ export function AuthGate({
           {isTe ? 'కొత్త ఖాతా అభ్యర్థన' : 'User Sign-Up'}
         </Pill>
         <Pill active={authTab === 'admin-login'} onPress={() => { setAuthTab('admin-login'); setErrorMsg(''); setInfoMsg(''); }} theme={theme}>
-          {!bootstrap.adminExists
+          {!bootstrap.adminExists && canBootstrap
             ? (isTe ? 'మొదటి అడ్మిన్ సెటప్' : 'Claim First Admin')
             : (isTe ? 'అడ్మిన్ లాగిన్' : `Admin Login${bootstrap.pendingCount ? ` (${bootstrap.pendingCount})` : ''}`)}
         </Pill>
@@ -132,11 +133,11 @@ export function AuthGate({
           {authTab === 'register'
             ? 'Request Staff Account (Admin Approval Required)'
             : authTab === 'admin-login'
-              ? (!bootstrap.adminExists ? 'Initialize First Admin Account' : 'Administrator Sign In')
+              ? (!bootstrap.adminExists && canBootstrap ? 'Initialize First Admin Account' : 'Administrator Sign In')
               : 'Staff User Sign In'}
         </Text>
 
-        {authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists) ? (
+        {authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap) ? (
           <TextInput
             value={fullName}
             onChangeText={setFullName}
@@ -191,25 +192,13 @@ export function AuthGate({
           style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, fontSize: 14 * s }]}
         />
 
-        {authTab === 'admin-login' && !backendUrl && bootstrap.adminExists ? (
-          <View style={[styles.msgBox, { backgroundColor: theme.surfaceAlt, borderColor: theme.primaryBright, marginBottom: 10 }]}>
-            <Text style={{ color: theme.primary, fontSize: 12 * s, fontWeight: '800', marginBottom: 4 }}>
-              SANDBOX ADMIN LOGIN CREDENTIALS
-            </Text>
-            <Text style={{ color: theme.text, fontSize: 12 * s, marginBottom: 8 }}>
-              Username: {SANDBOX_DEMO_ADMIN.username} · Password: {SANDBOX_DEMO_ADMIN.password}
-            </Text>
-            <Button
-              title={`Fill Admin Login (${SANDBOX_DEMO_ADMIN.username})`}
-              secondary
-              theme={theme}
-              onPress={() => {
-                setUsername(SANDBOX_DEMO_ADMIN.username);
-                setPassword(SANDBOX_DEMO_ADMIN.password);
-                setErrorMsg('');
-              }}
-            />
-          </View>
+        {adminSetupBlocked && authTab === 'admin-login' ? (
+          <NoticeBox
+            warn
+            label="ADMIN SETUP REQUIRED"
+            text="No Admin account is provisioned. The server operator must set the initial Admin credentials privately in the server configuration."
+            theme={theme}
+          />
         ) : null}
 
         {errorMsg ? (
@@ -231,7 +220,7 @@ export function AuthGate({
             title={
               authTab === 'register'
                 ? 'Submit Access Request →'
-                : authTab === 'admin-login' && !bootstrap.adminExists
+                : authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap
                   ? 'Create Admin & Enter →'
                   : 'Sign In →'
             }

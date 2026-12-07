@@ -14,7 +14,7 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 - **Admin Login, Staff Sign-Up & Admin Sign-In Approval Gate:**
   - **Staff Users** submit registration requests (`Pending Admin Approval`) and are blocked from accessing the app until an **Administrator** explicitly approves them.
   - **Admin Approval Console (`Admin` tab)** lists Pending, Approved, and Rejected/Revoked accounts with live counts and 1-tap **Approve / Reject / Revoke**.
-  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Pre-seeded sandbox Administrator account (`admin` / `Admin@2026`) with a 1-click **Fill Admin Credentials** helper on the `Admin Login` tab, using WebCrypto PBKDF2 local storage.
+  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Create the first local Administrator from the `Admin Login` tab; no default admin credentials are embedded or displayed. Local sandbox accounts are browser-specific and are not suitable for shared production access.
   - **Production Server Auth (`server/auth_server.py`):** Uses SQLite (`server/auth.sqlite`, gitignored), 200,000-round salted PBKDF2-HMAC-SHA256 password hashing, and SHA-256 hashed Bearer session tokens. Create production Admin accounts via `ADMIN_USERNAME` / `ADMIN_PASSWORD` or `python scripts/create_admin.py`.
 - **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
   - Chunk-free full-book digital repository modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 books (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), clickable Table of Contents, page-by-page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
@@ -26,39 +26,19 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ---
 
-## Connecting Live Python Auth Server (`server/auth_server.py`) with GitHub Pages Online
+## Shared Authentication on Cloudflare
 
-GitHub Pages (`https://lakshmipathi913-beep.github.io/luckys-post-office-guide/`) serves static files only and cannot execute Python directly on `github.io`. To run shared multi-device SQLite authentication and Admin approvals online with the live GitHub Pages UI:
+GitHub Pages serves static files. Shared sign-in and admin approvals use the Cloudflare Worker in [`server/cloudflare-worker.js`](./server/cloudflare-worker.js) with D1 (SQLite). The Worker config and database migration are in [`server/wrangler.toml`](./server/wrangler.toml) and [`server/migrations`](./server/migrations).
 
-### Option A: One-Click Cloud Python Deployment (Render / Railway / Docker)
-1. Deploy this repository using [`render.yaml`](./render.yaml), [`Procfile`](./Procfile), or [`server/Dockerfile`](./server/Dockerfile). Zero `pip` dependencies are needed — `server/auth_server.py` uses Python stdlib + SQLite.
-2. Once live (e.g. `https://luckys-po-guide-auth.onrender.com`), open:
-   `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=https://luckys-po-guide-auth.onrender.com`
-   (or paste the HTTPS URL into the **Live Python Auth Server Integration** panel on the login screen or **Sources → Settings**, click **Test Health**, and **Connect Server**).
-3. To make that Python server URL the default for every GitHub Pages visitor, set `DEFAULT_AUTH_BACKEND_URL` in [`src/config/serverConfig.js`](./src/config/serverConfig.js).
+Before first use, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` as **Worker secrets** in the Cloudflare dashboard. Use a unique username and a strong password of at least 8 characters; do not commit or share the values. The first health/bootstrap-status request creates the Admin from those secrets. Public Admin bootstrap is disabled. Local browser accounts remain browser-specific and are not suitable for shared production access.
 
-### Option B: Run Locally with Live GitHub Pages HTTPS Bridge
-```bash
-cp server/.env.example server/.env
-export AUTH_HOST="127.0.0.1"
-export AUTH_PORT="8787"
+The live Worker URL is `https://luckys-post-office-guide-auth.lakshmipathi913-beep.workers.dev`; it is configured as the app's default auth server in [`serverConfig.js`](./src/config/serverConfig.js). You can also enter an HTTPS server URL in **Sources → Settings**, then select **Test Health** and **Connect Server**. GitHub Pages itself cannot run Python or store SQLite data; the attached deployment guide describes Render, while this repository's shared backend uses Cloudflare Workers + D1.
 
-# Create your production Admin account securely via CLI (or bootstrap in UI):
-python scripts/create_admin.py
+For local development with the Python server, run `python scripts/create_admin.py` and then `python server/auth_server.py`.
 
-# Start backend server (PBKDF2 Auth + Admin Approvals + CORS/Private-Network headers):
-python server/auth_server.py
-```
-Then open `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=http://127.0.0.1:8787`.
+## Android APK
 
-### Run Native React Native / Expo App (Android & Web)
-```bash
-npm install
-npx expo start --android   # Native Android via Expo
-npx expo start --web       # Local Expo Web
-```
-
----
+The GitHub Actions workflow builds a debug APK whenever code is pushed to `main`. Open the repository's **Actions → Android APK** run and download the `luckys-post-office-guide-android-apk` artifact. This is an installable debug build for testing; Google Play distribution requires a separately signed release build.
 
 ## License & Disclaimer
 Licensed under the [MIT License](./LICENSE).  
