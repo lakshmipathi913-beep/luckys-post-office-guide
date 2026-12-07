@@ -11,11 +11,10 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 ---
 
 ## Core Features
-- **Admin Login, Staff Sign-Up & Admin Sign-In Approval Gate:**
-  - **Staff Users** submit registration requests (`Pending Admin Approval`) and are blocked from accessing the app until an **Administrator** explicitly approves them.
-  - **Admin Approval Console (`Admin` tab)** lists Pending, Approved, and Rejected/Revoked accounts with live counts and 1-tap **Approve / Reject / Revoke**.
-  - **Local Browser Sandbox Mode (GitHub Pages Preview):** Create the first local Administrator from the `Admin Login` tab; no default admin credentials are embedded or displayed. Local sandbox accounts are browser-specific and are not suitable for shared production access.
-  - **Production Server Auth (`server/auth_server.py`):** Uses SQLite (`server/auth.sqlite`, gitignored), 200,000-round salted PBKDF2-HMAC-SHA256 password hashing, and SHA-256 hashed Bearer session tokens. Create production Admin accounts via `ADMIN_USERNAME` / `ADMIN_PASSWORD` or `python scripts/create_admin.py`.
+- **SuperKalam-Style Learner Accounts, Cloud Login & Admin Portal:**
+  - **Create Free Account & Instant Access:** Learners/aspirants create an account (`Full Name`, `Username`, optional `Email`, `Exam Goal`, `Postal Circle`, `Password`) and sign straight into the full study workspace with Bearer sessions backed by Cloudflare Workers + D1 (`server/cloudflare-worker.js`). Sign in anytime using **Username or Email**.
+  - **Optional Admin Approval Mode:** Administrators (provisioned privately via Cloudflare Worker secrets `ADMIN_USERNAME` / `ADMIN_PASSWORD`) can view all learners, revoke/restore access in the **Admin** console, or set `REQUIRE_ADMIN_APPROVAL="1"` on the Worker / Python server to require pre-login Admin approval.
+  - **Study Modules, Mind-Map Snapshots, Daily 10-MCQ Drill, Mistake Book & Paper-II Rubric:** Subject → Unit → Concept Snapshot + Mind-Map Recall learning journey across 5 Postal subjects, Today's 10-MCQ Drill, Mistake Book, Saved MCQs, Subject-wise Accuracy Analytics, and interactive Noting/Drafting/Rule-14 self-evaluation rubric.
 - **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
   - PDF-only source library modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 PDFs (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), concept-wise text grouped by chapter with original PDF page links, clickable Table of Contents, page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
   - Includes POSB (CBS) Manual-2026 Parts I & II, PTC Vadodara IP Induction Material (`30.06.2026`), PTC Mysuru Ready Reckoner, Post Office Regulations 2024 Gazette, SB Orders (2007, 2023, 2024, 2026 & e-KYC 2025), Postal Manual Vols IV–VII, and 13 PLI/RPLI brochures/premium tables.

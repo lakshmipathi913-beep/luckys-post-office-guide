@@ -14,6 +14,20 @@ import {
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
 import { ActsAndManualsView, ExamStudyView } from './src/components/ActsAndExams';
+import { AdminApprovals, AuthGate } from './src/components/AuthGate';
+import { ManualReader } from './src/components/ManualReader';
+import { QuizDesk } from './src/components/QuizDesk';
+import { StudyLibrary } from './src/components/StudyLibrary';
+import { StudyModulesView } from './src/components/StudyModules';
+import {
+  Button,
+  Header,
+  NoticeBox,
+  Pill,
+  SectionTitle,
+  SourceCard,
+  StatusBadge,
+} from './src/components/UiPrimitives';
 import { ACTS_AND_MANUALS } from './src/data/actsAndManuals';
 import { DIGITAL_BOOK_LINKS, DOCUMENT_CATALOG, OFFICIAL_SECTIONS } from './src/data/catalog';
 import { CORE_EXAM_PYQS, EXAM_PYQ_BANK, EXAM_TRACKS, IP_MATERIAL_PARTS, IP_PAPER2_SPECIMENS } from './src/data/exams';
@@ -32,6 +46,7 @@ import {
   TDS_AND_NEFT_SUMMARY,
 } from './src/data/schemes';
 import { WORKFLOW_DIAGRAMS } from './src/data/workflows';
+import { STUDY_SUBJECTS, computeStudyStreak, getTodayKey } from './src/data/studyJourney';
 import { loadSavedSession, logoutAccount, verifyActiveSession } from './src/utils/authClient';
 import {
   DEFAULT_PROGRESS,
@@ -199,6 +214,31 @@ export default function App() {
           }}
           style={{ alignSelf: 'stretch' }}
         />
+      </View>
+
+      <View style={[styles.labelCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <Text style={[styles.topicArea, { color: theme.accent, fontSize: 10 * s }]}>
+          DAILY STUDY DISCIPLINE · {getTodayKey()} · STREAK: {computeStudyStreak(progress.dailyStats || {})} DAY(S)
+        </Text>
+        <Text style={[styles.schemeTitle, { color: theme.text, fontSize: 16 * s, marginTop: 4 }]}>
+          Today's Target: {(progress.dailyStats?.[getTodayKey()]?.answered || 0)} / {progress.dailyGoalTarget || 15} MCQs Solved
+        </Text>
+        <View style={[styles.pillRow, { marginTop: 8, marginBottom: 0 }]}>
+          <Button
+            title="⚡ Today's 10-MCQ Drill →"
+            theme={theme}
+            onPress={() => setTab('Scenarios')}
+          />
+          <Button
+            title={`📖 Study Modules (${STUDY_SUBJECTS.length})`}
+            secondary
+            theme={theme}
+            onPress={() => {
+              setLearnMode('topics');
+              setTab('Learn');
+            }}
+          />
+        </View>
       </View>
 
       <View
@@ -435,45 +475,23 @@ export default function App() {
         ) : null}
 
         {learnMode === 'topics' ? (
-          <View>
-            {filteredTopics.map((topic) => (
-              <TouchableOpacity
-                key={topic.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${topic.title}`}
-                onPress={() => setSelectedTopic(topic)}
-                style={[styles.topicCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              >
-                <View style={[styles.iconBox, { backgroundColor: topic.tint }]}>
-                  <Text style={[styles.iconText, { fontSize: 21 * s }]}>{topic.icon}</Text>
-                </View>
-                <View style={styles.topicCopy}>
-                  <View style={styles.rowBetween}>
-                    <Text style={[styles.topicArea, { color: theme.primaryBright, fontSize: 9 * s }]}>
-                      {topic.area.toUpperCase()}
-                    </Text>
-                    {progress.completedTopics.includes(topic.id) ? (
-                      <Text style={[styles.doneBadge, { color: theme.primaryBright, fontSize: 9 * s }]}>
-                        ✓ COMPLETED
-                      </Text>
-                    ) : null}
-                  </View>
-                  <Text style={[styles.topicTitle, { color: theme.text, fontSize: 15 * s }]}>
-                    {topic.title}
-                  </Text>
-                  <Text style={[styles.topicSubtitle, { color: theme.textMuted, fontSize: 12 * s, lineHeight: 17 * s }]}>
-                    {topic.subtitle}
-                  </Text>
-                </View>
-                <Text style={[styles.chevron, { color: theme.textMuted, fontSize: 24 * s }]}>›</Text>
-              </TouchableOpacity>
-            ))}
-            {filteredTopics.length === 0 ? (
-              <Text style={[styles.emptyText, { color: theme.textMuted, fontSize: 13 * s }]}>
-                No desk learning path matched that search.
-              </Text>
-            ) : null}
-          </View>
+          <StudyModulesView
+            query={query}
+            lang={prefs.lang}
+            completedLessons={progress.completedLessons || []}
+            onToggleLessonDone={(id) =>
+              updateProgress((prev) => ({
+                ...prev,
+                completedLessons: toggleItem(prev.completedLessons || [], id),
+              }))
+            }
+            onOpenBookPage={(docId, pageNumber) => {
+              setLibraryTarget({ docId, pageNumber: pageNumber || 1, nonce: Date.now() });
+              setTab('Library');
+            }}
+            onOpenPracticeSubject={() => setTab('Scenarios')}
+            theme={theme}
+          />
         ) : null}
 
         {learnMode === 'schemes' ? (
@@ -741,10 +759,26 @@ export default function App() {
           }))
         }
         onSelectQuizAnswer={(quizId, selectedIndex, correct) =>
-          updateProgress((prev) => ({
-            ...prev,
-            quizAnswers: { ...prev.quizAnswers, [quizId]: { selectedIndex, correct } },
-          }))
+          updateProgress((prev) => {
+            const hadPrev = Boolean(prev.quizAnswers?.[quizId]);
+            const tk = getTodayKey();
+            const prevDay = prev.dailyStats?.[tk] || { answered: 0, correct: 0, pagesRead: 0 };
+            const nextDaily = hadPrev
+              ? prev.dailyStats || {}
+              : {
+                  ...(prev.dailyStats || {}),
+                  [tk]: {
+                    ...prevDay,
+                    answered: prevDay.answered + 1,
+                    correct: prevDay.correct + (correct ? 1 : 0),
+                  },
+                };
+            return {
+              ...prev,
+              quizAnswers: { ...prev.quizAnswers, [quizId]: { selectedIndex, correct } },
+              dailyStats: nextDaily,
+            };
+          })
         }
         onResetQuizzes={() =>
           updateProgress((prev) => ({

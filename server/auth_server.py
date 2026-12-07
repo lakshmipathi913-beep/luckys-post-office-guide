@@ -299,7 +299,8 @@ class AuthHandler(BaseHTTPRequestHandler):
             finally:
                 conn.close()
             allow = (os.environ.get("ALLOW_FIRST_ADMIN_BOOTSTRAP", "1") == "1") and adm_cnt == 0
-            self._send_json(200, {"adminExists": adm_cnt > 0, "pendingCount": pend_cnt, "allowBootstrap": allow})
+            self_signup = os.environ.get("REQUIRE_ADMIN_APPROVAL", "0") != "1"
+            self._send_json(200, {"adminExists": adm_cnt > 0, "pendingCount": pend_cnt, "allowBootstrap": allow, "selfSignupEnabled": self_signup})
             return
         if path == "/api/auth/me":
             user = authenticate_bearer(self.headers.get("Authorization"))
@@ -374,17 +375,32 @@ class AuthHandler(BaseHTTPRequestHandler):
 
         if path == "/api/auth/register":
             try:
+                req_approval = os.environ.get("REQUIRE_ADMIN_APPROVAL", "0") == "1"
+                init_status = "pending" if req_approval else "approved"
                 user = create_user_record(
                     username=body.get("username", ""),
                     full_name=body.get("fullName", ""),
                     email=body.get("email", ""),
                     circle=body.get("circle", "All India"),
-                    designation=body.get("designation", "Postal Assistant"),
+                    designation=body.get("designation", "Postal Assistant (PA/SA)"),
                     password=body.get("password", ""),
                     role="user",
-                    status="pending",
-                    reviewed_by=None,
+                    status=init_status,
+                    reviewed_by=None if req_approval else "self-signup",
                 )
+                if init_status == "approved":
+                    tok = issue_session(user["id"])
+                    self._send_json(
+                        201,
+                        {
+                            "ok": True,
+                            "status": "approved",
+                            "token": tok,
+                            "user": user,
+                            "message": f"Welcome, {user['fullName']}! Your learner account is active.",
+                        },
+                    )
+                    return
                 self._send_json(
                     201,
                     {
@@ -404,7 +420,10 @@ class AuthHandler(BaseHTTPRequestHandler):
             expected_role = body.get("expectedRole")
             conn = sqlite3.connect(AUTH_DB_PATH)
             try:
-                row = conn.execute("SELECT * FROM users WHERE username = ?", (uname,)).fetchone()
+                row = conn.execute(
+                    "SELECT * FROM users WHERE username = ? OR (email != '' AND LOWER(email) = ?) LIMIT 1",
+                    (uname, uname),
+                ).fetchone()
             finally:
                 conn.close()
             if not row or not hmac.compare_digest(_hash_password(pw, row[8]), row[9]):
