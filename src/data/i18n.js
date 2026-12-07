@@ -41,7 +41,7 @@ export const STRINGS = {
       detail:
         'Browse POSB (CBS) Manual-2026 (22 chapters & 29 appendices), PO Act 2023 & Rules/Regulations 2024, PO Guide I & II, Postal Manual Vols II–VIII, Foreign Post Manual, PLI Rules 2011, and complete GDS→PA & PA→IP books.',
       subTabs: {
-        topics: 'Desk Paths',
+        topics: 'Study Modules',
         schemes: 'Schemes & Fees',
         flows: 'Flow Diagrams',
         manual: 'POSB Manual',
@@ -59,6 +59,7 @@ export const STRINGS = {
         cases: 'Case Scenarios',
         quizzes: 'Rule Quizzes',
         pyqs: 'Exam PYQs (GDS→PA / PA→IP)',
+        analytics: 'My Progress',
       },
     },
     sources: {
@@ -129,7 +130,7 @@ export const STRINGS = {
       detail:
         'POSB (CBS) మాన్యువల్-2026 (22 అధ్యాయాలు & 29 అనుబంధాలు), పోస్ట్ ఆఫీస్ చట్టం 2023 & నియమాలు/నిబంధనలు 2024, PO గైడ్ పార్ట్ I & II, పోస్టల్ మాన్యువల్ వాల్యూమ్స్ II–VIII, ఫారిన్ పోస్ట్ మాన్యువల్, PLI నియమాలు 2011 మరియు GDS→PA / PA→IP పూర్తి స్టడీ మెటీరియల్.',
       subTabs: {
-        topics: 'డెస్క్ మార్గాలు',
+        topics: 'అధ్యయన మాడ్యూల్స్',
         schemes: 'పథకాలు & రుసుములు',
         flows: 'ఫ్లో డయాగ్రామ్స్',
         manual: 'POSB మాన్యువల్',
@@ -147,6 +148,7 @@ export const STRINGS = {
         cases: 'కేసు ఉదాహరణలు',
         quizzes: 'నియమ క్విజ్',
         pyqs: 'పరీక్షా PYQs (GDS→PA / PA→IP)',
+        analytics: 'నా ప్రగతి',
       },
     },
     sources: {
@@ -176,16 +178,6 @@ export const STRINGS = {
       disclaimerText:
         'పుస్తక పేజీలలోని పాఠ్యం అప్‌లోడ్ చేసిన అసలు మూలాల నుండే తీసుకోబడింది. చదవలేని స్కాన్ పేజీలు "OCR review required" గా గుర్తించబడ్డాయి.',
       searchPlaceholder: 'పుస్తకం పేరు, రచయిత, అంశం లేదా అధ్యాయం వెతకండి…',
-    },
-    ask: {
-      eyebrow: 'ఆధారభూత RAG శోధన · ఉల్లేఖనాలతో',
-      title: 'మాన్యువల్స్‌ను అడగండి (Ask the Manuals)',
-      detail:
-        'అప్‌లోడ్ చేసిన మాన్యువల్స్, సర్క్యులర్ల నుండి PDF పేజీ సంఖ్యలు, అసలు వాక్యాలతో సమాధానాలను శోధించండి.',
-      disclaimerLabel: 'స్వతంత్ర అధ్యయన సహాయకం మాత్రమే · అధికారిక ప్రచురణ కాదు',
-      disclaimerText:
-        'సమాధానాలు కేవలం సేకరించిన మాన్యువల్ భాగాలపై మాత్రమే ఆధారపడతాయి. తాజా ఉత్తర్వుల కోసం www.indiapost.gov.in చూడండి.',
-      searchPlaceholder: 'ప్రశ్న అడగండి (ఉదా. e-KYC limit, HCRT reversal, Deceased claim)…',
     },
   },
 };

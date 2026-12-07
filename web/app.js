@@ -7,7 +7,7 @@ import {
   IP_MATERIAL_PARTS,
   IP_PAPER2_SPECIMENS,
 } from '../src/data/exams.js';
-import { t } from '../src/data/i18n.js?v=20261207d';
+import { t } from '../src/data/i18n.js?v=20261207h';
 import {
   DESK_LEARNING_PATHS,
   FINACLE_AND_FORMS_QUICK,
@@ -15,6 +15,12 @@ import {
   PART2_APPENDICES,
 } from '../src/data/manualChapters.js';
 import { CASE_SCENARIOS, CORE_RULE_QUIZZES, RULE_QUIZZES } from '../src/data/practice.js?v=20261207d';
+import {
+  STUDY_SUBJECTS,
+  computeStudyStreak,
+  getDailyDrillQuestions,
+  getTodayKey,
+} from '../src/data/studyJourney.js?v=20261207h';
 import {
   DECEASED_CLAIM_MATRIX,
   SCHEMES,
@@ -43,13 +49,19 @@ import {
   buildTheme,
   loadAppState,
   saveAppState,
-} from '../src/utils/storage.js?v=20261207f';
+} from '../src/utils/storage.js?v=20261207h';
 import {
   renderAdminApprovals,
   renderAuthGate,
   renderPythonServerPanel,
 } from './authView.js?v=20261207f';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
+import {
+  renderDailyUpdatesDigest,
+  renderPaper2RubricCard,
+  renderProgressAnalytics,
+  renderStudyModulesBody,
+} from './studyModulesView.js?v=20261207h';
 
 const initialState = loadAppState();
 
@@ -62,7 +74,10 @@ const state = {
   manualSection: 'part1', // part1 | part2 | menus
   actsCategory: 'all', // all | acts | guides | manuals | hr_fin
   examTrackFilter: 'all', // all | gds-to-pa | pa-to-ip
-  scenariosMode: 'cases', // cases | quizzes | pyqs
+  scenariosMode: 'cases', // cases | quizzes | pyqs | analytics
+  studySubjectId: STUDY_SUBJECTS[0].id,
+  expandedStudyUnitId: STUDY_SUBJECTS[0].units[0].id,
+  quizModeFilter: 'all', // all | daily | mistakes | saved
   quizSubjectFilter: 'ALL',
   quizYearFilter: 'ALL',
   quizSearch: '',
@@ -240,6 +255,17 @@ function renderTopicDetail(tp) {
 function renderHome(copy) {
   const pct = getProgressPercent();
   const isTe = state.prefs.lang === 'te';
+  const todayKey = getTodayKey();
+  const todayStats = (state.progress.dailyStats && state.progress.dailyStats[todayKey]) || {
+    answered: 0,
+    correct: 0,
+    pagesRead: 0,
+  };
+  const streak = computeStudyStreak(state.progress.dailyStats || {});
+  const goal = Number(state.progress.dailyGoalTarget || 15);
+  const mistakesCount = Object.values(state.progress.quizAnswers || {}).filter((x) => x && !x.correct).length;
+  const savedCount = (state.progress.bookmarkedMcqs || []).length;
+  const goalPct = Math.min(100, Math.round((todayStats.answered / Math.max(1, goal)) * 100));
   return `
     <section class="hero">
       <div class="hero-grid">
@@ -291,6 +317,27 @@ function renderHome(copy) {
       <div class="notice-body">${esc(copy.home.disclaimerText)}</div>
     </div>
 
+    <div class="card" style="border-color: var(--accent);">
+      <div class="row-between">
+        <span class="badge warn">DAILY DISCIPLINE · ${todayKey}</span>
+        <span class="topic-area">STREAK: ${streak} DAY(S)</span>
+      </div>
+      <h3 class="topic-title" style="margin-top:8px;">
+        ${isTe ? `నేటి లక్ష్యం: ${todayStats.answered} / ${goal} MCQs పూర్తి` : `Today's Study Target: ${todayStats.answered} / ${goal} MCQs Solved`}
+      </h3>
+      <div class="lib-progress-track">
+        <div class="lib-progress-fill" style="width:${goalPct}%"></div>
+      </div>
+      <div class="lib-toolbar">
+        <button type="button" class="btn btn-primary" style="min-height:40px; padding:8px 14px;" data-start-daily-drill="1">
+          ⚡ Practice Today's 10 MCQs →
+        </button>
+        <button type="button" class="pill" data-go-learn="topics">📖 Study Modules (${STUDY_SUBJECTS.length} Subjects)</button>
+        <button type="button" class="pill" data-open-mistakes="1">✕ Mistake Book (${mistakesCount})</button>
+        <button type="button" class="pill" data-open-saved-mcqs="1">★ Saved (${savedCount})</button>
+      </div>
+    </div>
+
     <div class="card" style="background: var(--surface-alt); border-color: var(--primary-bright);">
       <div class="row-between">
         <span class="badge done">${isTe ? 'పరీక్షా సన్నద్ధత · EN ⇄ తెలుగు' : 'EXAM SUITE · GDS→PA & PA→IP'}</span>
@@ -311,6 +358,8 @@ function renderHome(copy) {
     </div>
 
     ${DESK_LEARNING_PATHS.map(renderTopicCard).join('')}
+
+    ${renderDailyUpdatesDigest()}
 
     <div class="card">
       <div class="row-between">
@@ -802,11 +851,9 @@ function renderExamsBody(q) {
 
 function renderLearnResults(copy) {
   const q = state.query.trim().toLowerCase();
+  const isTe = state.prefs.lang === 'te';
   if (state.learnMode === 'topics') {
-    const items = DESK_LEARNING_PATHS.filter((tp) =>
-      matchesQuery([tp.title, tp.area, tp.subtitle, ...tp.steps.map((x) => `${x.title} ${x.text}`)], q)
-    );
-    return items.length ? items.map(renderTopicCard).join('') : '<p class="subtitle">No matching study paths found.</p>';
+    return renderStudyModulesBody(state, q, isTe);
   }
   if (state.learnMode === 'schemes') return renderSchemesBody(q);
   if (state.learnMode === 'flows') return renderFlowsBody(q);
@@ -862,11 +909,17 @@ function renderLearn(copy) {
 function renderMcqCard(qz, idx, isTe) {
   const ans = state.progress.quizAnswers[qz.id];
   const headerTag = qz.exam ? `${qz.exam} · ${qz.paper}` : qz.topic;
+  const saved = (state.progress.bookmarkedMcqs || []).includes(qz.id);
   return `
     <article class="card">
       <div class="row-between">
         <span class="topic-area">Q${idx + 1} · ${esc(headerTag.toUpperCase())}</span>
-        ${qz.sourceTag ? `<span class="badge warn">${esc(qz.sourceTag)}</span>` : ''}
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${qz.sourceTag ? `<span class="badge warn">${esc(qz.sourceTag)}</span>` : ''}
+          <button type="button" class="pill ${saved ? 'active' : ''}" data-bookmark-mcq="${esc(qz.id)}">
+            ${saved ? '★ Saved' : '☆ Save'}
+          </button>
+        </div>
       </div>
       <h3 class="topic-title" style="margin:8px 0;">${esc(qz.question)}</h3>
       ${isTe && qz.questionTe ? `<div class="scheme-rate" style="margin-bottom:10px;">తెలుగు: ${esc(qz.questionTe)}</div>` : ''}
@@ -967,7 +1020,18 @@ function renderScenarios(copy) {
       'Reasoning',
     ];
     const quizYears = ['ALL', '2026', '2024', '2023', '2022', '2021', '2020', '2019'];
-    const filteredQuizzes = RULE_QUIZZES.filter((item) => {
+    const basePool =
+      state.quizModeFilter === 'daily'
+        ? getDailyDrillQuestions(RULE_QUIZZES, 10)
+        : RULE_QUIZZES;
+    const savedSet = new Set(state.progress.bookmarkedMcqs || []);
+    const mistakesTotal = Object.values(state.progress.quizAnswers || {}).filter((x) => x && !x.correct).length;
+    const filteredQuizzes = basePool.filter((item) => {
+      if (state.quizModeFilter === 'mistakes') {
+        const a = state.progress.quizAnswers[item.id];
+        if (!a || a.correct) return false;
+      }
+      if (state.quizModeFilter === 'saved' && !savedSet.has(item.id)) return false;
       if (state.quizSubjectFilter !== 'ALL' && item.subject !== state.quizSubjectFilter) return false;
       if (state.quizYearFilter !== 'ALL' && item.year !== state.quizYearFilter) return false;
       if (qLower) {
@@ -976,6 +1040,10 @@ function renderScenarios(copy) {
       }
       return true;
     });
+    const answeredInDeck = filteredQuizzes.filter((it) => Boolean(state.progress.quizAnswers[it.id])).length;
+    const correctInDeck = filteredQuizzes.filter((it) => state.progress.quizAnswers[it.id]?.correct).length;
+    const deckPct = filteredQuizzes.length ? Math.round((answeredInDeck / filteredQuizzes.length) * 100) : 0;
+    const deckAcc = answeredInDeck ? Math.round((correctInDeck / answeredInDeck) * 100) : 0;
     const totalPages = Math.max(1, Math.ceil(filteredQuizzes.length / MCQ_PAGE_SIZE));
     const curPage = Math.min(state.quizPage, totalPages);
     const startIdx = (curPage - 1) * MCQ_PAGE_SIZE;
@@ -987,9 +1055,18 @@ function renderScenarios(copy) {
         <div class="row-between">
           <div>
             <div class="topic-area">ALL MCQS (CBS MANUAL-2026 + 2019–2024 PYQ PAPERS)</div>
-            <div class="topic-title">${correctCount} / ${uniqueTotal} solved (${quizEntries.length} answered) · ${filteredQuizzes.length} matching</div>
+            <div class="topic-title">${correctCount} / ${uniqueTotal} solved (${quizEntries.length} answered) · ${filteredQuizzes.length} in deck (${deckAcc}% deck accuracy)</div>
           </div>
           <button type="button" class="pill" data-reset-quiz="1">Reset Quiz</button>
+        </div>
+        <div class="lib-progress-track" aria-label="Quiz progress">
+          <div class="lib-progress-fill" style="width:${deckPct}%"></div>
+        </div>
+        <div class="pill-row" style="margin-top:10px; margin-bottom:0;">
+          <button type="button" class="pill ${state.quizModeFilter === 'all' ? 'active' : ''}" data-quiz-mode="all">All MCQs</button>
+          <button type="button" class="pill ${state.quizModeFilter === 'daily' ? 'active' : ''}" data-quiz-mode="daily">⚡ Today's 10-MCQ Drill</button>
+          <button type="button" class="pill ${state.quizModeFilter === 'mistakes' ? 'active' : ''}" data-quiz-mode="mistakes">✕ Mistake Book (${mistakesTotal})</button>
+          <button type="button" class="pill ${state.quizModeFilter === 'saved' ? 'active' : ''}" data-quiz-mode="saved">★ Saved MCQs (${savedSet.size})</button>
         </div>
       </div>
 
@@ -1137,33 +1214,13 @@ function renderScenarios(copy) {
 
       <div class="section-head" style="margin-top: 20px;">
         <div class="eyebrow">IP-LDCE PAPER-II · 50 MARKS · 1 HOUR</div>
-        <h3 class="h2">${isTe ? 'నోటింగ్, డ్రాఫ్టింగ్ & రూల్-14 ఛార్జ్‌షీట్ నమూనాలు' : 'Noting, Drafting & Rule-14 Major Penalty Charge Sheet Specimens'}</h3>
+        <h3 class="h2">${isTe ? 'నోటింగ్, డ్రాఫ్టింగ్ & రూల్-14 ఛార్జ్‌షీట్ నమూనాలు' : 'Noting, Drafting & Rule-14 Major Penalty Charge Sheet Practice'}</h3>
       </div>
-      ${IP_PAPER2_SPECIMENS.map((sp) => {
-        const revealed = state.revealedPaper2.has(sp.id);
-        return `
-          <article class="card">
-            <span class="badge done">${esc(sp.type)}</span>
-            <h3 class="topic-title" style="margin-top:8px;">${esc(isTe && sp.titleTe ? sp.titleTe : sp.title)}</h3>
-            <p class="field-line">${esc(sp.prompt)}</p>
-            <button type="button" class="pill ${revealed ? 'active' : ''}" data-toggle-p2="${esc(sp.id)}" style="margin-top:6px;">
-              ${revealed ? 'Hide Model Format ▲' : 'Reveal Model Format & Citations ▼'}
-            </button>
-            ${
-              revealed
-                ? `
-              <div class="notice" style="margin-top:12px; margin-bottom:0;">
-                <div class="notice-label">STANDARD EVALUATION STRUCTURE</div>
-                <div class="notice-body" style="white-space:pre-line;">${esc(sp.modelFramework)}</div>
-                <div class="citation">Citation: ${esc(sp.citation)}</div>
-              </div>
-            `
-                : ''
-            }
-          </article>
-        `;
-      }).join('')}
+      ${IP_PAPER2_SPECIMENS.map((sp) => renderPaper2RubricCard(sp, state, isTe)).join('')}
     `;
+  }
+  if (state.scenariosMode === 'analytics') {
+    bodyHtml = renderProgressAnalytics(state, RULE_QUIZZES, EXAM_PYQ_BANK);
   }
 
   return `
@@ -1187,6 +1244,9 @@ function renderScenarios(copy) {
       </button>
       <button type="button" class="pill ${state.scenariosMode === 'pyqs' ? 'active' : ''}" data-scen-mode="pyqs">
         ${esc(copy.scenarios.subTabs.pyqs)} (${EXAM_PYQ_BANK.length})
+      </button>
+      <button type="button" class="pill ${state.scenariosMode === 'analytics' ? 'active' : ''}" data-scen-mode="analytics">
+        📊 ${esc(copy.scenarios.subTabs.analytics || 'My Progress')}
       </button>
     </div>
 
@@ -1483,6 +1543,13 @@ appRoot.addEventListener('input', (e) => {
   if (e.target && e.target.id === 'auth-designation') state.authDesignation = e.target.value;
   if (e.target && e.target.id === 'auth-password') state.authPassword = e.target.value;
   if (e.target && e.target.id === 'auth-server-input') state.authDraftBackendUrl = e.target.value;
+  if (e.target && e.target.dataset && e.target.dataset.p2Text) {
+    const spId = e.target.dataset.p2Text;
+    if (!state.progress.paper2Work) state.progress.paper2Work = {};
+    const cur = state.progress.paper2Work[spId] || { text: '', checks: [] };
+    state.progress.paper2Work[spId] = { ...cur, text: e.target.value };
+    persist();
+  }
 });
 
 async function refreshAuthAndAdmin() {
@@ -1778,10 +1845,15 @@ appRoot.addEventListener('click', async (e) => {
     return;
   }
   if (d.libMarkRead) {
-    state.progress.completedLibraryChunks = toggleList(
-      state.progress.completedLibraryChunks || [],
-      d.libMarkRead
-    );
+    const prev = state.progress.completedLibraryChunks || [];
+    const wasRead = prev.includes(d.libMarkRead);
+    state.progress.completedLibraryChunks = toggleList(prev, d.libMarkRead);
+    if (!wasRead) {
+      const tk = getTodayKey();
+      if (!state.progress.dailyStats) state.progress.dailyStats = {};
+      const cur = state.progress.dailyStats[tk] || { answered: 0, correct: 0, pagesRead: 0 };
+      state.progress.dailyStats[tk] = { ...cur, pagesRead: cur.pagesRead + 1 };
+    }
     persist();
     render();
     return;
@@ -1861,6 +1933,91 @@ appRoot.addEventListener('click', async (e) => {
   if (d.pyqFilter) {
     state.pyqExamFilter = d.pyqFilter;
     state.pyqPage = 1;
+    render();
+    return;
+  }
+  if (d.studySubject) {
+    state.studySubjectId = d.studySubject;
+    const sub = STUDY_SUBJECTS.find((s) => s.id === d.studySubject);
+    state.expandedStudyUnitId = sub?.units?.[0]?.id || null;
+    render();
+    return;
+  }
+  if (d.toggleStudyUnit) {
+    state.expandedStudyUnitId = state.expandedStudyUnitId === d.toggleStudyUnit ? null : d.toggleStudyUnit;
+    render();
+    return;
+  }
+  if (d.toggleUnitDone) {
+    state.progress.completedLessons = toggleList(state.progress.completedLessons || [], d.toggleUnitDone);
+    persist();
+    render();
+    return;
+  }
+  if (d.practiceSubject) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'quizzes';
+    state.quizModeFilter = 'all';
+    state.quizSubjectFilter = d.practiceSubject;
+    state.quizYearFilter = 'ALL';
+    state.quizPage = 1;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.startDailyDrill) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'quizzes';
+    state.quizModeFilter = 'daily';
+    state.quizSubjectFilter = 'ALL';
+    state.quizYearFilter = 'ALL';
+    state.quizPage = 1;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.openMistakes) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'quizzes';
+    state.quizModeFilter = 'mistakes';
+    state.quizSubjectFilter = 'ALL';
+    state.quizYearFilter = 'ALL';
+    state.quizPage = 1;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.openSavedMcqs) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'quizzes';
+    state.quizModeFilter = 'saved';
+    state.quizSubjectFilter = 'ALL';
+    state.quizYearFilter = 'ALL';
+    state.quizPage = 1;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.quizMode) {
+    state.quizModeFilter = d.quizMode;
+    state.quizPage = 1;
+    render();
+    return;
+  }
+  if (d.bookmarkMcq) {
+    state.progress.bookmarkedMcqs = toggleList(state.progress.bookmarkedMcqs || [], d.bookmarkMcq);
+    persist();
+    render();
+    return;
+  }
+  if (d.p2Check) {
+    const [spId, idxStr] = d.p2Check.split(':');
+    const idx = Number(idxStr);
+    if (!state.progress.paper2Work) state.progress.paper2Work = {};
+    const cur = state.progress.paper2Work[spId] || { text: '', checks: [] };
+    const nextChecks = toggleList(cur.checks || [], idx);
+    state.progress.paper2Work[spId] = { ...cur, checks: nextChecks };
+    persist();
     render();
     return;
   }
@@ -1976,10 +2133,22 @@ appRoot.addEventListener('click', async (e) => {
       EXAM_PYQ_BANK.find((q) => q.id === d.quizId);
     if (qz) {
       const selectedIndex = Number(d.optIdx);
+      const isCorrect = selectedIndex === qz.correctIndex;
+      const hadPrev = Boolean(state.progress.quizAnswers[qz.id]);
       state.progress.quizAnswers[qz.id] = {
         selectedIndex,
-        correct: selectedIndex === qz.correctIndex,
+        correct: isCorrect,
       };
+      if (!hadPrev) {
+        const tk = getTodayKey();
+        if (!state.progress.dailyStats) state.progress.dailyStats = {};
+        const cur = state.progress.dailyStats[tk] || { answered: 0, correct: 0, pagesRead: 0 };
+        state.progress.dailyStats[tk] = {
+          ...cur,
+          answered: cur.answered + 1,
+          correct: cur.correct + (isCorrect ? 1 : 0),
+        };
+      }
       persist();
       render();
     }

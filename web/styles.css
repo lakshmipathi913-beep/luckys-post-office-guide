@@ -837,3 +837,62 @@ input {
   background: #f3f4f6;
   margin-top: 10px;
 }
+
+.snapshot-card {
+  margin-top: 10px;
+  padding: 13px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 12px;
+}
+
+.mindmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mindmap-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.mindmap-lbl {
+  font-size: calc(10.5px * var(--scale));
+  font-weight: 800;
+  color: var(--primary-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mindmap-val {
+  font-size: calc(12.5px * var(--scale));
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 3px;
+}
+
+.lesson-block {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+}
+
+.rubric-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3c6c6 0%, #f5dfab 50%, #cde8d5 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.rubric-meter-fill {
+  height: 100%;
+  background: var(--primary-bright);
+  transition: width 0.2s ease;
+}

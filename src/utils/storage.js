@@ -27,6 +27,7 @@ export const DEFAULT_PREFS = {
 
 export const DEFAULT_PROGRESS = {
   completedTopics: ['ops'],
+  completedLessons: [],
   completedChapters: [],
   completedFlows: [],
   completedLibraryChunks: [],
@@ -34,6 +35,10 @@ export const DEFAULT_PROGRESS = {
   lastReadLibraryChunk: null,
   reviewedScenarios: [],
   quizAnswers: {}, // { [quizId]: { selectedIndex, correct } }
+  bookmarkedMcqs: [],
+  dailyGoalTarget: 15,
+  dailyStats: {}, // { ['YYYY-MM-DD']: { answered, correct, pagesRead } }
+  paper2Work: {}, // { [specimenId]: { text, checks } }
   bookmarks: ['ch-03', 'ch-04', 'app-01', 'act-po-2023'],
   lastSyncCheck: '2026-12-07',
 };
@@ -80,6 +85,12 @@ export function loadAppState() {
         quizAnswers: {
           ...DEFAULT_PROGRESS.quizAnswers,
           ...((parsed.progress && parsed.progress.quizAnswers) || {}),
+        },
+        dailyStats: {
+          ...((parsed.progress && parsed.progress.dailyStats) || {}),
+        },
+        paper2Work: {
+          ...((parsed.progress && parsed.progress.paper2Work) || {}),
         },
       },
       persistedBackend: store ? 'localStorage' : 'session-memory',

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { getDailyDrillQuestions } from '../data/studyJourney';
 import { Button, NoticeBox, Pill } from './UiPrimitives';
 
 const PAGE_SIZE = 20;
@@ -23,6 +24,7 @@ export function QuizDesk({
   theme,
 }) {
   const [subTab, setSubTab] = useState('cases');
+  const [quizMode, setQuizMode] = useState('all'); // all | daily | mistakes
   const [quizSubject, setQuizSubject] = useState('ALL');
   const [quizYear, setQuizYear] = useState('ALL');
   const [quizSearch, setQuizSearch] = useState('');
@@ -100,7 +102,12 @@ export function QuizDesk({
 
   const filteredQuizzes = useMemo(() => {
     const qLower = quizSearch.trim().toLowerCase();
-    return quizzes.filter((item) => {
+    const pool = quizMode === 'daily' ? getDailyDrillQuestions(quizzes, 10) : quizzes;
+    return pool.filter((item) => {
+      if (quizMode === 'mistakes') {
+        const a = quizAnswers[item.id];
+        if (!a || a.correct) return false;
+      }
       if (quizSubject !== 'ALL' && item.subject !== quizSubject) return false;
       if (quizYear !== 'ALL' && item.year !== quizYear) return false;
       if (qLower) {
@@ -109,7 +116,7 @@ export function QuizDesk({
       }
       return true;
     });
-  }, [quizzes, quizSubject, quizYear, quizSearch]);
+  }, [quizzes, quizMode, quizAnswers, quizSubject, quizYear, quizSearch]);
 
   const filteredPyqs = useMemo(() => {
     const qLower = pyqSearch.trim().toLowerCase();
@@ -355,6 +362,26 @@ export function QuizDesk({
                 </Text>
               </TouchableOpacity>
             ) : null}
+          </View>
+
+          <View style={styles.pillRow}>
+            {[
+              { id: 'all', lbl: 'All MCQs' },
+              { id: 'daily', lbl: "⚡ Today's 10" },
+              { id: 'mistakes', lbl: '✕ Mistake Book' },
+            ].map((m) => (
+              <Pill
+                key={m.id}
+                active={quizMode === m.id}
+                onPress={() => {
+                  setQuizMode(m.id);
+                  setQuizPage(1);
+                }}
+                theme={theme}
+              >
+                {m.lbl}
+              </Pill>
+            ))}
           </View>
 
           <TextInput
