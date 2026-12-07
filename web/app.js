@@ -24,7 +24,6 @@ import {
 import { WORKFLOW_DIAGRAMS } from '../src/data/workflows.js';
 import { loadDigitalBook } from '../src/data/digitalLibrary/bookLoader.js?v=20261207c';
 import {
-  SANDBOX_DEMO_ADMIN,
   bootstrapInitialAdmin,
   checkPythonServerHealth,
   decideUserApproval,
@@ -36,7 +35,7 @@ import {
   parseServerParamFromLocation,
   registerStaffUser,
   verifyActiveSession,
-} from '../src/utils/authClient.js?v=20261207f';
+} from '../src/utils/authClient.js?v=20261207g';
 import {
   DEFAULT_PROGRESS,
   OFFLINE_BUNDLE_META,
@@ -48,7 +47,7 @@ import {
   renderAdminApprovals,
   renderAuthGate,
   renderPythonServerPanel,
-} from './authView.js?v=20261207f';
+} from './authView.js?v=20261207g';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
 
 const initialState = loadAppState();
@@ -1532,7 +1531,11 @@ appRoot.addEventListener('submit', async (e) => {
       state.authInfo = res.message;
       state.authPassword = '';
       await refreshAuthAndAdmin();
-    } else if (state.authTab === 'admin-login' && !state.authBootstrap.adminExists) {
+    } else if (
+      state.authTab === 'admin-login' &&
+      !state.authBootstrap.adminExists &&
+      state.authBootstrap.allowBootstrap !== false
+    ) {
       const sess = await bootstrapInitialAdmin({
         backendUrl,
         username: state.authUsername,
@@ -1613,6 +1616,7 @@ appRoot.addEventListener('click', async (e) => {
     const nextUrl = String(state.authDraftBackendUrl ?? (state.prefs.authBackendUrl || '')).trim().replace(/\/+$/, '');
     const changed = nextUrl !== (state.prefs.authBackendUrl || '');
     state.prefs.authBackendUrl = nextUrl;
+    state.prefs.authBackendLocalOnly = !nextUrl;
     state.authDraftBackendUrl = nextUrl;
     state.serverInviteCopied = '';
     if (changed && state.authSession) {
@@ -1626,6 +1630,7 @@ appRoot.addEventListener('click', async (e) => {
   }
   if (d.authClearSrv) {
     state.prefs.authBackendUrl = '';
+    state.prefs.authBackendLocalOnly = true;
     state.authDraftBackendUrl = '';
     state.serverHealth = null;
     state.serverInviteCopied = '';
@@ -1649,13 +1654,6 @@ appRoot.addEventListener('click', async (e) => {
       state.serverInviteCopied = `Invite URL ready: ${inviteUrl}`;
       render();
     }
-    return;
-  }
-  if (d.authFillAdmin) {
-    state.authUsername = SANDBOX_DEMO_ADMIN.username;
-    state.authPassword = SANDBOX_DEMO_ADMIN.password;
-    state.authError = '';
-    render();
     return;
   }
   if (d.authLogout) {
@@ -2027,6 +2025,7 @@ render();
   const paramServer = parseServerParamFromLocation();
   if (paramServer && paramServer !== (state.prefs.authBackendUrl || '')) {
     state.prefs.authBackendUrl = paramServer;
+    state.prefs.authBackendLocalOnly = false;
     state.authDraftBackendUrl = paramServer;
     persist();
   }

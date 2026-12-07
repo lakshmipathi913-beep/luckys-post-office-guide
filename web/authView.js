@@ -1,5 +1,3 @@
-import { SANDBOX_DEMO_ADMIN } from '../src/utils/authClient.js?v=20261207f';
-
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -20,7 +18,7 @@ export function renderPythonServerPanel(state) {
       <div class="row-between">
         <div>
           <div class="topic-area">LIVE PYTHON AUTH SERVER INTEGRATION</div>
-          <h3 class="topic-title" style="margin-top:4px;">Connect GitHub Pages → Python SQLite Backend</h3>
+          <h3 class="topic-title" style="margin-top:4px;">Connect GitHub Pages → Auth API</h3>
         </div>
         <span class="badge ${isConnected ? 'done' : configuredUrl ? 'danger' : 'warn'}">
           ${
@@ -34,7 +32,7 @@ export function renderPythonServerPanel(state) {
       </div>
 
       <p class="field-line" style="margin-top:8px;">
-        GitHub Pages serves static files only; to share real multi-user Sign-Up &amp; Admin Approvals across devices, run or deploy <code>server/auth_server.py</code> (Render blueprint <code>render.yaml</code>, <code>Dockerfile</code>, or local <code>http://127.0.0.1:8787</code>) and connect its URL below or pass <code>?server=https://...</code>.
+        GitHub Pages serves static files only. Shared accounts need an HTTPS backend: Cloudflare Workers + D1 (<code>server/cloudflare-worker.js</code>) or the local Python server (<code>server/auth_server.py</code>). Connect its URL below or pass <code>?server=https://...</code>.
       </p>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
@@ -44,7 +42,7 @@ export function renderPythonServerPanel(state) {
           class="search-box"
           style="flex:1; min-width:230px; margin-bottom:0;"
           value="${esc(draftUrl)}"
-          placeholder="https://your-auth.onrender.com or http://127.0.0.1:8787"
+          placeholder="https://your-auth.workers.dev or http://127.0.0.1:8787"
           aria-label="Live Python Auth Server URL"
         />
         <button type="button" class="pill" data-auth-test-srv="1">Test Health</button>
@@ -64,7 +62,7 @@ export function renderPythonServerPanel(state) {
               <div class="notice-body">
                 ${
                   health.ok
-                    ? `Connected to <code>${esc(health.url)}</code> · Python ${esc(health.pythonVersion || '3')} · Latency ${esc(health.latencyMs)}ms · Accounts: ${esc(health.approvedCount)} approved, ${esc(health.pendingCount)} pending (${esc(health.totalUsers)} total).`
+                    ? `Connected to <code>${esc(health.url)}</code> · ${esc(health.runtime === 'cloudflare-workers' ? 'Cloudflare Workers' : `Python ${health.pythonVersion || '3'}`)} · Latency ${esc(health.latencyMs)}ms · Accounts: ${esc(health.approvedCount)} approved, ${esc(health.pendingCount)} pending (${esc(health.totalUsers)} total).`
                     : esc(health.error || 'Unable to verify server health.')
                 }
               </div>
@@ -97,6 +95,8 @@ export function renderAuthGate(state, copy) {
   const authTab = state.authTab || 'user-login'; // user-login | register | admin-login
   const bootstrap = state.authBootstrap || { adminExists: true, pendingCount: 0, mode: 'local-sandbox' };
   const isServer = Boolean(state.prefs.authBackendUrl);
+  const canBootstrap = bootstrap.allowBootstrap !== false;
+  const adminSetupBlocked = !bootstrap.adminExists && !canBootstrap;
 
   return `
     <div class="section-head">
@@ -114,7 +114,7 @@ export function renderAuthGate(state, copy) {
       <div class="notice-body">${
         isServer
           ? `Connected to ${esc(state.prefs.authBackendUrl)}. User registrations stay pending until Admin approves them on the server.`
-          : `Default Sandbox Admin credentials — Username: <strong>${esc(SANDBOX_DEMO_ADMIN.username)}</strong> · Password: <strong>${esc(SANDBOX_DEMO_ADMIN.password)}</strong>. Staff Sign-Ups stay Pending until approved by Admin. Connect <code>server/auth_server.py</code> below for multi-device enforcement.`
+          : 'Local sandbox auth is active. Create the first Admin account from the Admin Login tab to approve pending staff sign-ups. Connect the Python server below for shared multi-device accounts.'
       }</div>
     </div>
 
@@ -127,7 +127,7 @@ export function renderAuthGate(state, copy) {
       </button>
       <button type="button" class="pill ${authTab === 'admin-login' ? 'active' : ''}" data-auth-tab="admin-login">
         ${
-          !bootstrap.adminExists
+          !bootstrap.adminExists && canBootstrap
             ? (isTe ? 'మొదటి అడ్మిన్ సెటప్' : 'Claim First Admin')
             : `Admin Login${bootstrap.pendingCount ? ` (${bootstrap.pendingCount})` : ''}`
         }
@@ -140,27 +140,14 @@ export function renderAuthGate(state, copy) {
           authTab === 'register'
             ? 'Request Staff Account (Admin Approval Required)'
             : authTab === 'admin-login'
-              ? (!bootstrap.adminExists ? 'Initialize First Admin Account' : 'Administrator Sign In')
+              ? (!bootstrap.adminExists && canBootstrap ? 'Initialize First Admin Account' : 'Administrator Sign In')
               : 'Staff User Sign In'
         }
       </h3>
 
       <form id="auth-form" style="display:flex; flex-direction:column; gap:10px;">
         ${
-          authTab === 'admin-login' && !isServer && bootstrap.adminExists
-            ? `
-              <div class="notice" style="margin:0 0 4px;">
-                <div class="notice-label">SANDBOX ADMIN CREDENTIALS</div>
-                <div class="notice-body" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                  <span>Username: <code>${esc(SANDBOX_DEMO_ADMIN.username)}</code> &nbsp;·&nbsp; Password: <code>${esc(SANDBOX_DEMO_ADMIN.password)}</code></span>
-                  <button type="button" class="pill active" data-auth-fill-admin="1">Fill Admin Credentials</button>
-                </div>
-              </div>
-            `
-            : ''
-        }
-        ${
-          authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists)
+          authTab === 'register' || (authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap)
             ? `<input id="auth-fullname" type="text" class="search-box" style="margin-bottom:0;" value="${esc(state.authFullName || '')}" placeholder="${authTab === 'admin-login' ? 'Admin Full Name (e.g. Division Admin)' : 'Full Name'}" required />`
             : ''
         }
@@ -176,6 +163,11 @@ export function renderAuthGate(state, copy) {
         }
         <input id="auth-password" type="password" class="search-box" style="margin-bottom:0;" value="${esc(state.authPassword || '')}" placeholder="Password (min 8 characters)" autocomplete="current-password" required />
 
+        ${
+          adminSetupBlocked && authTab === 'admin-login'
+            ? '<div class="notice warn" style="margin:0;"><div class="notice-body">No Admin account is provisioned. The server operator must set the initial Admin credentials privately in the server configuration.</div></div>'
+            : ''
+        }
         ${
           state.authError
             ? `<div class="notice danger" style="margin:0;"><div class="notice-body">${esc(state.authError)}</div></div>`
@@ -193,7 +185,7 @@ export function renderAuthGate(state, copy) {
               ? 'Processing...'
               : authTab === 'register'
                 ? 'Submit Sign-Up Request →'
-                : authTab === 'admin-login' && !bootstrap.adminExists
+                : authTab === 'admin-login' && !bootstrap.adminExists && canBootstrap
                   ? 'Create Admin & Enter →'
                   : 'Sign In →'
           }

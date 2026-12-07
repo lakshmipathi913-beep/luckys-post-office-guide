@@ -22,7 +22,8 @@ export const DEFAULT_PREFS = {
   lang: 'en', // 'en' | 'te' (English | Telugu)
   fontScale: 'normal', // 'normal' | 'large' | 'xlarge'
   highContrast: false,
-  authBackendUrl: DEFAULT_AUTH_BACKEND_URL || '', // Live server/auth_server.py URL
+  authBackendUrl: DEFAULT_AUTH_BACKEND_URL || '', // Shared auth API URL
+  authBackendLocalOnly: false,
 };
 
 export const DEFAULT_PROGRESS = {
@@ -68,6 +69,12 @@ export function loadAppState() {
       parsedPrefs.authBackendUrl = parsedPrefs.ragBackendUrl;
     }
     delete parsedPrefs.ragBackendUrl;
+    if (
+      !Object.prototype.hasOwnProperty.call(parsed.prefs || {}, 'authBackendLocalOnly') &&
+      !parsedPrefs.authBackendUrl
+    ) {
+      parsedPrefs.authBackendUrl = DEFAULT_AUTH_BACKEND_URL || '';
+    }
     const normalizedLang = parsedPrefs.lang === 'te' ? 'te' : 'en';
     return {
       prefs: {
