@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Build NDLI-inspired Digital Book Repository (src/data/digitalLibrary/) from all
-uploaded DOCX exports & PLI/RPLI PDFs — zero user-facing "chunks" splitting!
+Build the NDLI-inspired Digital Book Repository from source PDFs.
 
 Produces:
 - src/data/digitalLibrary/catalog.js     : Dublin Core / NDLI metadata + ToC per book
@@ -11,29 +10,19 @@ Produces:
 
 from __future__ import annotations
 
-import csv
-import io
 import json
 import os
-import re
 import shutil
 import sys
 import time
-import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
-from ingest_rag import (  # noqa: E402
-    DEFAULT_ZIP_PATH,
-    OCR_STUB_RE,
-    PDFS_DIR,
-    extract_pages_from_docx_bytes,
-    extract_pages_from_pdf_file,
-    format_ranges,
-)
+from pypdf import PdfReader  # noqa: E402
+
 from process_pdf_chunk import (  # noqa: E402
     clean_text_dtp,
     classify_review_status,
@@ -43,7 +32,26 @@ from process_pdf_chunk import (  # noqa: E402
 
 DIGITAL_ROOT = os.path.join(ROOT, "src", "data", "digitalLibrary")
 BOOKS_DIR = os.path.join(DIGITAL_ROOT, "books")
+PDFS_DIR = os.path.join(ROOT, "pdfs")
 MANIFEST_JSON = os.path.join(PDFS_DIR, "manifest.json")
+
+
+def format_ranges(numbers: list[int]) -> str:
+    if not numbers:
+        return ""
+
+    ordered = sorted(set(numbers))
+    ranges = []
+    start = end = ordered[0]
+    for number in ordered[1:]:
+        if number == end + 1:
+            end = number
+            continue
+        ranges.append(str(start) if start == end else f"{start}-{end}")
+        start = end = number
+    ranges.append(str(start) if start == end else f"{start}-{end}")
+    return ", ".join(ranges)
+
 
 NDLI_PROFILE = {
     "posb-cbs-manual-2026-part-1": {
@@ -153,11 +161,6 @@ def enrich_ndli_meta(doc_entry: dict, text_pages: int, ocr_pages: int, ocr_range
 
 def main() -> None:
     manifest = json.load(open(MANIFEST_JSON, encoding="utf-8"))
-    docx_zip = zipfile.ZipFile(DEFAULT_ZIP_PATH, "r") if os.path.isfile(DEFAULT_ZIP_PATH) else None
-    docx_by_pdf: dict[str, str] = {}
-    if docx_zip:
-        for r in csv.DictReader(io.StringIO(docx_zip.read("conversion-manifest.csv").decode("utf-8-sig"))):
-            docx_by_pdf[r["source_pdf"]] = r["output_docx"]
 
     if os.path.isdir(BOOKS_DIR):
         shutil.rmtree(BOOKS_DIR)
@@ -171,10 +174,10 @@ def main() -> None:
     for idx, doc_entry in enumerate(targets, start=1):
         fn = doc_entry["filename"]
         doc_id = doc_entry["docId"]
-        if docx_zip and fn in docx_by_pdf:
-            raw_pages = extract_pages_from_docx_bytes(docx_zip.read(docx_by_pdf[fn]))
-        else:
-            raw_pages = extract_pages_from_pdf_file(os.path.join(PDFS_DIR, fn))
+        pdf_path = os.path.join(PDFS_DIR, fn)
+        with open(pdf_path, "rb") as pdf_file:
+            reader = PdfReader(pdf_file, strict=False)
+            raw_pages = [(page.extract_text() or "") for page in reader.pages]
 
         doc_entry["pageCount"] = len(raw_pages)
         pages_out = []
@@ -186,9 +189,8 @@ def main() -> None:
         toc_order: list[str] = []
 
         for p_num, raw in enumerate(raw_pages, start=1):
-            stub_m = OCR_STUB_RE.match(raw.strip())
             garbled = looks_garbled_ocr(raw)
-            is_ocr = bool(stub_m) or (len(raw.strip()) < 25) or garbled
+            is_ocr = len(raw.strip()) < 25 or garbled
 
             if is_ocr:
                 ocr_nums.append(p_num)
@@ -251,9 +253,6 @@ def main() -> None:
         catalog_books.append(meta)
         loader_entries.append((doc_id, f"./books/{doc_id}.js"))
         print(f"[{idx}/{len(targets)}] Book {doc_id}: {len(raw_pages)} pp. ({text_count} text, {len(ocr_nums)} ocr), {len(toc_list)} ToC sections")
-
-    if docx_zip:
-        docx_zip.close()
 
     # Write catalog.js
     facets = {

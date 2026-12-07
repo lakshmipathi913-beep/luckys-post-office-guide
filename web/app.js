@@ -48,7 +48,7 @@ import {
   renderAuthGate,
   renderPythonServerPanel,
 } from './authView.js?v=20261207g';
-import { renderStudyLibrary } from './studyLibraryView.js?v=20261207g';
+import { renderStudyLibrary } from './studyLibraryView.js?v=20261207h';
 
 const initialState = loadAppState();
 
@@ -90,6 +90,7 @@ const state = {
   libFacetLang: 'all',
   libraryDocId: null,
   libraryPage: null,
+  libraryConceptId: null,
   libraryBookSearch: '',
   libraryPdfOpen: false,
   loadedBook: null,
@@ -1690,6 +1691,7 @@ appRoot.addEventListener('click', async (e) => {
     state.tab = 'Library';
     state.libraryDocId = docId;
     state.libraryPage = safePage;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     if (openPdf !== null) state.libraryPdfOpen = Boolean(openPdf);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1724,15 +1726,27 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenDoc) {
     state.libraryDocId = d.libOpenDoc;
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!state.loadedBook || state.loadedBook.meta?.docId !== d.libOpenDoc) {
+      state.loadingBook = true;
+      render();
+      loadDigitalBook(d.libOpenDoc).then((res) => {
+        state.loadedBook = res;
+        state.loadingBook = false;
+        render();
+      });
+      return;
+    }
     render();
     return;
   }
   if (d.libCloseDoc) {
     state.libraryDocId = null;
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     state.libraryPdfOpen = false;
     render();
@@ -1741,6 +1755,16 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenPage) {
     const [docId, pStr] = d.libOpenPage.split(':');
     if (docId) openDigitalBookPage(docId, pStr, state.libraryPdfOpen ? true : false);
+    return;
+  }
+  if (d.libOpenConcept) {
+    state.libraryConceptId = d.libOpenConcept;
+    render();
+    return;
+  }
+  if (d.libCloseConcept) {
+    state.libraryConceptId = null;
+    render();
     return;
   }
   if (d.libOpenPdf) {
@@ -1760,6 +1784,7 @@ appRoot.addEventListener('click', async (e) => {
   }
   if (d.libCloseReader) {
     state.libraryPage = null;
+    state.libraryConceptId = null;
     state.libraryBookSearch = '';
     render();
     return;

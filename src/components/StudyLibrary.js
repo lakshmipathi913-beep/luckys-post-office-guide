@@ -20,6 +20,7 @@ function getOriginalPdfUrl(filename, pageNum = 1) {
 }
 import { DIGITAL_CATALOG } from '../data/digitalLibrary/catalog';
 import { loadDigitalBook } from '../data/digitalLibrary/bookLoader';
+import { groupPagesByConcept } from '../data/digitalLibrary/conceptSections';
 import { Button, NoticeBox, Pill, SectionTitle, StatusBadge } from './UiPrimitives';
 
 function makeSnippet(text, qLower, maxLen = 200) {
@@ -49,6 +50,7 @@ export function StudyLibrary({
   const [query, setQuery] = useState('');
 
   const [selectedDocId, setSelectedDocId] = useState(null);
+  const [selectedConceptId, setSelectedConceptId] = useState(null);
   const [activePageNum, setActivePageNum] = useState(null);
   const [gotoText, setGotoText] = useState('1');
   const [bookSearch, setBookSearch] = useState('');
@@ -63,6 +65,7 @@ export function StudyLibrary({
     if (targetLocation && targetLocation.docId) {
       const pNum = Math.max(1, Number(targetLocation.pageNumber || targetLocation.chunkIndex || 1));
       setSelectedDocId(targetLocation.docId);
+      setSelectedConceptId(null);
       setActivePageNum(pNum);
       setGotoText(String(pNum));
       setBookSearch('');
@@ -73,14 +76,20 @@ export function StudyLibrary({
     () => DIGITAL_CATALOG.books.find((b) => b.docId === selectedDocId) || null,
     [selectedDocId]
   );
+  const conceptSections = useMemo(
+    () => (bookData?.meta?.docId === selectedDocId ? groupPagesByConcept(bookData.pages) : []),
+    [bookData, selectedDocId]
+  );
+  const selectedConcept = conceptSections.find((section) => section.id === selectedConceptId) || null;
 
   useEffect(() => {
     let cancelled = false;
-    if (!selectedDocId || !activePageNum) {
+    if (!selectedDocId) {
       return;
     }
     if (bookData && bookData.meta?.docId === selectedDocId) return;
     setLoadingBook(true);
+    setBookData(null);
     loadDigitalBook(selectedDocId)
       .then((res) => {
         if (!cancelled) setBookData(res);
@@ -115,10 +124,59 @@ export function StudyLibrary({
   const openBookAtPage = (docId, pNum) => {
     const safeP = Math.max(1, Number(pNum) || 1);
     setSelectedDocId(docId);
+    setSelectedConceptId(null);
     setActivePageNum(safeP);
     setGotoText(String(safeP));
     setBookSearch('');
   };
+
+  if (selectedBookMeta && selectedConcept) {
+    return (
+      <View>
+        <TouchableOpacity onPress={() => setSelectedConceptId(null)} style={styles.backBtn}>
+          <Text style={[styles.backTxt, { color: theme.primaryBright, fontSize: 12 * s }]}>
+            ← {isTe ? 'భావనల వారీ విషయసూచిక' : 'Concept-wise Contents'}
+          </Text>
+        </TouchableOpacity>
+        <View style={[styles.bookHeader, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.metaTag, { color: theme.primaryBright, fontSize: 10 * s }]}>
+            {isTe ? 'భావనల వారీ పాఠ్యం' : 'CONCEPT-WISE TEXT'} · PDF {isTe ? 'పేజీలు' : 'PAGES'} {selectedConcept.startPage}–{selectedConcept.endPage}
+          </Text>
+          <Text style={[styles.bookTitle, { color: theme.text, fontSize: 18 * s, lineHeight: 24 * s }]}>
+            {selectedConcept.title}
+          </Text>
+          <Text style={[styles.subMeta, { color: theme.textMuted, fontSize: 12 * s }]}>
+            {selectedConcept.pages.length} {isTe ? 'మూల PDF పేజీలు; అసలు పాఠ్యం, సమీక్ష గుర్తులు అలాగే ఉంటాయి.' : 'source PDF page(s); original text and review flags are retained.'}
+          </Text>
+          <Button
+            title={`${isTe ? 'మూల PDF తెరవండి · పేజీ' : 'Open source PDF at page'} ${selectedConcept.startPage} ↗`}
+            secondary
+            theme={theme}
+            onPress={() => Linking.openURL(getOriginalPdfUrl(selectedBookMeta.filename, selectedConcept.startPage))}
+          />
+        </View>
+        {selectedConcept.pages.map((page) => (
+          <View key={page.page} style={[styles.pageCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.metaRow}>
+              <Text style={[styles.metaTag, { color: theme.primaryBright, fontSize: 10 * s }]}>
+                {isTe ? 'PDF పేజీ' : 'PDF PAGE'} {page.page} · {page.reviewStatus}
+              </Text>
+              <Button
+                title={`${isTe ? 'మూల PDF పేజీ' : 'Source PDF p.'}${page.page} ↗`}
+                secondary
+                theme={theme}
+                onPress={() => Linking.openURL(getOriginalPdfUrl(selectedBookMeta.filename, page.page))}
+              />
+            </View>
+            <Text style={[styles.secTitle, { color: theme.text, fontSize: 16 * s }]}>{page.heading}</Text>
+            <Text selectable style={[styles.proseText, { color: theme.text, fontSize: 14 * s, lineHeight: 22 * s }]}>
+              {page.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
 
   // ------------------------------------------------------------------
   // VIEW 3: FULL-BOOK DIGITAL PAGE READER & IN-BOOK SEARCH
@@ -301,7 +359,7 @@ export function StudyLibrary({
     const toc = selectedBookMeta.toc || [];
     return (
       <View>
-        <TouchableOpacity onPress={() => setSelectedDocId(null)} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => { setSelectedConceptId(null); setSelectedDocId(null); }} style={styles.backBtn}>
           <Text style={[styles.backTxt, { color: theme.primaryBright, fontSize: 12 * s }]}>
             ← {isTe ? 'డిజిటల్ లైబ్రరీకి వెనుకకు' : 'BACK TO DIGITAL LIBRARY'}
           </Text>
@@ -343,6 +401,40 @@ export function StudyLibrary({
             />
           </View>
         </View>
+
+        <SectionTitle title={`${isTe ? 'భావనల వారీ పాఠ్యం' : 'Concept-wise Text'} (${conceptSections.length})`} theme={theme} />
+        {loadingBook ? (
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <ActivityIndicator color={theme.primary} />
+            <Text style={{ color: theme.textMuted, marginTop: 8, fontSize: 13 * s }}>
+              {isTe ? 'భావనల వారీ పాఠ్యాన్ని లోడ్ చేస్తోంది…' : 'Loading extracted text concepts…'}
+            </Text>
+          </View>
+        ) : conceptSections.length ? (
+          conceptSections.map((section) => (
+            <TouchableOpacity
+              key={section.id}
+              onPress={() => setSelectedConceptId(section.id)}
+              style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaTag, { color: theme.primaryBright, fontSize: 10 * s }]}>
+                  {isTe ? 'PDF పేజీలు' : 'PDF PAGES'} {section.startPage}–{section.endPage} · {section.pages.length} {isTe ? 'పేజీలు' : 'PAGE(S)'}
+                </Text>
+                <Text style={{ color: theme.primaryBright, fontWeight: '800', fontSize: 11 * s }}>
+                  {isTe ? 'పాఠ్యం చదవండి →' : 'READ TEXT →'}
+                </Text>
+              </View>
+              <Text style={[styles.secTitle, { color: theme.text, fontSize: 14 * s }]}>{section.title}</Text>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={{ color: theme.textMuted, fontSize: 13 * s }}>
+              {isTe ? 'ఈ PDF కోసం పాఠ్య భావనలు అందుబాటులో లేవు.' : 'Extracted concept text is not available for this PDF.'}
+            </Text>
+          </View>
+        )}
 
         <SectionTitle title={`Table of Contents (${toc.length})`} theme={theme} />
         {toc.map((ch) => (
@@ -444,7 +536,7 @@ export function StudyLibrary({
               theme={theme}
               onPress={() => Linking.openURL(getOriginalPdfUrl(b.filename, 1))}
             />
-            <Button title={`Contents (${b.tocCount})`} secondary theme={theme} onPress={() => { setSelectedDocId(b.docId); setActivePageNum(null); }} />
+            <Button title={`Contents (${b.tocCount})`} secondary theme={theme} onPress={() => { setSelectedConceptId(null); setSelectedDocId(b.docId); setActivePageNum(null); }} />
           </View>
         </View>
       ))}
