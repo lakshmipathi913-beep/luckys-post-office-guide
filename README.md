@@ -26,39 +26,25 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 
 ---
 
-## Connecting Live Python Auth Server (`server/auth_server.py`) with GitHub Pages Online
+## Deploy Shared SQLite Authentication
 
-GitHub Pages (`https://lakshmipathi913-beep.github.io/luckys-post-office-guide/`) serves static files only and cannot execute Python directly on `github.io`. To run shared multi-device SQLite authentication and Admin approvals online with the live GitHub Pages UI:
+GitHub Pages serves static files. Shared sign-in and admin approvals require the Python server in this repository.
 
-### Option A: One-Click Cloud Python Deployment (Render / Railway / Docker)
-1. Deploy this repository using [`render.yaml`](./render.yaml), [`Procfile`](./Procfile), or [`server/Dockerfile`](./server/Dockerfile). Zero `pip` dependencies are needed — `server/auth_server.py` uses Python stdlib + SQLite.
-2. Once live (e.g. `https://luckys-po-guide-auth.onrender.com`), open:
-   `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=https://luckys-po-guide-auth.onrender.com`
-   (or paste the HTTPS URL into the **Live Python Auth Server Integration** panel on the login screen or **Sources → Settings**, click **Test Health**, and **Connect Server**).
-3. To make that Python server URL the default for every GitHub Pages visitor, set `DEFAULT_AUTH_BACKEND_URL` in [`src/config/serverConfig.js`](./src/config/serverConfig.js).
+The included [Render Blueprint](./render.yaml) configures a paid web service with a 1 GB persistent disk for SQLite. Render's free web service filesystem is temporary, so it is unsuitable for durable account storage. During deployment, set the required `ADMIN_USERNAME` and `ADMIN_PASSWORD` values as private environment variables. The public first-admin bootstrap endpoint is disabled in this configuration.
 
-### Option B: Run Locally with Live GitHub Pages HTTPS Bridge
-```bash
-cp server/.env.example server/.env
-export AUTH_HOST="127.0.0.1"
-export AUTH_PORT="8787"
+After deployment, open the site with the backend URL, for example:
 
-# Create your production Admin account securely via CLI (or bootstrap in UI):
-python scripts/create_admin.py
-
-# Start backend server (PBKDF2 Auth + Admin Approvals + CORS/Private-Network headers):
-python server/auth_server.py
-```
-Then open `https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=http://127.0.0.1:8787`.
-
-### Run Native React Native / Expo App (Android & Web)
-```bash
-npm install
-npx expo start --android   # Native Android via Expo
-npx expo start --web       # Local Expo Web
+```text
+https://lakshmipathi913-beep.github.io/luckys-post-office-guide/?server=https://YOUR-SERVICE.onrender.com
 ```
 
----
+You can also enter the HTTPS server URL in the app's **Live Python Auth Server Integration** panel or **Sources → Settings**, then select **Test Health** and **Connect Server**. For a permanent default URL, set `DEFAULT_AUTH_BACKEND_URL` in [serverConfig.js](./src/config/serverConfig.js) and publish the change.
+
+For local development, run `python scripts/create_admin.py` and then `python server/auth_server.py`.
+
+## Android APK
+
+The GitHub Actions workflow builds a debug APK whenever code is pushed to `main`. Open the repository's **Actions → Android APK** run and download the `luckys-post-office-guide-android-apk` artifact. This is an installable debug build for testing; Google Play distribution requires a separately signed release build.
 
 ## License & Disclaimer
 Licensed under the [MIT License](./LICENSE).  
