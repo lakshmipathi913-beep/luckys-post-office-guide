@@ -3,6 +3,7 @@
 // GDS->PA Study Guides, and Exam PYQs / Paper-II Model Drills.
 
 import { PYQ_PACK_2019_2024, PYQ_PACK_META } from './pyqPack2019_2024.js';
+import { getPyqConcept } from './pyqConcepts.js';
 
 export const EXAM_TRACKS = [
   {
@@ -528,12 +529,16 @@ export const CORE_EXAM_PYQS = [
 ];
 
 export const EXAM_PYQ_BANK = [
-  ...CORE_EXAM_PYQS.map((q) => ({
-    ...q,
-    year: q.year || 'Statutory 2024–26',
-    circle: q.circle || 'Core Pattern',
-    subject: q.subject || (q.exam === 'PA→IP' ? 'PA → IP Core' : 'PO Guide / POSB / Regs 2024'),
-  })),
+  ...CORE_EXAM_PYQS.map((q) => {
+    const subject = q.subject || (q.exam === 'PA→IP' ? 'PA → IP Core' : 'PO Guide / POSB / Regs 2024');
+    return {
+      ...q,
+      year: q.year || 'Statutory 2024–26',
+      circle: q.circle || 'Core Pattern',
+      subject,
+      concept: q.concept || getPyqConcept({ ...q, subject }),
+    };
+  }),
   ...PYQ_PACK_2019_2024,
 ];
 

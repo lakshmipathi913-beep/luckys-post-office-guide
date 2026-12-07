@@ -632,7 +632,7 @@ input {
   }
 }
 
-/* Study Library & Textbook Reader */
+/* Study Library & PDF Reader */
 .lib-nav-bar {
   display: flex;
   justify-content: space-between;
@@ -785,6 +785,99 @@ input {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.pdf-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.pdf-reader-header,
+.pdf-reader-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.pdf-reader-footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
+.pdf-reader-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  font-size: calc(12px * var(--scale));
+}
+
+.pdf-reader-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-reader-title span {
+  color: var(--text-muted);
+  font-size: calc(10px * var(--scale));
+}
+
+.pdf-reader-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #555;
+}
+
+.pyq-group-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  font-size: calc(12px * var(--scale));
+}
+
+.pyq-group-heading strong {
+  color: var(--primary-bright);
+  font-size: calc(10px * var(--scale));
+}
+
+@media (max-width: 640px) {
+  .lib-toolbar { gap: 5px; margin-top: 7px; }
+  .lib-toolbar .btn,
+  .lib-toolbar .pill,
+  .pdf-reader .pill {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: calc(11px * var(--scale));
+  }
+  .ndli-facets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .filter-select {
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    border-radius: 9px;
+  }
+  .pdf-reader-header { padding-top: max(6px, env(safe-area-inset-top)); }
 }
 
 .ndli-meta-grid {

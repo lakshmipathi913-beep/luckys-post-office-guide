@@ -3,7 +3,7 @@
     "name": "Lucky's Post Office Guide",
     "slug": "luckys-post-office-guide",
     "version": "1.1.1",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
     "splash": {
@@ -19,6 +19,13 @@
       "package": "in.luckys.postofficeguide",
       "versionCode": 3
     },
+    "assetBundlePatterns": [
+      "pdfs/*.pdf"
+    ],
+    "plugins": [
+      "@config-plugins/react-native-blob-util",
+      "@config-plugins/react-native-pdf"
+    ],
     "web": {
       "bundler": "metro",
       "output": "single",

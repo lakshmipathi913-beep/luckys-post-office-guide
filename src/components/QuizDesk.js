@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { getDailyDrillQuestions } from '../data/studyJourney';
+import { sortPyqsBySubjectAndConcept } from '../data/pyqConcepts';
 import { Button, NoticeBox, Pill } from './UiPrimitives';
 
 const PAGE_SIZE = 20;
@@ -132,16 +133,32 @@ export function QuizDesk({
       return true;
     });
   }, [pyqs, pyqFilter, pyqYear, pyqSubject, pyqCircle, pyqSearch]);
+  const arrangedPyqs = useMemo(() => sortPyqsBySubjectAndConcept(filteredPyqs), [filteredPyqs]);
 
   const quizTotalPages = Math.max(1, Math.ceil(filteredQuizzes.length / PAGE_SIZE));
   const safeQuizPage = Math.min(quizPage, quizTotalPages);
   const quizPageStart = (safeQuizPage - 1) * PAGE_SIZE;
   const pagedQuizzes = filteredQuizzes.slice(quizPageStart, quizPageStart + PAGE_SIZE);
 
-  const pyqTotalPages = Math.max(1, Math.ceil(filteredPyqs.length / PAGE_SIZE));
+  const pyqTotalPages = Math.max(1, Math.ceil(arrangedPyqs.length / PAGE_SIZE));
   const safePyqPage = Math.min(pyqPage, pyqTotalPages);
   const pyqPageStart = (safePyqPage - 1) * PAGE_SIZE;
-  const pagedPyqs = filteredPyqs.slice(pyqPageStart, pyqPageStart + PAGE_SIZE);
+  const pagedPyqs = arrangedPyqs.slice(pyqPageStart, pyqPageStart + PAGE_SIZE);
+  const renderGroupedPyqs = () => pagedPyqs.map((qz, idx) => {
+    const previous = pagedPyqs[idx - 1];
+    const showHeading = !previous || previous.subject !== qz.subject || previous.concept !== qz.concept;
+    return (
+      <React.Fragment key={qz.id}>
+        {showHeading ? (
+          <View style={[styles.pyqGroupHeading, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
+            <Text style={[styles.pyqGroupSubject, { color: theme.primaryBright, fontSize: 10 * s }]}>{qz.subject}</Text>
+            <Text style={[styles.pyqGroupConcept, { color: theme.text, fontSize: 13 * s }]}>{qz.concept}</Text>
+          </View>
+        ) : null}
+        {renderQuestionList([qz], pyqPageStart + idx)}
+      </React.Fragment>
+    );
+  });
 
   const renderPager = (totalItems, curPage, totalPages, startIdx, onChangePage) => {
     if (totalItems === 0) return null;
@@ -561,7 +578,7 @@ export function QuizDesk({
           {filteredPyqs.length === 0 ? (
             <NoticeBox label="NO MATCHING PYQS" text="Clear search text or switch Year/Subject/Circle filters." theme={theme} />
           ) : (
-            renderQuestionList(pagedPyqs, pyqPageStart)
+            renderGroupedPyqs()
           )}
           {renderPager(filteredPyqs.length, safePyqPage, pyqTotalPages, pyqPageStart, setPyqPage)}
 
@@ -664,6 +681,9 @@ const styles = StyleSheet.create({
   resetBtn: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 10 },
   resetText: { fontWeight: '800' },
   quizCard: { borderWidth: 1, borderRadius: 16, padding: 15, marginBottom: 12 },
+  pyqGroupHeading: { borderWidth: 1, borderRadius: 9, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 6 },
+  pyqGroupSubject: { fontWeight: '900' },
+  pyqGroupConcept: { fontWeight: '800', marginTop: 2 },
   questionText: { fontWeight: '800', marginTop: 6, marginBottom: 8 },
   teluguSub: { fontWeight: '700', marginBottom: 10 },
   optionBtn: {

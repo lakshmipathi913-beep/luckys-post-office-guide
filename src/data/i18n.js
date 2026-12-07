@@ -80,14 +80,14 @@ export const STRINGS = {
       },
     },
     library: {
-      eyebrow: 'NDLI-STYLE DIGITAL REPOSITORY · FULL-BOOK READER',
-      title: 'Digital Book Library',
+      eyebrow: 'OFFLINE PDF STUDY LIBRARY',
+      title: 'PDF Study Library',
       detail:
-        'Browse, facet-filter, search full text, and read complete uploaded India Post manuals page-by-page inside the application (structured using National Digital Library of India metadata standards).',
+        'Browse original PDF study materials, open the full-screen reader, and continue reading offline on Android.',
       disclaimerLabel: 'DIGITAL STUDY ARCHIVE · NOT AN OFFICIAL INDIA POST PUBLICATION',
       disclaimerText:
-        'All book pages preserve original uploaded source text. Unreadable scans remain marked "OCR review required" without guessing.',
-      searchPlaceholder: 'Search books by title, authority, subject, edition, chapter, or keyword…',
+        'Original PDF study materials are bundled with Android. Scanned pages are flagged for OCR review.',
+      searchPlaceholder: 'Search PDF titles, chapters, or subjects…',
     },
   },
   te: {
@@ -168,14 +168,14 @@ export const STRINGS = {
       },
     },
     library: {
-      eyebrow: 'NDLI డిజిటల్ లైబ్రరీ · పూర్తి పుస్తక పఠనం',
-      title: 'డిజిటల్ స్టడీ లైబ్రరీ',
+      eyebrow: 'ఆఫ్‌లైన్ PDF అధ్యయన లైబ్రరీ',
+      title: 'PDF స్టడీ లైబ్రరీ',
       detail:
-        'అప్‌లోడ్ చేసిన పూర్తి ఇండియా పోస్ట్ మాన్యువల్స్ మరియు పుస్తకాలను NDLI డిజిటల్ లైబ్రరీ విధానంలో పేజీల వారీగా చదవండి మరియు లోపల వెతకండి.',
+        'అసలు PDF అధ్యయన సామగ్రిని తెరిచి, Android లో ఆఫ్‌లైన్‌లో చదవండి.',
       disclaimerLabel: 'అధ్యయన సహాయక ఆర్కైవ్ మాత్రమే · అధికారిక ప్రచురణ కాదు',
       disclaimerText:
-        'పుస్తక పేజీలలోని పాఠ్యం అప్‌లోడ్ చేసిన అసలు మూలాల నుండే తీసుకోబడింది. చదవలేని స్కాన్ పేజీలు "OCR review required" గా గుర్తించబడ్డాయి.',
-      searchPlaceholder: 'పుస్తకం పేరు, రచయిత, అంశం లేదా అధ్యాయం వెతకండి…',
+        'Android యాప్‌లో అసలు PDF అధ్యయన సామగ్రి చేర్చబడింది. స్కాన్ పేజీలు OCR సమీక్ష కోసం గుర్తించబడ్డాయి.',
+      searchPlaceholder: 'PDF పేరు, అధ్యాయం లేదా అంశం వెతకండి…',
     },
   },
 };

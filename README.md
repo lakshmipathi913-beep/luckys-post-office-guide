@@ -13,12 +13,13 @@ Bilingual (**English ⇄ Telugu / తెలుగు**) Expo React Native (Andro
 ## Core Features
 - **Open Study Access:** No account or login is required. Study progress is saved locally in the browser or device.
   - **Study Modules, Mind-Map Snapshots, Daily 10-MCQ Drill, Mistake Book & Paper-II Rubric:** Subject → Unit → Concept Snapshot + Mind-Map Recall learning journey across 5 Postal subjects, Today's 10-MCQ Drill, Mistake Book, Saved MCQs, Subject-wise Accuracy Analytics, and interactive Noting/Drafting/Rule-14 self-evaluation rubric.
-- **NDLI-Structured Digital Book Library (30 Full-Text Books · 4,738 Pages):**
-  - PDF-only source library modeled on National Digital Library of India (NDLI) Dublin Core & facet metadata (`https://www.ndl.gov.in/`): 30 PDFs (`4,435` full-text searchable pages + `303` explicitly flagged OCR-pending pages), concept-wise text grouped by chapter with original PDF page links, clickable Table of Contents, page reader, in-book keyword search, bookmarks, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
+- **Offline PDF Study Library (30 Embedded PDFs · 4,738 Pages):**
+  - Original PDFs are bundled with Android for offline study and open in a full-screen reader with page navigation, zoom, reading progress, bookmarks, and a clickable table of contents. Scanned pages are flagged for OCR review; extracted text documents are not included in the app.
+  - The web app provides a mobile-sized PDF reader, subject and type filters, and direct jump links from **Sources → Document Catalog** and **Learn → Acts, Guides & Manuals**.
   - Includes POSB (CBS) Manual-2026 Parts I & II, PTC Vadodara IP Induction Material (`30.06.2026`), PTC Mysuru Ready Reckoner, Post Office Regulations 2024 Gazette, SB Orders (2007, 2023, 2024, 2026 & e-KYC 2025), Postal Manual Vols IV–VII, and 13 PLI/RPLI brochures/premium tables.
   - Unreadable scanned pages are strictly flagged **`OCR review required`** without guessing text.
 - **Rule Quizzes (`9,482` MCQs) & Exam PYQs (`9,488` Questions):**
-  - Interactive 2019–2024 PA/SA (LGO) all-circle papers + CBS Manual-2026 MCQs across all 8 subjects (`PO Guide I & II`, `Products & POSB/PLI`, `IT Modernization`, `Manual V/VI/VII & SB Orders`, `Postal Knowledge`, `GK & Ethics`, `Arithmetic`, `Reasoning`), statutory 2024–2026 patterns, and IP-LDCE Paper-II specimens.
+  - Interactive 2019–2024 PA/SA (LGO) all-circle papers + CBS Manual-2026 MCQs across all 8 subjects, organized by subject and concept, plus statutory 2024–2026 patterns and IP-LDCE Paper-II specimens.
 - **Bilingual English & Telugu (`EN ⇄ తెలుగు`):** Full UI & bilingual rule/exam summaries.
 
 ---

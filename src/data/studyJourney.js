@@ -222,7 +222,7 @@ export const STUDY_SUBJECTS = [
         bookPage: 1,
         quizSubject: 'Manual V/VI/VII & SB Orders',
         snapshot:
-          'Historical and transitional SB Order compendiums available inside Digital Library both as full-text searchable pages and original PDFs.',
+          'Historical and transitional SB Order compendiums available inside the Digital Library as original PDFs.',
         mindMap: [
           { label: 'SB Orders 2024', val: '37 pages · 8.08 MB Original PDF' },
           { label: 'SB Orders 2023', val: '184 pages · 25.00 MB Original PDF' },
