@@ -29,9 +29,9 @@ The app is public and does not require user accounts. Study progress is stored l
 
 ## Android APK
 
-Download the [Android debug APK](https://github.com/lakshmipathi913-beep/luckys-post-office-guide/releases/download/android-debug-2026-12-07/app-debug.apk) (143.7 MB). SHA-256: `a05c029836de532fd4f7d1061723caef948c89c4d605761a60d6d43b85ee39e9`. This installable build is for testing; Google Play distribution requires a separately signed release build.
+Download the [standalone Android APK v1.1.1](./releases/luckys-post-office-guide-android-1.1.1.apk) (84 MiB). Its JavaScript bundle is packaged in the APK, so it launches without Metro. SHA-256: `c86719f4dec477a7dd44ed3b1d6502cfd8b19e1472d8f2b94e373387678b83c0`.
 
-The GitHub Actions workflow rebuilds the APK whenever code is pushed to `main`. The same build is available under **Actions → Android APK** as the `luckys-post-office-guide-android-apk` artifact.
+This sideload build uses Android's debug signing key and is not accepted by Google Play. A Play Store release needs a production signing keystore and Play Console configuration. The Android APK workflow builds the standalone release variant and verifies that the JavaScript bundle is present.
 
 ## License & Disclaimer
 Licensed under the [MIT License](./LICENSE).  
