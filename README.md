@@ -30,9 +30,9 @@ The app is public and does not require user accounts. Study progress is stored l
 
 ## Android APK
 
-Download the [standalone Android APK v1.2.0](https://github.com/lakshmipathi913-beep/luckys-post-office-guide/releases/download/v1.2.0/luckys-post-office-guide-android-1.2.0.apk). It includes the PDF-first offline study library and packages the JavaScript bundle, so it launches without Metro. The sideload build uses Android's debug signing key and is not accepted by Google Play.
+Download the [standalone Android APK v1.2.1](https://github.com/lakshmipathi913-beep/luckys-post-office-guide/releases/download/v1.2.1/luckys-post-office-guide-android-1.2.1.apk). It includes the PDF-first offline study library and packages the JavaScript bundle, so it launches without Metro.
 
-This sideload build uses Android's debug signing key and is not accepted by Google Play. A Play Store release needs a production signing keystore and Play Console configuration. The Android APK workflow builds the standalone release variant and verifies that the JavaScript bundle is present.
+The sideload build uses Android's debug signing key and is not accepted by Google Play. A Play Store release needs a production signing keystore and Play Console configuration.
 
 ## License & Disclaimer
 Licensed under the [MIT License](./LICENSE).  
