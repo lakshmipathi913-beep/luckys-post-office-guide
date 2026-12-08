@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import Pdf from 'react-native-pdf';
-import { PDF_ASSETS } from '../data/digitalLibrary/pdfAssets';
 
 export default function PdfDocumentViewer({
   visible,
@@ -28,7 +27,7 @@ export default function PdfDocumentViewer({
   const [totalPages, setTotalPages] = useState(book?.totalPages || 1);
   const [scale, setScale] = useState(1);
   const [error, setError] = useState('');
-  const source = book ? PDF_ASSETS[book.docId] : null;
+  const source = book ? { uri: `bundle-assets://${book.filename}` } : null;
 
   useEffect(() => {
     if (!visible) return;

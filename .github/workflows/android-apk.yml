@@ -58,9 +58,13 @@ jobs:
       - name: Verify all offline PDF assets are packaged
         working-directory: android
         run: |
-          pdf_count=$(unzip -Z1 app/build/outputs/apk/release/app-release.apk | grep -Eic '\.pdf$' || true)
+          apk=app/build/outputs/apk/release/app-release.apk
+          pdf_count=$(unzip -Z1 "$apk" | grep -Eic '\.pdf$' || true)
           echo "Packaged PDF assets: ${pdf_count}"
           test "${pdf_count}" -eq 30
+          for pdf in ../pdfs/*.pdf; do
+            unzip -Z1 "$apk" | grep -Fqx "assets/${pdf##*/}"
+          done
 
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
