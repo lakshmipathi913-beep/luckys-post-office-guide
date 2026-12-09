@@ -23,7 +23,7 @@ export default function PdfDocumentViewer({
   onToggleRead,
   onToggleBookmark,
 }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const pdfRef = useRef(null);
   const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(book?.totalPages || 1);
@@ -32,9 +32,12 @@ export default function PdfDocumentViewer({
   const source = book ? { uri: `bundle-assets://${book.filename}` } : null;
   const columns = width < 600 ? 3 : 6;
   const controlWidth = Math.max(
-    76,
-    Math.min(150, (width - 28 - (columns - 1) * 6) / columns)
+    72,
+    Math.min(150, (width - 16 - (columns - 1) * 6) / columns)
   );
+  const compactHeader = width < 360 || height < 600;
+  const headerHeight = compactHeader ? 42 : 48;
+  const footerPaddingVertical = width < 360 ? 4 : 7;
 
   useEffect(() => {
     if (!visible) return;
@@ -62,7 +65,18 @@ export default function PdfDocumentViewer({
     >
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
-        <View style={[styles.header, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              minHeight: headerHeight,
+              height: headerHeight,
+              paddingHorizontal: width < 360 ? 6 : 10,
+            },
+          ]}
+        >
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Close PDF reader"
@@ -111,7 +125,17 @@ export default function PdfDocumentViewer({
           ) : null}
         </View>
 
-        <View style={[styles.footer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              paddingHorizontal: 8,
+              paddingVertical: footerPaddingVertical,
+            },
+          ]}
+        >
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={isRead ? 'Page marked read' : 'Mark page read'}

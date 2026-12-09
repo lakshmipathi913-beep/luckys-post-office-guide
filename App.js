@@ -68,7 +68,7 @@ function toggleItem(list, id) {
 }
 
 export default function App() {
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const initialState = useMemo(() => loadAppState(), []);
   const [prefs, setPrefs] = useState(initialState.prefs);
   const [progress, setProgress] = useState(initialState.progress);
@@ -87,8 +87,12 @@ export default function App() {
   const theme = useMemo(() => buildTheme(prefs), [prefs]);
   const copy = useMemo(() => t(prefs.lang), [prefs.lang]);
   const s = theme.scale;
-  const horizontalGutter = windowWidth < 360 ? 12 : windowWidth < 600 ? 16 : 24;
-  const verticalGutter = windowWidth < 600 ? 12 : 20;
+  const horizontalGutter =
+    windowWidth < 360 ? 8 : windowWidth < 600 ? 12 : windowWidth < 840 ? 18 : 24;
+  const verticalGutter = windowHeight < 600 ? 8 : windowWidth < 600 ? 10 : 16;
+  const compactMobile = windowWidth < 600;
+  const topBarHeight = compactMobile ? 56 : 64;
+  const bottomNavHeight = compactMobile ? 58 : 66;
 
   const q = query.trim().toLowerCase();
 
@@ -1027,6 +1031,8 @@ export default function App() {
             backgroundColor: theme.bg,
             borderBottomColor: theme.border,
             paddingHorizontal: horizontalGutter,
+            minHeight: topBarHeight,
+            paddingVertical: compactMobile ? 5 : 8,
           },
         ]}
       >
@@ -1056,7 +1062,11 @@ export default function App() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingHorizontal: horizontalGutter, paddingTop: verticalGutter },
+          {
+            paddingHorizontal: horizontalGutter,
+            paddingTop: verticalGutter,
+            paddingBottom: compactMobile ? 12 : 24,
+          },
           Platform.OS === 'web' && styles.webContent,
         ]}
         keyboardShouldPersistTaps="handled"
@@ -1077,7 +1087,12 @@ export default function App() {
       <View
         style={[
           styles.nav,
-          { backgroundColor: theme.surface, borderTopColor: theme.border },
+          {
+            backgroundColor: theme.surface,
+            borderTopColor: theme.border,
+            height: bottomNavHeight,
+            paddingHorizontal: compactMobile ? 2 : 8,
+          },
         ]}
       >
         {BASE_NAV.map((item) => {

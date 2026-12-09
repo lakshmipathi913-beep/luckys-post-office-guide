@@ -21,8 +21,11 @@ export default function PdfDocumentViewer({
   if (!book) return null;
 
   const source = `./pdfs/${encodeURIComponent(book.filename)}#page=${Math.max(1, page)}`;
-  const columns = width < 420 ? 2 : 4;
-  const controlWidth = Math.max(100, (width - 24 - (columns - 1) * 6) / columns);
+  const compact = width < 420;
+  const columns = compact ? 2 : 4;
+  const controlWidth = compact
+    ? Math.max(136, (width - 24 - 6) / 2)
+    : Math.max(100, (width - 24 - (columns - 1) * 6) / columns);
   const navigatePage = (nextPage) => {
     const safePage = Math.max(1, Math.min(book.totalPages, nextPage));
     setPage(safePage);
@@ -42,8 +45,14 @@ export default function PdfDocumentViewer({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, width: '100%', backgroundColor: theme.bg }}>
-        <View style={{ minHeight: 46, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: theme.surface }}>
-          <Control label="‹ Back" onPress={onClose} />
+        <View style={{ minHeight: compact ? 42 : 46, paddingHorizontal: compact ? 6 : 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: theme.surface }}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={onClose}
+            style={{ minHeight: 38, minWidth: 70, paddingHorizontal: 8, borderWidth: 1, borderColor: theme.border, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ color: theme.primaryBright, fontSize: 12, fontWeight: '700' }}>‹ Back</Text>
+          </TouchableOpacity>
           <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.text, fontSize: 13, fontWeight: '700' }}>{book.title}</Text>
           <Text style={{ color: theme.textMuted, fontSize: 11 }}>{page}/{book.totalPages}</Text>
         </View>
