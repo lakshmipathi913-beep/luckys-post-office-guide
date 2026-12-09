@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { FlowDiagram } from './src/components/FlowDiagram';
@@ -67,6 +68,7 @@ function toggleItem(list, id) {
 }
 
 export default function App() {
+  const { width: windowWidth } = useWindowDimensions();
   const initialState = useMemo(() => loadAppState(), []);
   const [prefs, setPrefs] = useState(initialState.prefs);
   const [progress, setProgress] = useState(initialState.progress);
@@ -85,6 +87,8 @@ export default function App() {
   const theme = useMemo(() => buildTheme(prefs), [prefs]);
   const copy = useMemo(() => t(prefs.lang), [prefs.lang]);
   const s = theme.scale;
+  const horizontalGutter = windowWidth < 360 ? 12 : windowWidth < 600 ? 16 : 24;
+  const verticalGutter = windowWidth < 600 ? 12 : 20;
 
   const q = query.trim().toLowerCase();
 
@@ -1019,7 +1023,11 @@ export default function App() {
       <View
         style={[
           styles.topBar,
-          { backgroundColor: theme.bg, borderBottomColor: theme.border },
+          {
+            backgroundColor: theme.bg,
+            borderBottomColor: theme.border,
+            paddingHorizontal: horizontalGutter,
+          },
         ]}
       >
         <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
@@ -1048,6 +1056,7 @@ export default function App() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
+          { paddingHorizontal: horizontalGutter, paddingTop: verticalGutter },
           Platform.OS === 'web' && styles.webContent,
         ]}
         keyboardShouldPersistTaps="handled"
@@ -1114,13 +1123,10 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    paddingTop: Platform.OS === 'android' ? 3 : 0,
-  },
+  safe: { flex: 1 },
   topBar: {
     minHeight: 64,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1145,7 +1151,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   topRight: { fontWeight: '800' },
-  content: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 32 },
+  content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   webContent: { maxWidth: 920, width: '100%', alignSelf: 'center' },
   hero: { padding: 22, borderRadius: 22, marginBottom: 14 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

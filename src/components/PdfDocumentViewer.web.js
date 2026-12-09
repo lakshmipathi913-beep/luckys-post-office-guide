@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, SafeAreaView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 export default function PdfDocumentViewer({
   visible,
@@ -13,6 +13,7 @@ export default function PdfDocumentViewer({
   onToggleRead,
   onToggleBookmark,
 }) {
+  const { width } = useWindowDimensions();
   const [page, setPage] = useState(initialPage);
   useEffect(() => {
     if (visible) setPage(Math.max(1, Number(initialPage) || 1));
@@ -20,6 +21,8 @@ export default function PdfDocumentViewer({
   if (!book) return null;
 
   const source = `./pdfs/${encodeURIComponent(book.filename)}#page=${Math.max(1, page)}`;
+  const columns = width < 420 ? 2 : 4;
+  const controlWidth = Math.max(100, (width - 24 - (columns - 1) * 6) / columns);
   const navigatePage = (nextPage) => {
     const safePage = Math.max(1, Math.min(book.totalPages, nextPage));
     setPage(safePage);
@@ -30,7 +33,7 @@ export default function PdfDocumentViewer({
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={{ minHeight: 40, paddingHorizontal: 10, borderWidth: 1, borderColor: theme.border, borderRadius: 8, justifyContent: 'center', opacity: disabled ? 0.45 : 1 }}
+      style={{ minHeight: 38, width: controlWidth, paddingHorizontal: 8, borderWidth: 1, borderColor: theme.border, borderRadius: 8, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1 }}
     >
       <Text style={{ color: theme.primaryBright, fontSize: 12, fontWeight: '700' }}>{label}</Text>
     </TouchableOpacity>
@@ -38,10 +41,10 @@ export default function PdfDocumentViewer({
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
-        <View style={{ minHeight: 48, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: theme.surface }}>
+      <SafeAreaView style={{ flex: 1, width: '100%', backgroundColor: theme.bg }}>
+        <View style={{ minHeight: 46, paddingHorizontal: 8, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: theme.surface }}>
           <Control label="‹ Back" onPress={onClose} />
-          <Text numberOfLines={1} style={{ flex: 1, color: theme.text, fontSize: 13, fontWeight: '700' }}>{book.title}</Text>
+          <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.text, fontSize: 13, fontWeight: '700' }}>{book.title}</Text>
           <Text style={{ color: theme.textMuted, fontSize: 11 }}>{page}/{book.totalPages}</Text>
         </View>
         {React.createElement('iframe', {
@@ -49,7 +52,7 @@ export default function PdfDocumentViewer({
           src: source,
           style: { flex: 1, width: '100%', minHeight: 0, border: 0, background: '#555' },
         })}
-        <View style={{ minHeight: 48, padding: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5, backgroundColor: theme.surface }}>
+        <View style={{ flexShrink: 0, padding: 6, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: theme.surface }}>
           <Control label="‹ Prev" disabled={page <= 1} onPress={() => navigatePage(page - 1)} />
           <Control label={isRead ? '✓ Read' : 'Mark read'} onPress={onToggleRead} />
           <Control label={isBookmarked ? '★ Saved' : '☆ Save'} onPress={onToggleBookmark} />

@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
   SafeAreaView,
-  ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Pdf from 'react-native-pdf';
@@ -22,12 +23,18 @@ export default function PdfDocumentViewer({
   onToggleRead,
   onToggleBookmark,
 }) {
+  const { width } = useWindowDimensions();
   const pdfRef = useRef(null);
   const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(book?.totalPages || 1);
   const [scale, setScale] = useState(1);
   const [error, setError] = useState('');
   const source = book ? { uri: `bundle-assets://${book.filename}` } : null;
+  const columns = width < 600 ? 3 : 6;
+  const controlWidth = Math.max(
+    76,
+    Math.min(150, (width - 28 - (columns - 1) * 6) / columns)
+  );
 
   useEffect(() => {
     if (!visible) return;
@@ -48,10 +55,13 @@ export default function PdfDocumentViewer({
       visible={visible}
       animationType="slide"
       onRequestClose={onClose}
-      statusBarTranslucent
+      statusBarTranslucent={false}
+      navigationBarTranslucent={false}
       supportedOrientations={['portrait', 'landscape']}
+      presentationStyle="fullScreen"
     >
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+        <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
         <View style={[styles.header, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <TouchableOpacity
             accessibilityRole="button"
@@ -61,7 +71,7 @@ export default function PdfDocumentViewer({
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>‹ Back</Text>
           </TouchableOpacity>
-          <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
+          <Text numberOfLines={1} style={[styles.title, { color: theme.text }]}>
             {book?.title || 'Study PDF'}
           </Text>
           <Text style={[styles.pageLabel, { color: theme.textMuted }]}>
@@ -75,7 +85,7 @@ export default function PdfDocumentViewer({
               ref={pdfRef}
               source={source}
               page={page}
-              style={styles.pdf}
+              style={[styles.pdf, { backgroundColor: theme.bg }]}
               fitPolicy={0}
               minScale={0.75}
               maxScale={4}
@@ -101,23 +111,20 @@ export default function PdfDocumentViewer({
           ) : null}
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[styles.footer, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          contentContainerStyle={styles.footerContent}
-        >
+        <View style={[styles.footer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <TouchableOpacity
             accessibilityRole="button"
+            accessibilityLabel={isRead ? 'Page marked read' : 'Mark page read'}
             onPress={onToggleRead}
-            style={[styles.control, { borderColor: theme.border }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>{isRead ? '✓ Read' : 'Mark read'}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
+            accessibilityLabel={isBookmarked ? 'Remove page bookmark' : 'Bookmark page'}
             onPress={onToggleBookmark}
-            style={[styles.control, { borderColor: theme.border }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>{isBookmarked ? '★ Saved' : '☆ Save'}</Text>
           </TouchableOpacity>
@@ -125,21 +132,21 @@ export default function PdfDocumentViewer({
             accessibilityRole="button"
             disabled={page <= 1}
             onPress={() => goToPage(page - 1)}
-            style={[styles.control, { borderColor: theme.border, opacity: page <= 1 ? 0.45 : 1 }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth, opacity: page <= 1 ? 0.45 : 1 }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>‹ Prev</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => setScale((value) => Math.max(0.75, value - 0.25))}
-            style={[styles.control, { borderColor: theme.border }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>− Zoom</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => setScale((value) => Math.min(3, value + 0.25))}
-            style={[styles.control, { borderColor: theme.border }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>+ Zoom</Text>
           </TouchableOpacity>
@@ -147,50 +154,47 @@ export default function PdfDocumentViewer({
             accessibilityRole="button"
             disabled={page >= totalPages}
             onPress={() => goToPage(page + 1)}
-            style={[styles.control, { borderColor: theme.border, opacity: page >= totalPages ? 0.45 : 1 }]}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth, opacity: page >= totalPages ? 0.45 : 1 }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>Next ›</Text>
           </TouchableOpacity>
-        </ScrollView>
+        </View>
       </SafeAreaView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, width: '100%', alignSelf: 'stretch' },
   header: {
-    minHeight: 54,
+    minHeight: 48,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  title: { flex: 1, fontSize: 13, fontWeight: '700' },
+  title: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: '700' },
   pageLabel: { fontSize: 11, fontVariant: ['tabular-nums'] },
-  document: { flex: 1, overflow: 'hidden' },
-  pdf: { flex: 1, width: '100%' },
+  document: { flex: 1, minHeight: 0, width: '100%', alignSelf: 'stretch', overflow: 'hidden' },
+  pdf: { flex: 1, width: '100%', height: '100%' },
   error: { position: 'absolute', top: 8, left: 8, right: 8, padding: 10, borderRadius: 8 },
   footer: {
-    minHeight: 52,
+    flexShrink: 0,
     borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  footerContent: {
-    minWidth: '100%',
-    flexGrow: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 7,
   },
   control: {
-    minHeight: 40,
-    minWidth: 56,
-    paddingHorizontal: 9,
+    minHeight: 38,
+    minWidth: 0,
+    paddingHorizontal: 6,
     borderWidth: 1,
     borderRadius: 9,
     alignItems: 'center',
