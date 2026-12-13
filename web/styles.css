@@ -989,3 +989,54 @@ input {
   background: var(--primary-bright);
   transition: width 0.2s ease;
 }
+
+.concept-breakdown-box {
+  margin-top: 10px;
+  padding: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.concept-breakdown-box.ok {
+  border-color: var(--primary-bright);
+}
+
+.concept-breakdown-box.warn,
+.concept-breakdown-box.wrong {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.concept-rule-list {
+  margin: 8px 0 4px;
+  padding-left: 18px;
+}
+
+.concept-rule-list li {
+  margin-bottom: 4px;
+  font-size: calc(13px * var(--scale));
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.aligned-note-box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: var(--warn-bg);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  font-size: calc(14px * var(--scale));
+  line-height: 1.6;
+}
+
+.aligned-formula-box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-left: 4px solid var(--primary-bright);
+  border-radius: 8px;
+  font-size: calc(14px * var(--scale));
+  font-weight: 700;
+  color: var(--primary);
+}

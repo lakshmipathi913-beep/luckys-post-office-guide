@@ -5,6 +5,7 @@ import {
   computeStudyStreak,
   getTodayKey,
 } from '../src/data/studyJourney.js?v=20261207h';
+import { cleanStudyText, generateLiveMockSet } from '../src/utils/offlineEngine.js?v=20261213a';
 
 function esc(str) {
   return String(str ?? '')
@@ -365,5 +366,167 @@ export function renderPaper2RubricCard(sp, state, isTe) {
           : ''
       }
     </article>
+  `;
+}
+
+export function renderLiveMockWorkspace(state, ruleQuizzes, renderMcqCardFn, isTe) {
+  const mockSubject = state.mockSubject || 'ALL';
+  const mockCount = Number(state.mockCount || 25);
+  const mockMix = state.mockMix || 'mixed';
+  const quizAnswers = state.progress?.quizAnswers || {};
+
+  if (!Array.isArray(state.mockItems) || state.mockItems.length === 0) {
+    state.mockItems = generateLiveMockSet({
+      subject: mockSubject,
+      count: mockCount,
+      mix: mockMix,
+      quizzes: ruleQuizzes,
+      quizAnswers,
+      nonce: state.mockNonce || 1,
+    });
+  }
+
+  const items = state.mockItems;
+  const total = items.length;
+  let answeredCount = 0;
+  let correctCount = 0;
+  items.forEach((qz) => {
+    const a = quizAnswers[qz.id];
+    if (a) {
+      answeredCount += 1;
+      if (a.correct) correctCount += 1;
+    }
+  });
+  const attemptedPct = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const fullScorePct = total ? Math.round((correctCount / total) * 100) : 0;
+  const urPass = fullScorePct >= 40;
+  const obcPass = fullScorePct >= 37;
+  const scstPass = fullScorePct >= 33;
+
+  const mixModes = [
+    { id: 'mixed', label: isTe ? 'మిశ్రమం (PYQ + కాన్సెప్ట్స్)' : 'Mixed (PYQ + Local Concepts)' },
+    { id: 'concepts', label: isTe ? 'స్థానిక కాన్సెప్ట్స్ మాత్రమే' : 'Verified Study Concepts' },
+    { id: 'pyq', label: isTe ? 'గత పరీక్షల PYQs' : 'Past Exam PYQs Only' },
+    { id: 'mistakes', label: isTe ? 'తప్పుల పునశ్చరణ' : 'Mistakes / Weak Areas' },
+  ];
+  const countChoices = [10, 25, 50, 100];
+
+  const subjectSummaryMap = {};
+  items.forEach((qz) => {
+    const key = qz.topic || qz.subject || 'General';
+    if (!subjectSummaryMap[key]) subjectSummaryMap[key] = { total: 0, correct: 0, answered: 0 };
+    subjectSummaryMap[key].total += 1;
+    const a = quizAnswers[qz.id];
+    if (a) {
+      subjectSummaryMap[key].answered += 1;
+      if (a.correct) subjectSummaryMap[key].correct += 1;
+    }
+  });
+
+  return `
+    <div class="card" style="border-color: var(--primary-bright); background: var(--surface-alt);">
+      <div class="row-between">
+        <span class="badge done">${isTe ? 'ఆఫ్‌లైన్ లైవ్ మాక్ / PYQ ఇంజిన్' : 'OFFLINE LIVE MOCK & PYQ ENGINE · 100% LOCAL'}</span>
+        <span class="topic-area">${answeredCount}/${total} ANSWERED · ${correctCount} CORRECT</span>
+      </div>
+      <h3 class="topic-title" style="margin-top:8px;">
+        ${isTe ? 'కస్టమ్ ఆఫ్‌లైన్ మాక్ టెస్ట్ & కాన్సెప్ట్ వివరణలు' : 'Synthesize Interactive Mock Tests from Verified Local Study Material'}
+      </h3>
+      <p class="field-line" style="margin-top:4px;">
+        ${
+          isTe
+            ? 'ఇంటర్నెట్ అవసరం లేకుండా స్థానిక మాన్యువల్స్, స్కీమ్ నియమాలు మరియు 2019–2025 PYQల నుండి ప్రశ్నలను రూపొందిస్తుంది.'
+            : cleanStudyText('Generates zero-hallucination MCQs strictly from local India Post rules, schemes, Study Modules, and verified 2019-2025 PYQs — with deep concept, formula, and rule breakdowns beneath every option.')
+        }
+      </p>
+
+      <div style="margin-top:12px;">
+        <div class="topic-area" style="margin-bottom:6px;">1. ${isTe ? 'అంశం ఎంచుకోండి' : 'SELECT SUBJECT / PAPER'}</div>
+        <div class="pill-row">
+          <button type="button" class="pill ${mockSubject === 'ALL' ? 'active' : ''}" data-mock-subject="ALL">ALL SUBJECTS</button>
+          ${STUDY_SUBJECTS.map(
+            (s) =>
+              `<button type="button" class="pill ${mockSubject === s.quizSubject || mockSubject === s.id ? 'active' : ''}" data-mock-subject="${esc(s.quizSubject)}">${esc(s.title)}</button>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="topic-area" style="margin-bottom:6px;">2. ${isTe ? 'ప్రశ్నల రకం' : 'QUESTION MIX MODE'}</div>
+        <div class="pill-row">
+          ${mixModes
+            .map(
+              (m) =>
+                `<button type="button" class="pill ${mockMix === m.id ? 'active' : ''}" data-mock-mix="${esc(m.id)}">${esc(m.label)}</button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="topic-area" style="margin-bottom:6px;">3. ${isTe ? 'ప్రశ్నల సంఖ్య' : 'MOCK SET SIZE'}</div>
+        <div class="pill-row">
+          ${countChoices
+            .map(
+              (n) =>
+                `<button type="button" class="pill ${mockCount === n ? 'active' : ''}" data-mock-count="${n}">${n} MCQs</button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="lib-toolbar" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" style="min-height:40px; padding:8px 14px;" data-mock-generate="1">
+          ⚡ ${isTe ? 'కొత్త మాక్ సెట్ రూపొందించు' : 'Generate Fresh Set'}
+        </button>
+        <button type="button" class="pill ${state.mockGraded ? 'active' : ''}" data-mock-submit="1">
+          📊 ${isTe ? 'కటాఫ్ ఫలితం చూపించు' : 'Evaluate Qualifying Score'}
+        </button>
+        <button type="button" class="pill" data-mock-reset="1">
+          ↺ ${isTe ? 'సెట్ రీసెట్' : 'Reset This Set'}
+        </button>
+      </div>
+    </div>
+
+    ${
+      state.mockGraded || answeredCount > 0
+        ? `
+      <div class="card" style="border-color: ${urPass ? '#0f766e' : 'var(--accent)'};">
+        <div class="row-between">
+          <span class="badge ${urPass ? 'done' : 'warn'}">LIVE MOCK SCORECARD</span>
+          <span class="topic-area">ACCURACY: ${attemptedPct}% (ATTEMPTED) · OVERALL: ${fullScorePct}% (${correctCount}/${total})</span>
+        </div>
+        <div class="stats-row" style="margin-top:10px; margin-bottom:10px;">
+          <div class="stat">
+            <div class="stat-value">${correctCount}/${total}</div>
+            <div class="stat-label">SCORE (${fullScorePct}%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">${urPass ? 'PASS' : 'NEED ' + Math.max(0, 40 - fullScorePct) + '%'}</div>
+            <div class="stat-label">UR CUTOFF (40%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">${obcPass ? 'PASS' : 'NEED ' + Math.max(0, 37 - fullScorePct) + '%'}</div>
+            <div class="stat-label">OBC / EWS (37%)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">${scstPass ? 'PASS' : 'NEED ' + Math.max(0, 33 - fullScorePct) + '%'}</div>
+            <div class="stat-label">SC / ST (33%)</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          ${Object.entries(subjectSummaryMap)
+            .map(([topicName, st]) => {
+              const p = st.answered ? Math.round((st.correct / st.answered) * 100) : 0;
+              return `<span class="badge">${esc(topicName)}: ${st.correct}/${st.total} (${p}% acc)</span>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
+
+    ${items.map((qz, idx) => renderMcqCardFn(qz, idx, isTe)).join('')}
   `;
 }

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { getDailyDrillQuestions } from '../data/studyJourney';
+import { STUDY_SUBJECTS, getDailyDrillQuestions } from '../data/studyJourney';
 import { sortPyqsBySubjectAndConcept } from '../data/pyqConcepts';
+import { buildComprehensiveExplanation, generateLiveMockSet } from '../utils/offlineEngine';
 import { Button, NoticeBox, Pill } from './UiPrimitives';
 
 const PAGE_SIZE = 20;
@@ -41,6 +42,22 @@ export function QuizDesk({
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [openP2Id, setOpenP2Id] = useState(null);
+  const [mockSubject, setMockSubject] = useState('ALL');
+  const [mockMix, setMockMix] = useState('mixed');
+  const [mockCount, setMockCount] = useState(10);
+  const [mockNonce, setMockNonce] = useState(1);
+  const liveMockItems = useMemo(
+    () =>
+      generateLiveMockSet({
+        subject: mockSubject,
+        count: mockCount,
+        mix: mockMix,
+        quizzes,
+        quizAnswers,
+        nonce: mockNonce,
+      }),
+    [mockSubject, mockCount, mockMix, mockNonce, quizzes]
+  );
   const s = theme.scale;
 
   const scenario = scenarios[scenarioIndex] || scenarios[0];
@@ -248,24 +265,38 @@ export function QuizDesk({
             );
           })}
 
-          {ans ? (
-            <View style={[styles.rationaleBox, { backgroundColor: theme.surfaceAlt }]}>
-              <Text
-                style={[
-                  styles.topicTag,
-                  { color: ans.correct ? theme.primaryBright : theme.dangerText, fontSize: 10 * s },
-                ]}
-              >
-                {ans.correct ? '✓ CORRECT' : '✗ REVIEW CITED RULE'}
-              </Text>
-              <Text style={[styles.rationaleText, { color: theme.text, fontSize: 12 * s, lineHeight: 18 * s }]}>
-                {qz.rationale}
-              </Text>
-              <Text style={[styles.citationText, { color: theme.primaryBright, fontSize: 11 * s }]}>
-                Citation: {qz.citation}
-              </Text>
-            </View>
-          ) : null}
+          {ans ? (() => {
+            const detail = buildComprehensiveExplanation(qz, ans);
+            return (
+              <View style={[styles.rationaleBox, { backgroundColor: theme.surfaceAlt }]}>
+                <Text
+                  style={[
+                    styles.topicTag,
+                    { color: ans.correct ? theme.primaryBright : theme.dangerText, fontSize: 10 * s },
+                  ]}
+                >
+                  {detail.verdictLabel}
+                </Text>
+                <Text style={[styles.citationText, { color: theme.text, fontSize: 11 * s, marginTop: 4 }]}>
+                  {detail.coreConcept}
+                </Text>
+                <Text style={[styles.rationaleText, { color: theme.text, fontSize: 12 * s, lineHeight: 18 * s, fontWeight: '700' }]}>
+                  {detail.correctAnswerLine}
+                </Text>
+                <Text style={[styles.rationaleText, { color: theme.text, fontSize: 12 * s, lineHeight: 18 * s }]}>
+                  {detail.explanation}
+                </Text>
+                {(detail.keyRules || []).map((kr, kIdx) => (
+                  <Text key={kIdx} style={[styles.rationaleText, { color: theme.textMuted, fontSize: 11 * s, lineHeight: 17 * s }]}>
+                    • {kr}
+                  </Text>
+                ))}
+                <Text style={[styles.citationText, { color: theme.primaryBright, fontSize: 11 * s }]}>
+                  Citation: {detail.citation}
+                </Text>
+              </View>
+            );
+          })() : null}
         </View>
       );
     });
@@ -284,6 +315,7 @@ export function QuizDesk({
           { key: 'cases', label: subTabLabels.cases },
           { key: 'quizzes', label: subTabLabels.quizzes },
           { key: 'pyqs', label: subTabLabels.pyqs },
+          { key: 'livemock', label: subTabLabels.livemock || '⚡ Live Mock / PYQ Engine' },
         ].map((tab) => (
           <Pill key={tab.key} active={subTab === tab.key} onPress={() => setSubTab(tab.key)} theme={theme}>
             {tab.label}
@@ -624,6 +656,47 @@ export function QuizDesk({
               })}
             </View>
           ) : null}
+        </View>
+      ) : null}
+
+      {subTab === 'livemock' ? (
+        <View>
+          <View style={[styles.scenarioBox, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
+            <Text style={[styles.topicTag, { color: theme.primaryBright, fontSize: 10 * s }]}>
+              OFFLINE LIVE MOCK & PYQ ENGINE · 100% LOCAL
+            </Text>
+            <View style={[styles.pillRow, { marginTop: 8 }]}>
+              <Pill active={mockSubject === 'ALL'} onPress={() => { setMockSubject('ALL'); setMockNonce((n) => n + 1); }} theme={theme}>
+                ALL SUBJECTS
+              </Pill>
+              {STUDY_SUBJECTS.map((sub) => (
+                <Pill
+                  key={sub.id}
+                  active={mockSubject === sub.quizSubject || mockSubject === sub.id}
+                  onPress={() => { setMockSubject(sub.quizSubject); setMockNonce((n) => n + 1); }}
+                  theme={theme}
+                >
+                  {sub.title}
+                </Pill>
+              ))}
+            </View>
+            <View style={styles.pillRow}>
+              {['mixed', 'concepts', 'pyq', 'mistakes'].map((m) => (
+                <Pill key={m} active={mockMix === m} onPress={() => { setMockMix(m); setMockNonce((n) => n + 1); }} theme={theme}>
+                  {m.toUpperCase()}
+                </Pill>
+              ))}
+            </View>
+            <View style={styles.pillRow}>
+              {[10, 25, 50].map((c) => (
+                <Pill key={c} active={mockCount === c} onPress={() => { setMockCount(c); setMockNonce((n) => n + 1); }} theme={theme}>
+                  {c} MCQs
+                </Pill>
+              ))}
+            </View>
+            <Button title="⚡ Generate Fresh Mock Set" onPress={() => setMockNonce((n) => n + 1)} theme={theme} />
+          </View>
+          {renderQuestionList(liveMockItems, 0)}
         </View>
       ) : null}
     </View>

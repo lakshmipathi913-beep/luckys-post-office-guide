@@ -7,7 +7,7 @@ import {
   IP_MATERIAL_PARTS,
   IP_PAPER2_SPECIMENS,
 } from '../src/data/exams.js';
-import { t } from '../src/data/i18n.js?v=20261207i';
+import { t } from '../src/data/i18n.js?v=20261213a';
 import {
   DESK_LEARNING_PATHS,
   FINACLE_AND_FORMS_QUICK,
@@ -35,14 +35,16 @@ import {
   loadAppState,
   saveAppState,
 } from '../src/utils/storage.js?v=20261207j';
+import { buildComprehensiveExplanation } from '../src/utils/offlineEngine.js?v=20261213a';
 import { renderStudyLibrary } from './studyLibraryView.js?v=20261207h';
 import { sortPyqsBySubjectAndConcept } from '../src/data/pyqConcepts.js';
 import {
   renderDailyUpdatesDigest,
+  renderLiveMockWorkspace,
   renderPaper2RubricCard,
   renderProgressAnalytics,
   renderStudyModulesBody,
-} from './studyModulesView.js?v=20261207h';
+} from './studyModulesView.js?v=20261213a';
 
 const initialState = loadAppState();
 
@@ -55,7 +57,13 @@ const state = {
   manualSection: 'part1', // part1 | part2 | menus
   actsCategory: 'all', // all | acts | guides | manuals | hr_fin
   examTrackFilter: 'all', // all | gds-to-pa | pa-to-ip
-  scenariosMode: 'cases', // cases | quizzes | pyqs | analytics
+  scenariosMode: 'cases', // cases | quizzes | pyqs | livemock | analytics
+  mockSubject: 'ALL',
+  mockCount: 25,
+  mockMix: 'mixed',
+  mockNonce: 1,
+  mockItems: null,
+  mockGraded: false,
   studySubjectId: STUDY_SUBJECTS[0].id,
   expandedStudyUnitId: STUDY_SUBJECTS[0].units[0].id,
   quizModeFilter: 'all', // all | daily | mistakes | saved
@@ -290,6 +298,7 @@ function renderHome(copy) {
         <button type="button" class="btn btn-primary" style="min-height:40px; padding:8px 14px;" data-start-daily-drill="1">
           ⚡ Practice Today's 10 MCQs →
         </button>
+        <button type="button" class="pill" data-open-live-mock="1">🧪 Live Mock / PYQ Engine</button>
         <button type="button" class="pill" data-go-learn="topics">📖 Study Modules (${STUDY_SUBJECTS.length} Subjects)</button>
         <button type="button" class="pill" data-open-mistakes="1">✕ Mistake Book (${mistakesCount})</button>
         <button type="button" class="pill" data-open-saved-mcqs="1">★ Saved (${savedCount})</button>
@@ -891,17 +900,32 @@ function renderMcqCard(qz, idx, isTe) {
           return `<button type="button" class="${cls}" data-quiz-id="${esc(qz.id)}" data-opt-idx="${optIdx}">${String.fromCharCode(65 + optIdx)}. ${esc(opt)}</button>`;
         })
         .join('')}
-      ${
-        ans
-          ? `
-        <div class="notice ${ans.correct ? '' : 'warn'}" style="margin-top:8px; margin-bottom:0;">
-          <div class="notice-label">${ans.correct ? '✓ CORRECT' : '✕ REVIEW RULE'}</div>
-          <div class="notice-body">${esc(qz.rationale)}</div>
-          <div class="citation">Citation: ${esc(qz.citation)}</div>
-        </div>
-      `
-          : ''
-      }
+      ${(() => {
+        if (!ans) return '';
+        const detail = buildComprehensiveExplanation(qz, ans);
+        return `
+        <div class="concept-breakdown-box ${ans.correct ? 'ok' : 'warn'}" style="margin-top:10px;">
+          <div class="row-between" style="gap:8px; flex-wrap:wrap;">
+            <span class="notice-label">${esc(detail.verdictLabel)}</span>
+            <span class="badge">${esc(detail.coreConcept)}</span>
+          </div>
+          <div class="notice-body" style="margin-top:6px; font-weight:700;">${esc(detail.correctAnswerLine)}</div>
+          <div class="notice-body" style="margin-top:6px;">${esc(detail.explanation)}</div>
+          ${
+            detail.keyRules && detail.keyRules.length
+              ? `<ul class="concept-rule-list">${detail.keyRules.map((kr) => `<li>${esc(kr)}</li>`).join('')}</ul>`
+              : ''
+          }
+          <div class="row-between" style="margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="citation" style="margin-top:0;">Citation: ${esc(detail.citation)}</span>
+            ${
+              detail.studyJump
+                ? `<button type="button" class="pill" data-open-source-page="${esc(detail.studyJump.docId)}:${esc(detail.studyJump.page)}">📖 Open PDF (${esc(detail.studyJump.label)})</button>`
+                : ''
+            }
+          </div>
+        </div>`;
+      })()}
     </article>
   `;
 }
@@ -978,13 +1002,9 @@ function renderScenarios(copy) {
       'Reasoning',
     ];
     const quizYears = ['ALL', '2026', '2024', '2023', '2022', '2021', '2020', '2019'];
-    const basePool =
-      state.quizModeFilter === 'daily'
-        ? getDailyDrillQuestions(RULE_QUIZZES, 10)
-        : RULE_QUIZZES;
     const savedSet = new Set(state.progress.bookmarkedMcqs || []);
     const mistakesTotal = Object.values(state.progress.quizAnswers || {}).filter((x) => x && !x.correct).length;
-    const filteredQuizzes = basePool.filter((item) => {
+    const preDrillPool = RULE_QUIZZES.filter((item) => {
       if (state.quizModeFilter === 'mistakes') {
         const a = state.progress.quizAnswers[item.id];
         if (!a || a.correct) return false;
@@ -998,6 +1018,10 @@ function renderScenarios(copy) {
       }
       return true;
     });
+    const filteredQuizzes =
+      state.quizModeFilter === 'daily'
+        ? getDailyDrillQuestions(preDrillPool, 10)
+        : preDrillPool;
     const answeredInDeck = filteredQuizzes.filter((it) => Boolean(state.progress.quizAnswers[it.id])).length;
     const correctInDeck = filteredQuizzes.filter((it) => state.progress.quizAnswers[it.id]?.correct).length;
     const deckPct = filteredQuizzes.length ? Math.round((answeredInDeck / filteredQuizzes.length) * 100) : 0;
@@ -1183,6 +1207,9 @@ function renderScenarios(copy) {
       ${IP_PAPER2_SPECIMENS.map((sp) => renderPaper2RubricCard(sp, state, isTe)).join('')}
     `;
   }
+  if (state.scenariosMode === 'livemock') {
+    bodyHtml = renderLiveMockWorkspace(state, RULE_QUIZZES, renderMcqCard, isTe);
+  }
   if (state.scenariosMode === 'analytics') {
     bodyHtml = renderProgressAnalytics(state, RULE_QUIZZES, EXAM_PYQ_BANK);
   }
@@ -1208,6 +1235,9 @@ function renderScenarios(copy) {
       </button>
       <button type="button" class="pill ${state.scenariosMode === 'pyqs' ? 'active' : ''}" data-scen-mode="pyqs">
         ${esc(copy.scenarios.subTabs.pyqs)} (${EXAM_PYQ_BANK.length})
+      </button>
+      <button type="button" class="pill ${state.scenariosMode === 'livemock' ? 'active' : ''}" data-scen-mode="livemock">
+        ⚡ ${esc(copy.scenarios.subTabs.livemock || 'Live Mock / PYQ Engine')}
       </button>
       <button type="button" class="pill ${state.scenariosMode === 'analytics' ? 'active' : ''}" data-scen-mode="analytics">
         📊 ${esc(copy.scenarios.subTabs.analytics || 'My Progress')}
@@ -1718,6 +1748,59 @@ appRoot.addEventListener('click', async (e) => {
     render();
     return;
   }
+  if (d.openLiveMock) {
+    state.tab = 'Scenarios';
+    state.scenariosMode = 'livemock';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    render();
+    return;
+  }
+  if (d.mockSubject) {
+    state.mockSubject = d.mockSubject;
+    state.mockNonce += 1;
+    state.mockItems = null;
+    state.mockGraded = false;
+    render();
+    return;
+  }
+  if (d.mockMix) {
+    state.mockMix = d.mockMix;
+    state.mockNonce += 1;
+    state.mockItems = null;
+    state.mockGraded = false;
+    render();
+    return;
+  }
+  if (d.mockCount) {
+    state.mockCount = Number(d.mockCount);
+    state.mockNonce += 1;
+    state.mockItems = null;
+    state.mockGraded = false;
+    render();
+    return;
+  }
+  if (d.mockGenerate) {
+    state.mockNonce += 1;
+    state.mockItems = null;
+    state.mockGraded = false;
+    render();
+    return;
+  }
+  if (d.mockSubmit) {
+    state.mockGraded = true;
+    render();
+    return;
+  }
+  if (d.mockReset) {
+    const items = state.mockItems || [];
+    items.forEach((qz) => {
+      delete state.progress.quizAnswers[qz.id];
+    });
+    state.mockGraded = false;
+    persist();
+    render();
+    return;
+  }
   if (d.quizMode) {
     state.quizModeFilter = d.quizMode;
     state.quizPage = 1;
@@ -1850,7 +1933,8 @@ appRoot.addEventListener('click', async (e) => {
   if (d.quizId && d.optIdx !== undefined) {
     const qz =
       RULE_QUIZZES.find((q) => q.id === d.quizId) ||
-      EXAM_PYQ_BANK.find((q) => q.id === d.quizId);
+      EXAM_PYQ_BANK.find((q) => q.id === d.quizId) ||
+      (state.mockItems || []).find((q) => q.id === d.quizId);
     if (qz) {
       const selectedIndex = Number(d.optIdx);
       const isCorrect = selectedIndex === qz.correctIndex;
