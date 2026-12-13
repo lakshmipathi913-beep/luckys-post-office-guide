@@ -13,6 +13,20 @@ function getPdfHref(filename, page = 1) {
   return `./pdfs/${encodeURIComponent(String(filename || ''))}#page=${Math.max(1, Number(page) || 1)}`;
 }
 
+export function getPdfReaderTarget(state) {
+  if (!state.libraryPdfOpen || !state.libraryDocId) return null;
+  const selectedBook = DIGITAL_CATALOG.books.find((book) => book.docId === state.libraryDocId) || null;
+  if (!selectedBook) return null;
+  const page = Math.max(1, Math.min(selectedBook.totalPages, Number(state.libraryPage) || 1));
+  return {
+    docId: selectedBook.docId,
+    url: `./pdfs/${encodeURIComponent(String(selectedBook.filename || ''))}`,
+    page,
+    zoom: Number(state.libraryPdfZoom || 1),
+    showTextLayer: Boolean(state.libraryPdfTextOpen),
+  };
+}
+
 export function renderStudyLibrary(state, copy) {
   const isTe = state.prefs.lang === 'te';
   const libBookmarks = state.progress.libraryBookmarks || [];
@@ -25,21 +39,35 @@ export function renderStudyLibrary(state, copy) {
     const page = Math.max(1, Math.min(selectedBook.totalPages, Number(state.libraryPage) || 1));
     const pageKey = `${selectedBook.docId}--p${page}`;
     const pdfSrc = getPdfHref(selectedBook.filename, page);
+    const zoomPct = Math.round((Number(state.libraryPdfZoom || 1)) * 100);
     return `
       <section class="pdf-reader" aria-label="PDF study reader">
         <header class="pdf-reader-header">
-          <button type="button" class="pill" data-lib-close-pdf="1">‹ ${isTe ? 'లైబ్రరీకి తిరిగి' : 'Back to library'}</button>
+          <button type="button" class="pill" data-lib-close-pdf="1">‹ ${isTe ? 'లైబ్రరీకి తిరిగి' : 'Back'}</button>
           <div class="pdf-reader-title">
             <strong>${esc(selectedBook.title)}</strong>
-            <span>PDF · ${page} / ${selectedBook.totalPages}</span>
+            <span>Page ${page} / ${selectedBook.totalPages}</span>
           </div>
-          <a class="pill" href="${esc(pdfSrc)}" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
+          <button type="button" class="pill" data-lib-zoom-out="1" aria-label="Zoom out">−</button>
+          <button type="button" class="pill" data-lib-zoom-reset="1" aria-label="Reset zoom">${zoomPct}%</button>
+          <button type="button" class="pill" data-lib-zoom-in="1" aria-label="Zoom in">+</button>
+          <button type="button" class="pill ${state.libraryPdfTextOpen ? 'active' : ''}" data-lib-toggle-text="1">Aa Text</button>
+          <a class="pill" href="${esc(pdfSrc)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
         </header>
-        <iframe class="pdf-reader-frame" src="${esc(pdfSrc)}" title="${esc(selectedBook.title)} PDF"></iframe>
+        <div id="pdf-reader-stage" class="pdf-reader-stage">
+          <div id="pdf-reader-status" class="pdf-reader-status">Loading page ${page} of ${selectedBook.totalPages}...</div>
+          <canvas id="pdf-page-canvas" class="pdf-canvas"></canvas>
+          <pre id="pdf-text-layer-box" class="pdf-text-layer-box" hidden></pre>
+          <iframe id="pdf-fallback-frame" class="pdf-reader-frame" src="${esc(pdfSrc)}" title="${esc(selectedBook.title)} PDF" hidden></iframe>
+        </div>
         <footer class="pdf-reader-footer">
           <button type="button" class="pill" data-lib-open-page="${esc(selectedBook.docId)}:${Math.max(1, page - 1)}" ${page <= 1 ? 'disabled' : ''}>‹ Prev</button>
+          <div class="pdf-goto-wrap">
+            <input id="pdf-goto-input" class="pdf-goto-input" type="number" min="1" max="${selectedBook.totalPages}" value="${page}" aria-label="Go to PDF page number" />
+            <button type="button" class="pill" data-lib-goto-page="${esc(selectedBook.docId)}">Go</button>
+          </div>
           <button type="button" class="pill ${libReadPages.includes(pageKey) ? 'active' : ''}" data-lib-mark-read="${esc(pageKey)}">${libReadPages.includes(pageKey) ? '✓ Read' : 'Mark read'}</button>
-          <button type="button" class="pill ${libBookmarks.includes(pageKey) ? 'active' : ''}" data-lib-bookmark="${esc(pageKey)}">${libBookmarks.includes(pageKey) ? '★ Saved' : '☆ Save page'}</button>
+          <button type="button" class="pill ${libBookmarks.includes(pageKey) ? 'active' : ''}" data-lib-bookmark="${esc(pageKey)}">${libBookmarks.includes(pageKey) ? '★ Saved' : '☆ Save'}</button>
           <button type="button" class="pill" data-lib-open-page="${esc(selectedBook.docId)}:${Math.min(selectedBook.totalPages, page + 1)}" ${page >= selectedBook.totalPages ? 'disabled' : ''}>Next ›</button>
         </footer>
       </section>

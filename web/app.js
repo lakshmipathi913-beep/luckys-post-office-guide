@@ -36,7 +36,8 @@ import {
   saveAppState,
 } from '../src/utils/storage.js?v=20261207j';
 import { buildComprehensiveExplanation } from '../src/utils/offlineEngine.js?v=20261213a';
-import { renderStudyLibrary } from './studyLibraryView.js?v=20261207h';
+import { getPdfReaderTarget, renderStudyLibrary } from './studyLibraryView.js?v=20261213b';
+import { renderPdfPageInApp } from './pdfPageRenderer.js?v=20261213b';
 import { sortPyqsBySubjectAndConcept } from '../src/data/pyqConcepts.js';
 import {
   renderDailyUpdatesDigest,
@@ -96,6 +97,8 @@ const state = {
   libraryDocId: null,
   libraryPage: null,
   libraryPdfOpen: false,
+  libraryPdfZoom: 1,
+  libraryPdfTextOpen: false,
 };
 
 const BASE_NAV = [
@@ -1456,6 +1459,13 @@ function render() {
       </div>
     </nav>
   `;
+
+  if (state.tab === 'Library' && state.libraryPdfOpen) {
+    const pdfTarget = getPdfReaderTarget(state);
+    if (pdfTarget) {
+      renderPdfPageInApp(pdfTarget);
+    }
+  }
 }
 
 const appRoot = document.getElementById('app');
@@ -1576,6 +1586,32 @@ appRoot.addEventListener('click', async (e) => {
   if (d.libOpenPage) {
     const [docId, pStr] = d.libOpenPage.split(':');
     if (docId) openDigitalBookPage(docId, pStr, true);
+    return;
+  }
+  if (d.libGotoPage) {
+    const inp = document.getElementById('pdf-goto-input');
+    const pNum = inp ? Number(inp.value) : 1;
+    openDigitalBookPage(d.libGotoPage, pNum, true);
+    return;
+  }
+  if (d.libZoomIn) {
+    state.libraryPdfZoom = Math.min(2.5, Math.round(((state.libraryPdfZoom || 1) + 0.25) * 100) / 100);
+    render();
+    return;
+  }
+  if (d.libZoomOut) {
+    state.libraryPdfZoom = Math.max(0.5, Math.round(((state.libraryPdfZoom || 1) - 0.25) * 100) / 100);
+    render();
+    return;
+  }
+  if (d.libZoomReset) {
+    state.libraryPdfZoom = 1;
+    render();
+    return;
+  }
+  if (d.libToggleText) {
+    state.libraryPdfTextOpen = !state.libraryPdfTextOpen;
+    render();
     return;
   }
   if (d.libOpenPdf) {

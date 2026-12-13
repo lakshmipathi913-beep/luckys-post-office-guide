@@ -28,6 +28,7 @@ export default function PdfDocumentViewer({
   const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(book?.totalPages || 1);
   const [scale, setScale] = useState(1);
+  const [pageByPage, setPageByPage] = useState(true);
   const [error, setError] = useState('');
   const source = book ? { uri: `bundle-assets://${book.filename}` } : null;
   const columns = width < 600 ? 3 : 6;
@@ -104,8 +105,10 @@ export default function PdfDocumentViewer({
               minScale={0.75}
               maxScale={4}
               scale={scale}
-              horizontal={false}
-              enablePaging={false}
+              spacing={pageByPage ? 0 : 8}
+              horizontal={pageByPage}
+              enablePaging={pageByPage}
+              enableAntialiasing
               enableDoubleTapZoom
               onLoadComplete={(count) => setTotalPages(count)}
               onPageChanged={(nextPage, count) => {
@@ -159,6 +162,15 @@ export default function PdfDocumentViewer({
             style={[styles.control, { borderColor: theme.border, width: controlWidth, opacity: page <= 1 ? 0.45 : 1 }]}
           >
             <Text style={[styles.controlText, { color: theme.primaryBright }]}>‹ Prev</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => setPageByPage((v) => !v)}
+            style={[styles.control, { borderColor: theme.border, width: controlWidth }]}
+          >
+            <Text style={[styles.controlText, { color: theme.primaryBright }]}>
+              {pageByPage ? '📄 Page' : '📜 Scroll'}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
